@@ -78,8 +78,7 @@ export function renderProfileView(
   }
 
   const base = `/@${encodeURIComponent(profile.handle)}`;
-  const starredRepos = [...allEntries].sort((a, b) => b.stars - a.stars).slice(0, 4);
-  const shown = tab === "starred" ? starredRepos : profile.repos;
+  const shown = profile.repos;
 
   main.innerHTML = `
     <div class="repo-crumb">
@@ -111,11 +110,11 @@ export function renderProfileView(
 
     <nav class="repo-tabs" aria-label="Profile views">
       <a class="repo-tab${tab === "repos" ? " active" : ""}" href="${base}" data-profile-tab="repos">Repositories (${profile.repos.length})</a>
-      <a class="repo-tab${tab === "starred" ? " active" : ""}" href="${base}/starred" data-profile-tab="starred">Starred (${starredRepos.length})</a>
+      <a class="repo-tab${tab === "starred" ? " active" : ""}" href="${base}/starred" data-profile-tab="starred">Starred</a>
     </nav>
 
     <section class="repo-grid">
-      ${renderProfileReposHtml(shown)}
+      ${tab === "starred" ? "<p>Starred repositories are not available yet.</p>" : renderProfileReposHtml(shown)}
     </section>
   `;
 

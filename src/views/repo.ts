@@ -323,15 +323,65 @@ version = "^${escapeHtml(version)}"</pre>
       </div>
       <div class="repo-header-actions">
         ${sealBtn}
+        <button type="button" class="btn btn-sm" data-action="fork">Fork</button>
         <button type="button" class="btn btn-sm" data-repo-export="pack">Download Pack</button>
         <a class="btn primary" href="${escapeHtml(studioHref)}" target="_blank" rel="noopener noreferrer">Open in Studio ↗</a>
       </div>
     </section>
+    <div data-role="fork-feedback" role="status" aria-live="polite"></div>
 
     ${previewCardHtml}
     <nav class="repo-tabs" aria-label="Project views">${tabBarHtml}</nav>
     <section class="repo-tab-panel">${panelHtml}</section>
   `;
+
+  const forkButton = main.querySelector<HTMLButtonElement>('[data-action="fork"]');
+  const forkFeedback = main.querySelector<HTMLElement>('[data-role="fork-feedback"]');
+  const forkRepo = async (): Promise<void> => {
+    if (!forkFeedback || !forkButton) return;
+    forkButton.disabled = true;
+    forkFeedback.textContent = "Creating a private fork in your Archee account…";
+    try {
+      const url = `${ctx.apiBase.replace(/\/+$/, "")}/v1/anything/${encodeURIComponent(ctx.owner)}/${encodeURIComponent(ctx.slug)}/fork`;
+      const response = await fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visibility: "private" }),
+      });
+      if (response.status === 401) {
+        forkFeedback.innerHTML =
+          'Sign in or create an account in <a href="https://studio.archee.studio/login" target="_blank" rel="noopener noreferrer">Archee Studio ↗</a>, then return here and try again.';
+      } else if (response.status === 409) {
+        forkFeedback.textContent = "A repository with this name already exists in your account.";
+      } else if (!response.ok) {
+        forkFeedback.textContent = `Could not create the fork (${response.status}). Please try again.`;
+      } else {
+        const result: unknown = await response.json().catch(() => null);
+        if (
+          !result ||
+          typeof result !== "object" ||
+          !("owner" in result) ||
+          !("slug" in result) ||
+          typeof result.owner !== "string" ||
+          typeof result.slug !== "string" ||
+          !result.owner ||
+          !result.slug
+        ) {
+          forkFeedback.textContent =
+            "The fork was created, but its address was unavailable. Check your account before retrying.";
+          return;
+        }
+        const href = `/@${encodeURIComponent(result.owner)}/${encodeURIComponent(result.slug)}`;
+        forkFeedback.innerHTML = `Private fork created. <a href="${href}">Open your fork →</a>`;
+      }
+    } catch {
+      forkFeedback.textContent = "Could not reach Archee. Check your connection and try again.";
+    } finally {
+      forkButton.disabled = false;
+    }
+  };
+  forkButton?.addEventListener("click", () => void forkRepo());
 
   const copyWorkflowBtn = main.querySelector<HTMLButtonElement>(
     'button[data-action="copy-workflow"]',
