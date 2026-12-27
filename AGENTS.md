@@ -1,0 +1,49 @@
+# Archee Anything
+
+Plain DOM open mechanical registry: `main` mounts `app`, which routes `/` and `/browse` to the project gallery, `/users` to the creator directory, `/@owner` to user profiles, `/@owner/slug` (`/{2d,code,bom,revisions}`) to the project detail view, `/share` to the `.arcl` draft previewer, `/parts` to the parametric workbench, and `/s/*` to Seal verification.
+
+## Map of `src`
+
+| Module  | Job                                           |
+| ------- | --------------------------------------------- |
+| `main`  | mounts the app and starts visit counting      |
+| `app`   | mounts the site and switches views by address |
+| `lib`   | part maths, 3D/2D previews, `.arcl`, exports  |
+| `views` | one screen per address                        |
+| `data`  | fallback catalog and seal records             |
+| `types` | catalog part and parameter shapes             |
+
+## Map of `src/lib`
+
+| Module              | Job                                              |
+| ------------------- | ------------------------------------------------ |
+| `routes`            | address and query string to view                 |
+| `catalog`           | filters and finds parts                          |
+| `commons-api`       | live `/v1/anything` client with offline fallback |
+| `users`             | multi-user profile directory and stats grouping  |
+| `arcl`              | `.arcl` source generator and syntax highlighter  |
+| `buildflow`         | detects registered `.arcl` build flow preview    |
+| `preview3d`         | interactive 3D Canvas viewer and card SVG thumbs |
+| `configurator-link` | encode and decode shareable part parameter URLs  |
+| `parametric`        | parameter limits, gear outline and metrics       |
+| `geometry.worker`   | builds part geometry off the page thread         |
+| `geometry-seam`     | the part preview viewport                        |
+| `exporters`         | DXF, AP242 B-Rep STEP, BOM download and Studio   |
+| `upload-client`     | presigned upload of a drawing                    |
+| `seal`              | verifies a signed seal record                    |
+| `qr`                | QR code drawing                                  |
+| `tweak-physics`     | snap and rollback while dragging a parameter     |
+| `jsonld`, `html`    | escaped structured data and markup               |
+| `analytics`         | visit counting beacon                            |
+
+## Map of `src/views`
+
+| Module    | Job                                           |
+| --------- | --------------------------------------------- |
+| `browse`  | BoardRepo-style gallery with SVG thumbnails   |
+| `users`   | creator directory (`/users`)                  |
+| `profile` | user profile and repo grid (`/@owner`)        |
+| `share`   | `.arcl` draft editor and CLI command builder  |
+| `repo`    | `/@owner/slug/{,2d,code,bom,revisions}` views |
+| `catalog` | part cards and parameter workbench            |
+| `seal`    | seal check result                             |

@@ -1,0 +1,474 @@
+import { CATALOG_PARTS, findPartBySlug } from "./lib/catalog";
+import {
+  getCommonsRepo,
+  listCommonsRepos,
+  type AnythingRepositoryCard,
+  type AnythingRepositoryView,
+} from "./lib/commons-api";
+import { applyConfiguratorQuery, encodeConfiguratorUrl } from "./lib/configurator-link";
+import { generateBomCsv, generateDxf, generateStep, triggerFileDownload } from "./lib/exporters";
+import { escapeHtml } from "./lib/html";
+import { computeParametricMetrics } from "./lib/parametric";
+import { parseRoute, repoTabPath } from "./lib/routes";
+import { SEAL_RECORDS } from "./lib/seal";
+import { initialCadParamTweakState } from "./lib/tweak-physics";
+import { buildCreatorDirectory, findCreatorByHandle } from "./lib/users";
+import type { AppRoute, CatalogPart, ParametricParams, ProfileTab, RepoTab } from "./types";
+import { buildBrowseEntries, renderBrowseView, type BrowseState } from "./views/browse";
+import { renderCatalogView, type CatalogWorkbenchContext } from "./views/catalog";
+import { renderProfileView } from "./views/profile";
+import { disposeRepoView, renderRepoView, type RepoViewContext } from "./views/repo";
+import { renderSealVerificationHtml, renderSealView } from "./views/seal";
+import { renderShareView } from "./views/share";
+import { renderUsersView } from "./views/users";
+
+export { parseRoute, renderSealVerificationHtml };
+
+const FALLBACK_PART: CatalogPart = {
+  slug: "iso-spur-gear-m2-z24",
+  title: "ISO 53 Involute Spur Gear",
+  category: "gears",
+  standard: "ISO 53 / DIN 867",
+  material: "42CrMo4 Steel",
+  summary: "20 deg pressure-angle involute spur gear.",
+  ports: ["shaft:12H7/k6"],
+  revision: 1,
+  defaults: { module: 2.0, teeth: 24, boreMm: 12.0, thicknessMm: 14.0 },
+};
+
+export function mountAnythingApp(root: HTMLElement): () => void {
+  let activeParts: readonly CatalogPart[] = CATALOG_PARTS;
+  let activeCards: AnythingRepositoryCard[] = [];
+  let route: AppRoute = parseRoute(window.location.pathname, window.location.search);
+  const firstPart = activeParts[0] ?? FALLBACK_PART;
+  const initialPart =
+    (route.kind === "catalog" ? findPartBySlug(activeParts, route.partSlug) : undefined) ??
+    firstPart;
+  const initialParams =
+    route.kind === "catalog" && route.query
+      ? applyConfiguratorQuery(initialPart.defaults, route.query)
+      : { ...initialPart.defaults };
+
+  let disposed = false;
+  let coyoteTimer: ReturnType<typeof setTimeout> | null = null;
+  let phaseTimer: ReturnType<typeof setTimeout> | null = null;
+  const verifyTokenRef = { value: 0 };
+  let browseState: BrowseState = {
+    query: route.kind === "browse" ? (route.query ?? "") : "",
+    category: "all",
+    tier: "all",
+    format: "all",
+    sourceLabel: "fallback",
+  };
+  let usersQuery = route.kind === "users" ? (route.query ?? "") : "";
+  let profileTab: ProfileTab = route.kind === "profile" ? route.tab : "repos";
+  let repoDetail: AnythingRepositoryView | null = null;
+  let repoDetailKey = "";
+  let repoTab: RepoTab = route.kind === "repo" ? route.tab : "3d";
+  let repoParams: ParametricParams = { ...firstPart.defaults };
+  const repoHandles: Pick<RepoViewContext, "preview3d" | "viewport2d"> = {
+    preview3d: null,
+    viewport2d: null,
+  };
+  let repoFetchSeq = 0;
+
+  const clearTweakTimers = (): void => {
+    if (coyoteTimer !== null) {
+      clearTimeout(coyoteTimer);
+      coyoteTimer = null;
+    }
+    if (phaseTimer !== null) {
+      clearTimeout(phaseTimer);
+      phaseTimer = null;
+    }
+  };
+
+  const catalogCtx: CatalogWorkbenchContext = {
+    searchQuery: "",
+    category: "all",
+    selectedPart: initialPart,
+    params: { ...initialParams },
+    committedParams: { ...initialParams },
+    tweakState: initialCadParamTweakState("module", initialParams.module),
+    tweakSeq: 0,
+    viewport: null,
+    parts: activeParts,
+    sourceLabel: "fallback",
+    clearTweakTimers,
+    setCoyoteTimer: (t) => {
+      coyoteTimer = t;
+    },
+    setPhaseTimer: (t) => {
+      phaseTimer = t;
+    },
+  };
+
+  const apiBase =
+    (typeof import.meta.env?.VITE_API_BASE === "string" && import.meta.env.VITE_API_BASE) ||
+    "https://api.archee.studio";
+
+  const syncRouteState = (nextRoute: AppRoute): void => {
+    route = nextRoute;
+    if (route.kind === "browse" && route.query !== undefined) {
+      browseState = { ...browseState, query: route.query };
+    }
+    if (route.kind === "users" && route.query !== undefined) {
+      usersQuery = route.query;
+    }
+    if (route.kind === "profile") {
+      profileTab = route.tab;
+    }
+    if (route.kind === "repo") {
+      repoTab = route.tab;
+      const key = `${route.owner}/${route.slug}`;
+      if (key !== repoDetailKey) {
+        repoDetailKey = key;
+        repoDetail = null;
+        const found = findPartBySlug(activeParts, route.slug) ?? firstPart;
+        repoParams = { ...found.defaults };
+        const seq = (repoFetchSeq += 1);
+        void getCommonsRepo({
+          apiBase,
+          owner: route.owner,
+          slug: route.slug,
+          fallbackParts: activeParts,
+        }).then((res) => {
+          if (disposed || seq !== repoFetchSeq || route.kind !== "repo") return;
+          if (res.source === "live" && res.repo) {
+            repoDetail = res.repo;
+            render();
+          }
+        });
+      }
+    }
+    if (route.kind === "catalog") {
+      const found = findPartBySlug(activeParts, route.partSlug);
+      if (found) {
+        clearTweakTimers();
+        const nextParams = route.query
+          ? applyConfiguratorQuery(found.defaults, route.query)
+          : { ...found.defaults };
+        catalogCtx.selectedPart = found;
+        catalogCtx.params = { ...nextParams };
+        catalogCtx.committedParams = { ...nextParams };
+        catalogCtx.tweakState = initialCadParamTweakState("module", nextParams.module);
+      } else if (route.query) {
+        const nextParams = applyConfiguratorQuery(catalogCtx.selectedPart.defaults, route.query);
+        catalogCtx.params = { ...nextParams };
+        catalogCtx.committedParams = { ...nextParams };
+        catalogCtx.tweakState = initialCadParamTweakState("module", nextParams.module);
+      }
+    }
+  };
+
+  const navigate = (path: string): void => {
+    const currentFull = `${window.location.pathname}${window.location.search}`;
+    if (currentFull !== path) {
+      window.history.pushState(null, "", path);
+    }
+    syncRouteState(parseRoute(path));
+    render();
+  };
+
+  const render = (): void => {
+    const isBrowse = route.kind === "browse" || route.kind === "repo";
+    const isUsers = route.kind === "users" || route.kind === "profile";
+    const isShare = route.kind === "share";
+    const isCatalog = route.kind === "catalog";
+    const isSeal = route.kind === "seal";
+    const defaultSealId = SEAL_RECORDS[0]?.sealId ?? "seal-gear-m2z24-01";
+
+    root.innerHTML = `
+      <header class="topbar">
+        <a class="brand" href="/" data-nav="browse">
+          <span class="brand-mark">Archee Anything</span>
+          <span class="brand-sub">open mechanical registry</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a class="nav-link${isBrowse ? " active" : ""}" href="/browse" data-nav="browse">Browse</a>
+          <a class="nav-link${isUsers ? " active" : ""}" href="/users" data-nav="users">Users</a>
+          <a class="nav-link${isShare ? " active" : ""}" href="/share" data-nav="share">Share</a>
+          <a class="nav-link${isCatalog ? " active" : ""}" href="/parts" data-nav="parts">Workbench</a>
+          <a class="nav-link${isSeal ? " active" : ""}" href="/s/${escapeHtml(defaultSealId)}" data-nav="seal" data-seal="${escapeHtml(defaultSealId)}">Seal</a>
+          <a class="nav-link" href="https://studio.archee.studio" target="_blank" rel="noopener noreferrer">Studio ↗</a>
+        </nav>
+      </header>
+      <main class="page-wrap" data-role="main"></main>
+    `;
+
+    const main = root.querySelector<HTMLElement>('[data-role="main"]');
+    if (!main) return;
+    if (route.kind !== "catalog") {
+      clearTweakTimers();
+      catalogCtx.viewport?.dispose();
+      catalogCtx.viewport = null;
+    }
+    if (route.kind !== "repo") {
+      disposeRepoView(repoHandles);
+    }
+    if (route.kind !== "seal") {
+      verifyTokenRef.value += 1;
+    }
+    const entries = buildBrowseEntries(activeParts, activeCards);
+    if (route.kind === "browse") {
+      renderBrowseView(main, entries, browseState, (next) => {
+        browseState = next;
+      });
+    } else if (route.kind === "users") {
+      const profiles = buildCreatorDirectory(entries);
+      renderUsersView(main, profiles, usersQuery, (next) => {
+        usersQuery = next;
+      });
+    } else if (route.kind === "profile") {
+      const profileRoute = route;
+      const profiles = buildCreatorDirectory(entries);
+      const profile = findCreatorByHandle(profiles, profileRoute.owner);
+      renderProfileView(main, profileRoute.owner, profile, entries, profileTab, (nextTab) => {
+        profileTab = nextTab;
+        const nextPath =
+          nextTab === "starred"
+            ? `/@${encodeURIComponent(profileRoute.owner)}/starred`
+            : `/@${encodeURIComponent(profileRoute.owner)}`;
+        window.history.replaceState(null, "", nextPath);
+        render();
+      });
+    } else if (route.kind === "share") {
+      renderShareView(main);
+    } else if (route.kind === "repo") {
+      const repoRoute = route;
+      const card =
+        activeCards.find((c) => c.owner === repoRoute.owner && c.slug === repoRoute.slug) ??
+        activeCards.find((c) => c.slug === repoRoute.slug) ??
+        null;
+      const part =
+        findPartBySlug(activeParts, repoRoute.slug) ??
+        (repoDetail
+          ? {
+              slug: repoDetail.slug,
+              title: repoDetail.title,
+              category: firstPart.category,
+              standard: repoDetail.source_format.toUpperCase(),
+              material: repoDetail.license,
+              summary: repoDetail.summary,
+              ports: Array.isArray(repoDetail.ports)
+                ? repoDetail.ports.filter((p): p is string => typeof p === "string")
+                : [],
+              revision: 1,
+              defaults: firstPart.defaults,
+            }
+          : firstPart);
+      const repoCtx: RepoViewContext = {
+        owner: repoRoute.owner,
+        slug: repoRoute.slug,
+        part,
+        card,
+        detail: repoDetail,
+        tab: repoTab,
+        params: repoParams,
+        apiBase,
+        preview3d: repoHandles.preview3d,
+        viewport2d: repoHandles.viewport2d,
+        onTabChange: (nextTab) => {
+          repoTab = nextTab;
+          window.history.replaceState(
+            null,
+            "",
+            repoTabPath(repoRoute.owner, repoRoute.slug, nextTab),
+          );
+          render();
+        },
+        onParamsChange: (nextParams) => {
+          repoParams = nextParams;
+        },
+      };
+      renderRepoView(main, repoCtx);
+      repoHandles.preview3d = repoCtx.preview3d;
+      repoHandles.viewport2d = repoCtx.viewport2d;
+    } else if (route.kind === "seal") {
+      renderSealView(main, route.sealId, verifyTokenRef);
+    } else {
+      renderCatalogView(main, catalogCtx);
+    }
+  };
+
+  const onClick = (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const browseLink = target.closest<HTMLAnchorElement>('a[data-nav="browse"]');
+    if (browseLink) {
+      event.preventDefault();
+      navigate("/browse");
+      return;
+    }
+
+    const usersLink = target.closest<HTMLAnchorElement>('a[data-nav="users"]');
+    if (usersLink) {
+      event.preventDefault();
+      navigate("/users");
+      return;
+    }
+
+    const shareLink = target.closest<HTMLAnchorElement>('a[data-nav="share"]');
+    if (shareLink) {
+      event.preventDefault();
+      navigate("/share");
+      return;
+    }
+
+    const profileLink = target.closest<HTMLAnchorElement>('a[data-nav="profile"]');
+    if (profileLink) {
+      event.preventDefault();
+      const owner = profileLink.dataset.owner;
+      if (owner) navigate(`/@${encodeURIComponent(owner)}`);
+      return;
+    }
+
+    const repoLink = target.closest<HTMLAnchorElement>('a[data-nav="repo"]');
+    if (repoLink) {
+      event.preventDefault();
+      const owner = repoLink.dataset.owner;
+      const slug = repoLink.dataset.slug;
+      if (owner && slug) {
+        navigate(`/@${encodeURIComponent(owner)}/${encodeURIComponent(slug)}`);
+      }
+      return;
+    }
+
+    const partsLink = target.closest<HTMLAnchorElement>(
+      'a[data-nav="parts"], a[data-nav="catalog"]',
+    );
+    if (partsLink) {
+      event.preventDefault();
+      navigate("/parts");
+      return;
+    }
+
+    const sealLink = target.closest<HTMLAnchorElement>('a[data-nav="seal"]');
+    if (sealLink) {
+      event.preventDefault();
+      const sealId = sealLink.dataset.seal ?? SEAL_RECORDS[0]?.sealId ?? "seal-gear-m2z24-01";
+      navigate(`/s/${encodeURIComponent(sealId)}`);
+      return;
+    }
+
+    const partLink = target.closest<HTMLAnchorElement>('a[data-nav="part"]');
+    if (partLink) {
+      event.preventDefault();
+      const slug = partLink.dataset.slug;
+      if (slug) navigate(`/parts/${encodeURIComponent(slug)}`);
+      return;
+    }
+
+    const catBtn = target.closest<HTMLButtonElement>("button[data-cat]");
+    if (catBtn) {
+      const next = catBtn.dataset.cat;
+      if (
+        next === "all" ||
+        next === "gears" ||
+        next === "bearings" ||
+        next === "brackets" ||
+        next === "fasteners" ||
+        next === "assemblies"
+      ) {
+        catalogCtx.category = next;
+        render();
+      }
+      return;
+    }
+
+    const card = target.closest<HTMLElement>("[data-select-part]");
+    if (card) {
+      const slug = card.dataset.selectPart ?? null;
+      const found = findPartBySlug(activeParts, slug);
+      if (found) {
+        clearTweakTimers();
+        catalogCtx.selectedPart = found;
+        catalogCtx.params = { ...found.defaults };
+        catalogCtx.committedParams = { ...found.defaults };
+        catalogCtx.tweakState = initialCadParamTweakState("module", found.defaults.module);
+        window.history.replaceState(null, "", encodeConfiguratorUrl(found.slug, found.defaults));
+        render();
+      }
+      return;
+    }
+
+    const exportBtn = target.closest<HTMLButtonElement>("button[data-export]");
+    if (exportBtn) {
+      const kind = exportBtn.dataset.export;
+      const metrics = computeParametricMetrics(catalogCtx.params);
+      const baseName = `${catalogCtx.selectedPart.slug}-m${catalogCtx.params.module}-z${catalogCtx.params.teeth}-b${catalogCtx.params.boreMm}`;
+      if (kind === "dxf" || kind === "pack") {
+        triggerFileDownload(
+          `${baseName}.dxf`,
+          generateDxf(catalogCtx.selectedPart, catalogCtx.params, metrics),
+          "application/dxf",
+        );
+      }
+      if (kind === "step" || kind === "pack") {
+        triggerFileDownload(
+          `${baseName}.step`,
+          generateStep(catalogCtx.selectedPart, catalogCtx.params, metrics),
+          "application/step",
+        );
+      }
+      if (kind === "bom" || kind === "pack") {
+        triggerFileDownload(
+          `${baseName}-bom.csv`,
+          generateBomCsv(catalogCtx.selectedPart, catalogCtx.params, metrics),
+          "text/csv",
+        );
+      }
+      return;
+    }
+
+    const printBtn = target.closest<HTMLButtonElement>('button[data-action="print-seal"]');
+    if (printBtn) {
+      window.print();
+    }
+  };
+
+  const onPopState = (): void => {
+    syncRouteState(parseRoute(window.location.pathname, window.location.search));
+    render();
+  };
+
+  root.addEventListener("click", onClick);
+  window.addEventListener("popstate", onPopState);
+  render();
+
+  void listCommonsRepos({ apiBase, fallbackParts: CATALOG_PARTS }).then((result) => {
+    if (disposed || result.source !== "live" || result.parts.length === 0) return;
+    activeParts = result.parts;
+    activeCards = result.cards;
+    catalogCtx.parts = result.parts;
+    catalogCtx.sourceLabel = "live";
+    browseState = { ...browseState, sourceLabel: "live" };
+    if (
+      route.kind === "browse" ||
+      route.kind === "repo" ||
+      route.kind === "users" ||
+      route.kind === "profile"
+    ) {
+      render();
+      return;
+    }
+    if (route.kind === "catalog") {
+      const updated = findPartBySlug(activeParts, catalogCtx.selectedPart.slug) ?? activeParts[0];
+      if (updated) {
+        catalogCtx.selectedPart = updated;
+      }
+      render();
+    }
+  });
+
+  return () => {
+    disposed = true;
+    verifyTokenRef.value += 1;
+    clearTweakTimers();
+    disposeRepoView(repoHandles);
+    catalogCtx.viewport?.dispose();
+    root.removeEventListener("click", onClick);
+    window.removeEventListener("popstate", onPopState);
+  };
+}
