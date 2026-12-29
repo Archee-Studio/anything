@@ -4,13 +4,7 @@ Open mechanical registry for sharing `.arcl` source code, interactive 3D preview
 
 - **Browse (`/` & `/browse`)** — searchable project gallery with deterministic SVG 2D/isometric thumbnails and category/tier/format filters.
 - **Creators (`/users`) & Profiles (`/@owner`, `/@owner/starred`)** — multi-user directory where each creator owns multiple repositories.
-- **Repository Detail (`/@owner/slug/*`)**:
-  - `/@owner/slug` — interactive Canvas 2D extruded **3D Preview** with orbit, zoom, and live parameter sliders.
-  - `/@owner/slug/2d` — **2D Drawing** viewport with DXF, STEP, and BOM CSV exports.
-  - `/@owner/slug/code` — syntax-highlighted **`.arcl` Code** viewer with copy & download.
-  - `/@owner/slug/bom` — **BOM & Specs**, mating ports, verification checks, `Arc.toml` `[[deps]]` snippet, and issue reporting.
-  - `/@owner/slug/revisions` — **Revisions & Seal** history, Ed25519 Seal link, and `archee clone` snippet.
-- **Build-Flow Preview Card** — detects whether a repository has registered `.archee/workflows/build.md` to show passing drawing artifact chips or a copyable setup snippet.
+- **Repository Detail (`/@owner/slug/*`)** — registry metadata and revisions, plus private fork. Source files, previews, build status, and exports are unavailable until connected to stored repository content; a revision alone does not prove a source bundle exists.
 - **Share (`/share`, alias `/new`)** — local `.arcl` draft editor with SPDX license and visibility selectors (`public`, `unlisted`, `private`) and `archee push` command builder.
 - **Parametric Workbench (`/parts`)** and **Seal Verification (`/s/:sealId`)**.
 
