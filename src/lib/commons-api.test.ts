@@ -91,7 +91,7 @@ describe("commons-api client", () => {
     expect(mapped.ports).toEqual(["inner:20k6"]);
   });
 
-  test("falls back gracefully to static CATALOG_PARTS on network, HTTP, malformed, or empty responses", async () => {
+  test("falls back gracefully to static CATALOG_PARTS on network, HTTP, or malformed responses", async () => {
     const networkFetcher: AnythingFetcher = async () => {
       throw new Error("offline");
     };
@@ -120,15 +120,18 @@ describe("commons-api client", () => {
     });
     expect(badRes.source).toBe("fallback");
     expect(badRes.error?.code).toBe("invalid_response");
+  });
 
+  test("preserves an empty live repository list", async () => {
     const emptyFetcher: AnythingFetcher = async () => new Response("[]", { status: 200 });
     const emptyRes = await listCommonsRepos({
       apiBase: "https://api.archee.studio",
       fetcher: emptyFetcher,
     });
-    expect(emptyRes.source).toBe("fallback");
+    expect(emptyRes.source).toBe("live");
     expect(emptyRes.error).toBeNull();
-    expect(emptyRes.parts).toEqual(CATALOG_PARTS);
+    expect(emptyRes.cards).toEqual([]);
+    expect(emptyRes.parts).toEqual([]);
   });
 
   test("fetches live repo detail and falls back on 404 or invalid slug", async () => {
