@@ -191,6 +191,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
           <a class="nav-link${isCatalog ? " active" : ""}" href="/parts" data-nav="parts">Workbench</a>
           <a class="nav-link${isSeal ? " active" : ""}" href="/s/${escapeHtml(defaultSealId)}" data-nav="seal" data-seal="${escapeHtml(defaultSealId)}">Seal</a>
           <a class="nav-link" href="https://studio.archee.studio" target="_blank" rel="noopener noreferrer">Studio ↗</a>
+          <a class="nav-link" href="https://studio.archee.studio/login" target="_blank" rel="noopener noreferrer">Sign in / Sign up ↗</a>
         </nav>
       </header>
       <main class="page-wrap" data-role="main"></main>
