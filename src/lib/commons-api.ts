@@ -404,9 +404,6 @@ export async function listCommonsRepos(options: {
       }
       cards.push(card);
     }
-    if (cards.length === 0) {
-      return { source: "fallback", cards: [], parts: fallbackParts, error: null };
-    }
     return {
       source: "live",
       cards,

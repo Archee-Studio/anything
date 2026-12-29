@@ -439,7 +439,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
   render();
 
   void listCommonsRepos({ apiBase, fallbackParts: CATALOG_PARTS }).then((result) => {
-    if (disposed || result.source !== "live" || result.parts.length === 0) return;
+    if (disposed || result.source !== "live") return;
     activeParts = result.parts;
     activeCards = result.cards;
     catalogCtx.parts = result.parts;
