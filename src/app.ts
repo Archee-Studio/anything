@@ -2,6 +2,7 @@ import { CATALOG_PARTS, findPartBySlug } from "./lib/catalog";
 import {
   getCommonsRepo,
   listCommonsRepos,
+  mapRepositoryCardToCatalogPart,
   type AnythingRepositoryCard,
   type AnythingRepositoryView,
 } from "./lib/commons-api";
@@ -64,6 +65,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
   let profileTab: ProfileTab = route.kind === "profile" ? route.tab : "repos";
   let repoDetail: AnythingRepositoryView | null = null;
   let repoDetailKey = "";
+  let repoError: string | null = null;
   let repoTab: RepoTab = route.kind === "repo" ? route.tab : "3d";
   let repoParams: ParametricParams = { ...firstPart.defaults };
   const repoHandles: Pick<RepoViewContext, "preview3d" | "viewport2d"> = {
@@ -126,6 +128,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
       if (key !== repoDetailKey) {
         repoDetailKey = key;
         repoDetail = null;
+        repoError = null;
         const found = findPartBySlug(activeParts, route.slug) ?? firstPart;
         repoParams = { ...found.defaults };
         const seq = (repoFetchSeq += 1);
@@ -135,13 +138,25 @@ export function mountAnythingApp(root: HTMLElement): () => void {
           slug: route.slug,
           fallbackParts: activeParts,
         }).then((res) => {
-          if (disposed || seq !== repoFetchSeq || route.kind !== "repo") return;
-          if (res.source === "live" && res.repo) {
+          if (
+            disposed ||
+            seq !== repoFetchSeq ||
+            route.kind !== "repo" ||
+            `${route.owner}/${route.slug}` !== key
+          )
+            return;
+          if (res.source === "live" && res.repo && `${res.repo.owner}/${res.repo.slug}` === key) {
             repoDetail = res.repo;
-            render();
+          } else {
+            repoError = res.error?.message ?? "The registry returned an unexpected repository.";
           }
+          render();
         });
       }
+    }
+    if (route.kind !== "repo") {
+      repoDetailKey = "";
+      repoFetchSeq += 1;
     }
     if (route.kind === "catalog") {
       const found = findPartBySlug(activeParts, route.partSlug);
@@ -245,27 +260,15 @@ export function mountAnythingApp(root: HTMLElement): () => void {
       renderShareView(main);
     } else if (route.kind === "repo") {
       const repoRoute = route;
+      if (!repoDetail) {
+        main.innerHTML = repoError
+          ? `<div class="empty-state" role="alert"><h2>Repository unavailable</h2><p>${escapeHtml(repoError)}</p><button type="button" class="btn" data-action="retry-repo">Try again</button></div>`
+          : '<div class="empty-state" role="status">Loading repository…</div>';
+        return;
+      }
       const card =
-        activeCards.find((c) => c.owner === repoRoute.owner && c.slug === repoRoute.slug) ??
-        activeCards.find((c) => c.slug === repoRoute.slug) ??
-        null;
-      const part =
-        findPartBySlug(activeParts, repoRoute.slug) ??
-        (repoDetail
-          ? {
-              slug: repoDetail.slug,
-              title: repoDetail.title,
-              category: firstPart.category,
-              standard: repoDetail.source_format.toUpperCase(),
-              material: repoDetail.license,
-              summary: repoDetail.summary,
-              ports: Array.isArray(repoDetail.ports)
-                ? repoDetail.ports.filter((p): p is string => typeof p === "string")
-                : [],
-              revision: 1,
-              defaults: firstPart.defaults,
-            }
-          : firstPart);
+        activeCards.find((c) => c.owner === repoRoute.owner && c.slug === repoRoute.slug) ?? null;
+      const part = mapRepositoryCardToCatalogPart(repoDetail);
       const repoCtx: RepoViewContext = {
         owner: repoRoute.owner,
         slug: repoRoute.slug,
@@ -303,6 +306,13 @@ export function mountAnythingApp(root: HTMLElement): () => void {
   const onClick = (event: MouseEvent): void => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+
+    if (target.closest('[data-action="retry-repo"]')) {
+      repoDetailKey = "";
+      syncRouteState(route);
+      render();
+      return;
+    }
 
     if (target.closest('[data-action="retry-registry"]')) {
       loadRegistry();
@@ -473,6 +483,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
       render();
     });
   };
+  syncRouteState(route);
   loadRegistry();
 
   return () => {
