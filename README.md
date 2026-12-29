@@ -1,30 +1,13 @@
-# Archee Anything
+![Archee Anything — a machined steel spur gear with a keyed bore](.github/assets/banner.png)
 
-Open mechanical registry for sharing `.arcl` source code, interactive 3D previews, 2D engineering drawings, BOMs, and Ed25519 Check Seals.
+## Right gear, wrong bore?
 
-- **Browse (`/` & `/browse`)** — searchable project gallery with deterministic SVG 2D/isometric thumbnails and category/tier/format filters.
-- **Creators (`/users`) & Profiles (`/@owner`, `/@owner/starred`)** — multi-user directory where each creator owns multiple repositories.
-- **Repository Detail (`/@owner/slug/*`)** — registry metadata and revisions, plus private fork. Source files, previews, build status, and exports are unavailable until connected to stored repository content; a revision alone does not prove a source bundle exists.
-- **Share (`/share`, alias `/new`)** — local `.arcl` draft editor with SPDX license and visibility selectors (`public`, `unlisted`, `private`) and `archee push` command builder.
-- **Parametric Workbench (`/parts`)** and **Seal Verification (`/s/:sealId`)**.
+Archee Anything is an open registry for mechanical designs. Browse projects and revisions, or use the parametric workbench to adapt a part.
 
-## Development
-
-```bash
-bun install
-bun run dev
+```sh
+bun install && bun run dev
 ```
 
-## Checks
+Open `/parts`, select the ISO 53 spur gear and change the bore diameter to match your shaft. Export the model as STEP or the drawing as DXF.
 
-```bash
-bun run format:check
-bun run typecheck
-bun run lint
-bun test
-bun run build
-```
-
-## Architecture Decisions
-
-- [ADR 0129: Multi-user open registry UI and build-flow preview cards](docs/adr/0129-anything-registry-ui.md)
+Repository source files, previews and exports are unavailable until connected to stored repository content.
