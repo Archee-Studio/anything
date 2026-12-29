@@ -7,7 +7,7 @@ import { computeParametricMetrics } from "./lib/parametric";
 import { renderPartThumbSvg } from "./lib/preview3d";
 import { parseRoute, repoTabPath } from "./lib/routes";
 import { buildCreatorDirectory, findCreatorByHandle } from "./lib/users";
-import { buildBrowseEntries, filterBrowseEntries } from "./views/browse";
+import { buildBrowseEntries, buildLiveBrowseEntries, filterBrowseEntries } from "./views/browse";
 import { filterCreators } from "./views/users";
 
 describe("BoardRepo browse hub, multi-user profiles, and .arcl preview", () => {
@@ -100,6 +100,36 @@ describe("BoardRepo browse hub, multi-user profiles, and .arcl preview", () => {
       sourceLabel: "fallback",
     });
     expect(dwgOnly).toEqual([]);
+  });
+
+  test("keeps repositories with the same slug under their own owners", () => {
+    const card = {
+      owner: "alice",
+      slug: "design",
+      title: "Turbine",
+      summary: "Design",
+      tags: ["engine"],
+      installs: 0,
+      updated_at: "2026-01-01",
+      license: "MIT",
+      visibility: "public",
+      verification_tier: "arc",
+      source_format: "arc",
+      stars: 0,
+      ports: [],
+      envelope_mm: null,
+    };
+    const entries = buildLiveBrowseEntries([card, { ...card, owner: "bob" }]);
+    expect(entries.map((entry) => entry.owner)).toEqual(["alice", "bob"]);
+    expect(
+      filterBrowseEntries(entries, {
+        query: "bob design",
+        category: "all",
+        tier: "all",
+        format: "all",
+        sourceLabel: "live",
+      }).map((entry) => entry.owner),
+    ).toEqual(["bob"]);
   });
 
   test("generates and syntax-highlights .arcl source and renders escaped SVG thumbnails", () => {
