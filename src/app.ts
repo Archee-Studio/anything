@@ -14,7 +14,7 @@ import { SEAL_RECORDS } from "./lib/seal";
 import { initialCadParamTweakState } from "./lib/tweak-physics";
 import { buildCreatorDirectory, findCreatorByHandle } from "./lib/users";
 import type { AppRoute, CatalogPart, ParametricParams, ProfileTab, RepoTab } from "./types";
-import { buildBrowseEntries, renderBrowseView, type BrowseState } from "./views/browse";
+import { buildLiveBrowseEntries, renderBrowseView, type BrowseState } from "./views/browse";
 import { renderCatalogView, type CatalogWorkbenchContext } from "./views/catalog";
 import { renderProfileView } from "./views/profile";
 import { disposeRepoView, renderRepoView, type RepoViewContext } from "./views/repo";
@@ -71,6 +71,8 @@ export function mountAnythingApp(root: HTMLElement): () => void {
     viewport2d: null,
   };
   let repoFetchSeq = 0;
+  let registryStatus: "loading" | "ready" | "error" = "loading";
+  let registryError = "";
 
   const clearTweakTimers = (): void => {
     if (coyoteTimer !== null) {
@@ -210,11 +212,17 @@ export function mountAnythingApp(root: HTMLElement): () => void {
     if (route.kind !== "seal") {
       verifyTokenRef.value += 1;
     }
-    const entries = buildBrowseEntries(activeParts, activeCards);
+    const entries = buildLiveBrowseEntries(activeCards);
     if (route.kind === "browse") {
-      renderBrowseView(main, entries, browseState, (next) => {
-        browseState = next;
-      });
+      if (registryStatus === "loading") {
+        main.innerHTML = '<div class="empty-state" role="status">Loading repositories…</div>';
+      } else if (registryStatus === "error") {
+        main.innerHTML = `<div class="empty-state" role="alert"><h2>Repositories unavailable</h2><p>${escapeHtml(registryError)}</p><button type="button" class="btn" data-action="retry-registry">Try again</button></div>`;
+      } else {
+        renderBrowseView(main, entries, browseState, (next) => {
+          browseState = next;
+        });
+      }
     } else if (route.kind === "users") {
       const profiles = buildCreatorDirectory(entries);
       renderUsersView(main, profiles, usersQuery, (next) => {
@@ -295,6 +303,11 @@ export function mountAnythingApp(root: HTMLElement): () => void {
   const onClick = (event: MouseEvent): void => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+
+    if (target.closest('[data-action="retry-registry"]')) {
+      loadRegistry();
+      return;
+    }
 
     const browseLink = target.closest<HTMLAnchorElement>('a[data-nav="browse"]');
     if (browseLink) {
@@ -436,32 +449,31 @@ export function mountAnythingApp(root: HTMLElement): () => void {
 
   root.addEventListener("click", onClick);
   window.addEventListener("popstate", onPopState);
-  render();
-
-  void listCommonsRepos({ apiBase, fallbackParts: CATALOG_PARTS }).then((result) => {
-    if (disposed || result.source !== "live") return;
-    activeParts = result.parts;
-    activeCards = result.cards;
-    catalogCtx.parts = result.parts;
-    catalogCtx.sourceLabel = "live";
-    browseState = { ...browseState, sourceLabel: "live" };
-    if (
-      route.kind === "browse" ||
-      route.kind === "repo" ||
-      route.kind === "users" ||
-      route.kind === "profile"
-    ) {
-      render();
-      return;
-    }
-    if (route.kind === "catalog") {
-      const updated = findPartBySlug(activeParts, catalogCtx.selectedPart.slug) ?? activeParts[0];
-      if (updated) {
-        catalogCtx.selectedPart = updated;
+  const loadRegistry = (): void => {
+    registryStatus = "loading";
+    render();
+    void listCommonsRepos({ apiBase, fallbackParts: [] }).then((result) => {
+      if (disposed) return;
+      if (result.source !== "live") {
+        registryStatus = "error";
+        registryError = result.error?.message ?? "Could not load repositories.";
+        render();
+        return;
+      }
+      registryStatus = "ready";
+      activeParts = result.parts;
+      activeCards = result.cards;
+      catalogCtx.parts = result.parts;
+      catalogCtx.sourceLabel = "live";
+      browseState = { ...browseState, sourceLabel: "live" };
+      if (route.kind === "catalog") {
+        const updated = findPartBySlug(activeParts, catalogCtx.selectedPart.slug) ?? activeParts[0];
+        if (updated) catalogCtx.selectedPart = updated;
       }
       render();
-    }
-  });
+    });
+  };
+  loadRegistry();
 
   return () => {
     disposed = true;

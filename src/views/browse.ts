@@ -1,7 +1,6 @@
-import { PART_CATEGORIES, filterCatalog } from "../lib/catalog";
-import type { AnythingRepositoryCard } from "../lib/commons-api";
+import { PART_CATEGORIES } from "../lib/catalog";
+import { mapRepositoryCardToCatalogPart, type AnythingRepositoryCard } from "../lib/commons-api";
 import { escapeHtml } from "../lib/html";
-import { renderPartThumbSvg } from "../lib/preview3d";
 import { assignFallbackOwner } from "../lib/users";
 import type {
   CatalogCategoryFilter,
@@ -68,22 +67,35 @@ export function buildBrowseEntries(
   });
 }
 
+export function buildLiveBrowseEntries(cards: readonly AnythingRepositoryCard[]): BrowseEntry[] {
+  return cards.flatMap((card) =>
+    buildBrowseEntries([mapRepositoryCardToCatalogPart(card)], [card]),
+  );
+}
+
 export function filterBrowseEntries(
   entries: readonly BrowseEntry[],
   state: BrowseState,
 ): BrowseEntry[] {
-  const allowedSlugs = new Set(
-    filterCatalog(
-      entries.map((entry) => entry.part),
-      state.query,
-      state.category,
-    ).map((part) => part.slug),
-  );
+  const terms = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return entries.filter((entry) => {
-    if (!allowedSlugs.has(entry.slug)) return false;
+    if (state.category !== "all" && entry.part.category !== state.category) return false;
     if (state.tier !== "all" && entry.verificationTier !== state.tier) return false;
     if (state.format !== "all" && entry.sourceFormat !== state.format) return false;
-    return true;
+    const text = [
+      entry.owner,
+      entry.slug,
+      entry.title,
+      entry.summary,
+      ...entry.tags,
+      entry.part.category,
+      entry.part.standard,
+      entry.part.material,
+      ...entry.part.ports,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return terms.every((term) => text.includes(term));
   });
 }
 
@@ -107,15 +119,10 @@ function renderEntryCardsHtml(entries: readonly BrowseEntry[], query: string): s
   return entries
     .map((entry) => {
       const href = `/@${encodeURIComponent(entry.owner)}/${encodeURIComponent(entry.slug)}`;
-      const ports = entry.part.ports
-        .slice(0, 2)
-        .map((port) => `<span class="port-badge">${escapeHtml(port)}</span>`)
-        .join("");
-      const sealMark = entry.part.sealId ? `<span class="seal-pill">Seal ✓</span>` : "";
       return `
         <article class="repo-card">
           <a class="repo-thumb" href="${href}" data-nav="repo" data-owner="${escapeHtml(entry.owner)}" data-slug="${escapeHtml(entry.slug)}">
-            ${renderPartThumbSvg(entry.part)}
+            <span>Preview unavailable</span>
             <span class="repo-thumb-badge">${escapeHtml(entry.sourceFormat.toUpperCase())}</span>
           </a>
           <div class="repo-card-body">
@@ -127,7 +134,6 @@ function renderEntryCardsHtml(entries: readonly BrowseEntry[], query: string): s
               <h2 class="repo-card-title">${escapeHtml(entry.title)}</h2>
             </a>
             <p class="repo-card-summary">${escapeHtml(entry.summary)}</p>
-            <div class="repo-card-ports">${ports}${sealMark}</div>
             <div class="repo-card-foot">
               <span>${escapeHtml(entry.license)}</span>
               <span>★ ${entry.stars} · ↓ ${entry.installs}</span>
@@ -176,7 +182,7 @@ export function renderBrowseView(
       <div>
         <div class="browse-kicker">Open Mechanical Registry · ${sourceNote}</div>
         <h1>Explore verified mechanical designs</h1>
-        <p class="browse-lead">Share .arcl source code, interactive 3D previews, 2D engineering drawings, and BOMs — open to inspect, fork, and remix in the browser.</p>
+        <p class="browse-lead">Search the repositories returned by the registry. Search and filters apply to the loaded results.</p>
       </div>
       <div class="browse-hero-actions">
         <a class="btn primary" href="https://studio.archee.studio" target="_blank" rel="noopener noreferrer">Publish from Studio ↗</a>
