@@ -172,8 +172,8 @@ export function renderDraftingCanvas(
   metrics: ParametricMetrics,
   dark: boolean,
 ): void {
-  const bg = dark ? "#161b24" : "#ffffff";
-  const grid = dark ? "#222a36" : "#eef0f4";
+  const bg = dark ? "#0a142d" : "#ffffff";
+  const grid = dark ? "#182650" : "#eef0f4";
   const ink = dark ? "#eef0f4" : "#131b26";
   const muted = dark ? "#8e99aa" : "#5a6675";
   const cobalt = dark ? "#8ba1ff" : "#1b39d0";

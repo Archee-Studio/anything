@@ -20,15 +20,15 @@ part mounting_bracket "Motor Mounting Bracket" {
 
 export function renderShareView(main: HTMLElement): void {
   main.innerHTML = `
-    <section class="browse-hero">
+    <section class="page-hero">
       <div>
-        <div class="browse-kicker">Publish to Archee Anything</div>
+        <div class="page-kicker">Publish to Archee Anything</div>
         <h1>Share a mechanical design</h1>
-        <p class="browse-lead">Draft and preview your .arcl source code locally, pick an SPDX license and visibility, then publish with Archee Studio or CLI.</p>
+        <p class="page-lead">Draft and preview your .arcl source code locally, pick an SPDX license and visibility, then publish with Archee Studio or CLI.</p>
       </div>
-      <div class="browse-hero-actions">
+      <div class="page-hero-actions">
         <a class="btn primary" href="https://studio.archee.studio" target="_blank" rel="noopener noreferrer">Open Archee Studio ↗</a>
-        <a class="btn" href="/browse" data-nav="browse">← Browse gallery</a>
+        <a class="btn" href="/explore" data-nav="explore">← Explore</a>
       </div>
     </section>
 

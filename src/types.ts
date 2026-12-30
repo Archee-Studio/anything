@@ -134,12 +134,8 @@ export type RepoTab = "3d" | "2d" | "code" | "specs" | "revisions";
 
 export type ProfileTab = "repos" | "starred";
 
-export type VerificationTierFilter = "all" | "built" | "arc" | "drawing";
-
-export type SourceFormatFilter = "all" | "arc" | "step" | "dxf" | "dwg";
-
 export type AppRoute =
-  | { kind: "browse"; query?: string }
+  | { kind: "explore"; query?: string }
   | { kind: "users"; query?: string }
   | { kind: "profile"; owner: string; tab: ProfileTab }
   | { kind: "share" }

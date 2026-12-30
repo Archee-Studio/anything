@@ -53,9 +53,9 @@ export function parseRoute(rawPath: string, rawSearch = ""): AppRoute {
   const search = extractSearchQuery(rawSearch || inlineSearch);
   const clean = pathname.replace(/(?<!\/)\/+$/, "") || "/";
 
-  if (clean === "/" || clean === "/browse") {
+  if (clean === "/" || clean === "/explore" || clean === "/browse") {
     const q = search ? new URLSearchParams(search).get("q")?.trim() : undefined;
-    return q ? { kind: "browse", query: q } : { kind: "browse" };
+    return q ? { kind: "explore", query: q } : { kind: "explore" };
   }
   if (clean === "/users" || clean === "/creators") {
     const q = search ? new URLSearchParams(search).get("q")?.trim() : undefined;
@@ -75,7 +75,7 @@ export function parseRoute(rawPath: string, rawSearch = ""): AppRoute {
     if (owner && second) {
       return { kind: "repo", owner, slug: second, tab: parseRepoTab(third, search) };
     }
-    return { kind: "browse" };
+    return { kind: "explore" };
   }
   if (clean.startsWith("/repos/")) {
     const parts = clean.slice(7).split("/").filter(Boolean);
@@ -85,7 +85,7 @@ export function parseRoute(rawPath: string, rawSearch = ""): AppRoute {
     if (owner && slug) {
       return { kind: "repo", owner, slug, tab: parseRepoTab(third, search) };
     }
-    return { kind: "browse" };
+    return { kind: "explore" };
   }
   if (clean.startsWith("/s/")) {
     const sealId = safeDecodeSegment(clean.slice(3));
@@ -105,5 +105,5 @@ export function parseRoute(rawPath: string, rawSearch = ""): AppRoute {
       ? { kind: "catalog", partSlug, query: search }
       : { kind: "catalog", partSlug };
   }
-  return { kind: "browse" };
+  return { kind: "explore" };
 }

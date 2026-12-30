@@ -2,9 +2,9 @@ import { escapeHtml } from "../lib/html";
 import { renderPartThumbSvg } from "../lib/preview3d";
 import { initialsForHandle, type CreatorProfile } from "../lib/users";
 import type { ProfileTab } from "../types";
-import type { BrowseEntry } from "./browse";
+import type { ExploreEntry } from "./explore";
 
-function renderProfileReposHtml(repos: readonly BrowseEntry[]): string {
+function renderProfileReposHtml(repos: readonly ExploreEntry[]): string {
   if (repos.length === 0) {
     return `<div class="empty-state">
       <h2>No repositories here yet</h2>
@@ -54,7 +54,7 @@ export function renderProfileView(
   main: HTMLElement,
   handle: string,
   profile: CreatorProfile | null,
-  allEntries: readonly BrowseEntry[],
+  allEntries: readonly ExploreEntry[],
   tab: ProfileTab,
   onTabChange: (next: ProfileTab) => void,
 ): void {
@@ -68,9 +68,9 @@ export function renderProfileView(
       <div class="empty-state">
         <h2>Creator @${escapeHtml(handle)} not found</h2>
         <p>No public repositories are published under this handle yet.</p>
-        <div class="browse-hero-actions" style="justify-content:center;margin-top:12px;">
+        <div class="page-hero-actions" style="justify-content:center;margin-top:12px;">
           <a class="btn" href="/users" data-nav="users">Browse users</a>
-          <a class="btn primary" href="/browse" data-nav="browse">Explore all repos</a>
+          <a class="btn primary" href="/explore" data-nav="explore">Explore all repos</a>
         </div>
       </div>
     `;

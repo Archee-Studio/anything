@@ -93,8 +93,8 @@ async function main() {
 
   const portalRoutes = [
     {
-      path: "browse",
-      title: "Browse Mechanical Projects · Archee Anything",
+      path: "explore",
+      title: "Explore Mechanical Designs · Archee Anything",
       description: "Explore open .arcl parts, assemblies, 3D previews, 2D drawings, and BOMs.",
     },
     {

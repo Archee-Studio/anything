@@ -1,7 +1,7 @@
 import { CATALOG_PARTS, findPartBySlug } from "./lib/catalog";
 import {
   getCommonsRepo,
-  listCommonsRepos,
+  listAllCommonsRepos,
   mapRepositoryCardToCatalogPart,
   type AnythingRepositoryCard,
   type AnythingRepositoryView,
@@ -15,7 +15,12 @@ import { SEAL_RECORDS } from "./lib/seal";
 import { initialCadParamTweakState } from "./lib/tweak-physics";
 import { buildCreatorDirectory, findCreatorByHandle } from "./lib/users";
 import type { AppRoute, CatalogPart, ParametricParams, ProfileTab, RepoTab } from "./types";
-import { buildLiveBrowseEntries, renderBrowseView, type BrowseState } from "./views/browse";
+import {
+  buildLiveExploreEntries,
+  initialExploreState,
+  renderExploreView,
+  type ExploreState,
+} from "./views/explore";
 import { renderCatalogView, type CatalogWorkbenchContext } from "./views/catalog";
 import { renderProfileView } from "./views/profile";
 import { disposeRepoView, renderRepoView, type RepoViewContext } from "./views/repo";
@@ -54,13 +59,9 @@ export function mountAnythingApp(root: HTMLElement): () => void {
   let coyoteTimer: ReturnType<typeof setTimeout> | null = null;
   let phaseTimer: ReturnType<typeof setTimeout> | null = null;
   const verifyTokenRef = { value: 0 };
-  let browseState: BrowseState = {
-    query: route.kind === "browse" ? (route.query ?? "") : "",
-    category: "all",
-    tier: "all",
-    format: "all",
-    sourceLabel: "fallback",
-  };
+  let exploreState: ExploreState = initialExploreState(
+    route.kind === "explore" ? (route.query ?? "") : "",
+  );
   let usersQuery = route.kind === "users" ? (route.query ?? "") : "";
   let profileTab: ProfileTab = route.kind === "profile" ? route.tab : "repos";
   let repoDetail: AnythingRepositoryView | null = null;
@@ -113,8 +114,8 @@ export function mountAnythingApp(root: HTMLElement): () => void {
 
   const syncRouteState = (nextRoute: AppRoute): void => {
     route = nextRoute;
-    if (route.kind === "browse" && route.query !== undefined) {
-      browseState = { ...browseState, query: route.query };
+    if (route.kind === "explore" && route.query !== undefined) {
+      exploreState = { ...exploreState, query: route.query };
     }
     if (route.kind === "users" && route.query !== undefined) {
       usersQuery = route.query;
@@ -188,7 +189,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
   };
 
   const render = (): void => {
-    const isBrowse = route.kind === "browse" || route.kind === "repo";
+    const isExplore = route.kind === "explore" || route.kind === "repo";
     const isUsers = route.kind === "users" || route.kind === "profile";
     const isShare = route.kind === "share";
     const isCatalog = route.kind === "catalog";
@@ -197,12 +198,12 @@ export function mountAnythingApp(root: HTMLElement): () => void {
 
     root.innerHTML = `
       <header class="topbar">
-        <a class="brand" href="/" data-nav="browse">
+        <a class="brand" href="/" data-nav="explore">
           <span class="brand-mark">Archee Anything</span>
           <span class="brand-sub">open mechanical registry</span>
         </a>
         <nav class="nav-links" aria-label="Primary">
-          <a class="nav-link${isBrowse ? " active" : ""}" href="/browse" data-nav="browse">Browse</a>
+          <a class="nav-link${isExplore ? " active" : ""}" href="/explore" data-nav="explore">Explore</a>
           <a class="nav-link${isUsers ? " active" : ""}" href="/users" data-nav="users">Users</a>
           <a class="nav-link${isShare ? " active" : ""}" href="/share" data-nav="share">Share</a>
           <a class="nav-link${isCatalog ? " active" : ""}" href="/parts" data-nav="parts">Workbench</a>
@@ -227,15 +228,15 @@ export function mountAnythingApp(root: HTMLElement): () => void {
     if (route.kind !== "seal") {
       verifyTokenRef.value += 1;
     }
-    const entries = buildLiveBrowseEntries(activeCards);
-    if (route.kind === "browse") {
+    const entries = buildLiveExploreEntries(activeCards);
+    if (route.kind === "explore") {
       if (registryStatus === "loading") {
         main.innerHTML = '<div class="empty-state" role="status">Loading repositories…</div>';
       } else if (registryStatus === "error") {
         main.innerHTML = `<div class="empty-state" role="alert"><h2>Repositories unavailable</h2><p>${escapeHtml(registryError)}</p><button type="button" class="btn" data-action="retry-registry">Try again</button></div>`;
       } else {
-        renderBrowseView(main, entries, browseState, (next) => {
-          browseState = next;
+        renderExploreView(main, entries, exploreState, (next) => {
+          exploreState = next;
         });
       }
     } else if (route.kind === "users") {
@@ -319,10 +320,10 @@ export function mountAnythingApp(root: HTMLElement): () => void {
       return;
     }
 
-    const browseLink = target.closest<HTMLAnchorElement>('a[data-nav="browse"]');
-    if (browseLink) {
+    const exploreLink = target.closest<HTMLAnchorElement>('a[data-nav="explore"]');
+    if (exploreLink) {
       event.preventDefault();
-      navigate("/browse");
+      navigate("/explore");
       return;
     }
 
@@ -462,7 +463,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
   const loadRegistry = (): void => {
     registryStatus = "loading";
     render();
-    void listCommonsRepos({ apiBase, fallbackParts: [] }).then((result) => {
+    void listAllCommonsRepos({ apiBase, fallbackParts: [] }).then((result) => {
       if (disposed) return;
       if (result.source !== "live") {
         registryStatus = "error";
@@ -475,7 +476,6 @@ export function mountAnythingApp(root: HTMLElement): () => void {
       activeCards = result.cards;
       catalogCtx.parts = result.parts;
       catalogCtx.sourceLabel = "live";
-      browseState = { ...browseState, sourceLabel: "live" };
       if (route.kind === "catalog") {
         const updated = findPartBySlug(activeParts, catalogCtx.selectedPart.slug) ?? activeParts[0];
         if (updated) catalogCtx.selectedPart = updated;

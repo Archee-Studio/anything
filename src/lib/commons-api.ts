@@ -415,6 +415,28 @@ export async function listCommonsRepos(options: {
   }
 }
 
+const LIST_PAGE_SIZE = 100;
+const LIST_MAX_PAGES = 50;
+
+export async function listAllCommonsRepos(options: {
+  apiBase: string;
+  authToken?: string;
+  fetcher?: AnythingFetcher;
+  fallbackParts?: readonly CatalogPart[];
+}): Promise<CommonsListResult> {
+  const cards: AnythingRepositoryCard[] = [];
+  for (let page = 0; page < LIST_MAX_PAGES; page += 1) {
+    const result = await listCommonsRepos({
+      ...options,
+      query: { limit: LIST_PAGE_SIZE, offset: page * LIST_PAGE_SIZE },
+    });
+    if (result.source !== "live") return result;
+    cards.push(...result.cards);
+    if (result.cards.length < LIST_PAGE_SIZE) break;
+  }
+  return { source: "live", cards, parts: cards.map(mapRepositoryCardToCatalogPart), error: null };
+}
+
 export async function getCommonsRepo(options: {
   apiBase: string;
   owner: string;
