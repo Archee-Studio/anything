@@ -101,7 +101,7 @@ function draw3DScene(
   zoom: number,
   dark: boolean,
 ): void {
-  const bg = dark ? "#141922" : "#f8f9fb";
+  const bg = dark ? "#0a142d" : "#f8f9fb";
   const gridColor = dark ? "rgba(183,190,201,0.12)" : "rgba(19,27,38,0.08)";
   const edge = dark ? "#d8dee9" : "#131b26";
   const accent = dark ? "#8ba1ff" : "#1b39d0";

@@ -64,13 +64,6 @@ export function renderCatalogCardsHtml(
     .join("");
 }
 
-function prefersDark(): boolean {
-  return (
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches
-  );
-}
-
 export function renderCatalogView(main: HTMLElement, ctx: CatalogWorkbenchContext): void {
   const catalogParts = ctx.parts ?? CATALOG_PARTS;
   const counts = categoryCounts(catalogParts);
@@ -199,7 +192,7 @@ export function renderCatalogView(main: HTMLElement, ctx: CatalogWorkbenchContex
 
   const renderWorkbenchDetails = (): void => {
     const metrics = ctx.viewport
-      ? ctx.viewport.render(ctx.params, prefersDark())
+      ? ctx.viewport.render(ctx.params, true)
       : computeParametricMetrics(ctx.params);
 
     const setText = (selector: string, text: string): void => {

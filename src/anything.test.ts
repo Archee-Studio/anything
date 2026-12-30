@@ -238,7 +238,7 @@ describe("Ed25519 QR Seal verification and view", () => {
     expect(parseRoute("/parts/100%")).toEqual({ kind: "catalog", partSlug: "100%" });
     expect(parseRoute("/s/%E0%A4%A")).toEqual({ kind: "seal", sealId: "%E0%A4%A" });
     expect(parseRoute("/@%ZZ")).toEqual({ kind: "profile", owner: "%ZZ", tab: "repos" });
-    expect(parseRoute("/unknown/%ZZ")).toEqual({ kind: "browse" });
+    expect(parseRoute("/unknown/%ZZ")).toEqual({ kind: "explore" });
   });
 
   test("renderQrSvg escapes XML characters and encodeQrMatrix rejects oversized payloads", () => {

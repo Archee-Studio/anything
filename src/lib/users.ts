@@ -1,4 +1,4 @@
-import type { BrowseEntry } from "../views/browse";
+import type { ExploreEntry } from "../views/explore";
 
 export interface CreatorProfile {
   handle: string;
@@ -6,7 +6,7 @@ export interface CreatorProfile {
   bio: string;
   location: string;
   role: string;
-  repos: BrowseEntry[];
+  repos: ExploreEntry[];
   totalStars: number;
   totalInstalls: number;
   builtCount: number;
@@ -56,8 +56,8 @@ export function assignFallbackOwner(slug: string, index: number): string {
   return index % 4 === 1 ? "nhankun" : "archee";
 }
 
-export function buildCreatorDirectory(entries: readonly BrowseEntry[]): CreatorProfile[] {
-  const grouped = new Map<string, BrowseEntry[]>();
+export function buildCreatorDirectory(entries: readonly ExploreEntry[]): CreatorProfile[] {
+  const grouped = new Map<string, ExploreEntry[]>();
   for (const entry of entries) {
     const existing = grouped.get(entry.owner);
     if (existing) {

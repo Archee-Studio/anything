@@ -4,13 +4,20 @@ import { buildArclInputFromPart, generateArclSource, renderArclCodeHtml } from "
 import { resolveBuildFlow } from "./lib/buildflow";
 import { CATALOG_PARTS } from "./lib/catalog";
 import { computeParametricMetrics } from "./lib/parametric";
+import { machineTypeOf } from "./lib/taxonomy";
 import { renderPartThumbSvg } from "./lib/preview3d";
 import { parseRoute, repoTabPath } from "./lib/routes";
+import { listAllCommonsRepos } from "./lib/commons-api";
 import { buildCreatorDirectory, findCreatorByHandle } from "./lib/users";
-import { buildBrowseEntries, buildLiveBrowseEntries, filterBrowseEntries } from "./views/browse";
+import {
+  buildExploreEntries,
+  buildLiveExploreEntries,
+  filterExploreEntries,
+  initialExploreState,
+} from "./views/explore";
 import { filterCreators } from "./views/users";
 
-describe("BoardRepo browse hub, multi-user profiles, and .arcl preview", () => {
+describe("Explore hub, multi-user profiles, and .arcl preview", () => {
   test("parses multi-user and repo sub-routes cleanly", () => {
     expect(parseRoute("/users")).toEqual({ kind: "users" });
     expect(parseRoute("/share")).toEqual({ kind: "share" });
@@ -44,7 +51,7 @@ describe("BoardRepo browse hub, multi-user profiles, and .arcl preview", () => {
   });
 
   test("groups repositories into multi-user profiles with aggregate stats", () => {
-    const entries = buildBrowseEntries(CATALOG_PARTS, []);
+    const entries = buildExploreEntries(CATALOG_PARTS, []);
     const directory = buildCreatorDirectory(entries);
     expect(directory.length).toBeGreaterThanOrEqual(2);
     const totalRepos = directory.reduce((sum, p) => sum + p.repos.length, 0);
@@ -57,8 +64,8 @@ describe("BoardRepo browse hub, multi-user profiles, and .arcl preview", () => {
     );
   });
 
-  test("builds and filters browse entries by tier, format, category, and query", () => {
-    const entries = buildBrowseEntries(CATALOG_PARTS, [
+  test("builds and filters explore entries by tier, format, parts, and query", () => {
+    const entries = buildExploreEntries(CATALOG_PARTS, [
       {
         owner: "nhankun",
         slug: "iso-spur-gear-m2-z24",
@@ -82,22 +89,18 @@ describe("BoardRepo browse hub, multi-user profiles, and .arcl preview", () => {
     expect(liveGear?.verificationTier).toBe("built");
     expect(liveGear?.stars).toBe(9);
 
-    const builtOnly = filterBrowseEntries(entries, {
-      query: "spur",
-      category: "gears",
+    const builtOnly = filterExploreEntries(entries, {
+      ...initialExploreState("spur"),
+      partKind: "gears",
       tier: "built",
       format: "arc",
-      sourceLabel: "live",
     });
     expect(builtOnly.length).toBeGreaterThanOrEqual(1);
     expect(builtOnly.every((e) => e.verificationTier === "built")).toBe(true);
 
-    const dwgOnly = filterBrowseEntries(entries, {
-      query: "",
-      category: "all",
-      tier: "all",
+    const dwgOnly = filterExploreEntries(entries, {
+      ...initialExploreState(),
       format: "dwg",
-      sourceLabel: "fallback",
     });
     expect(dwgOnly).toEqual([]);
   });
@@ -119,17 +122,57 @@ describe("BoardRepo browse hub, multi-user profiles, and .arcl preview", () => {
       ports: [],
       envelope_mm: null,
     };
-    const entries = buildLiveBrowseEntries([card, { ...card, owner: "bob" }]);
+    const entries = buildLiveExploreEntries([card, { ...card, owner: "bob" }]);
     expect(entries.map((entry) => entry.owner)).toEqual(["alice", "bob"]);
     expect(
-      filterBrowseEntries(entries, {
-        query: "bob design",
-        category: "all",
-        tier: "all",
-        format: "all",
-        sourceLabel: "live",
-      }).map((entry) => entry.owner),
+      filterExploreEntries(entries, initialExploreState("bob design")).map((entry) => entry.owner),
     ).toEqual(["bob"]);
+  });
+
+  test("sorts by machine type, keeps the old address and loads every page", async () => {
+    expect(parseRoute("/explore?q=pump")).toEqual({ kind: "explore", query: "pump" });
+    expect(parseRoute("/browse")).toEqual({ kind: "explore" });
+
+    const card = (index: number) => ({
+      owner: "alice",
+      slug: `turbopump-${index}`,
+      title: "Turbopump impeller",
+      summary: "Liquid oxygen stage",
+      tags: [],
+      installs: 0,
+      updated_at: `2026-01-01T00:00:0${index % 10}Z`,
+      license: "MIT",
+      visibility: "public",
+      verification_tier: "arc",
+      source_format: "arc",
+      stars: 0,
+      ports: [],
+      envelope_mm: null,
+    });
+    const offsets: string[] = [];
+    const result = await listAllCommonsRepos({
+      apiBase: "https://api.example.test",
+      fetcher: async (input) => {
+        const offset =
+          new URL(input instanceof Request ? input.url : input).searchParams.get("offset") ?? "";
+        offsets.push(offset);
+        const size = offset === "0" ? 100 : 1;
+        return Response.json(Array.from({ length: size }, (_, i) => card(Number(offset) + i)));
+      },
+    });
+    expect(offsets).toEqual(["0", "100"]);
+    expect(result.cards).toHaveLength(101);
+
+    const [entry] = buildLiveExploreEntries(result.cards);
+    expect(entry?.machineType).toBe("turbomachinery");
+    expect(entry?.partKinds).toContain("blades");
+  });
+
+  test("names the machine from the title before the tags", () => {
+    expect(machineTypeOf("Six-axis welding robot", "reducer joints")).toBe("robotics");
+    expect(machineTypeOf("Liquid oxygen turbopump", "rocket engine")).toBe("turbomachinery");
+    expect(machineTypeOf("Main drive", "tunnel gearbox")).toBe("drives");
+    expect(machineTypeOf("Engineering notes", "")).toBe("other");
   });
 
   test("generates and syntax-highlights .arcl source and renders escaped SVG thumbnails", () => {

@@ -52,23 +52,23 @@ export function renderUsersView(
 ): void {
   const filtered = filterCreators(profiles, query);
   main.innerHTML = `
-    <section class="browse-hero">
+    <section class="page-hero">
       <div>
-        <div class="browse-kicker">Community Directory</div>
+        <div class="page-kicker">Community Directory</div>
         <h1>Engineers & Contributors</h1>
-        <p class="browse-lead">Browse creators publishing verified .arcl parts, assemblies, and engineering drawings on Archee Anything.</p>
+        <p class="page-lead">Browse creators publishing verified .arcl parts, assemblies, and engineering drawings on Archee Anything.</p>
       </div>
-      <div class="browse-hero-actions">
+      <div class="page-hero-actions">
         <a class="btn primary" href="/share" data-nav="share">Share a design</a>
-        <a class="btn" href="/browse" data-nav="browse">Explore repos</a>
+        <a class="btn" href="/explore" data-nav="explore">Explore repos</a>
       </div>
     </section>
 
-    <section class="browse-controls">
-      <div class="browse-search-row">
+    <section class="page-controls">
+      <div class="page-search-row">
         <input
           type="search"
-          class="search-input browse-search"
+          class="search-input page-search"
           data-role="users-search"
           placeholder="Search @handle, name, or specialty…"
           value="${escapeHtml(query)}"
@@ -89,7 +89,7 @@ export function renderUsersView(
     const next = filterCreators(profiles, input.value);
     const grid = main.querySelector<HTMLElement>('[data-role="creator-grid"]');
     if (grid) grid.innerHTML = renderCreatorCardsHtml(next, input.value);
-    const pill = main.querySelector<HTMLElement>(".browse-search-row .meta-pill");
+    const pill = main.querySelector<HTMLElement>(".page-search-row .meta-pill");
     if (pill) pill.textContent = `${next.length} / ${profiles.length} users`;
   });
 }

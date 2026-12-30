@@ -1,6 +1,6 @@
 # Archee Anything
 
-Plain DOM open mechanical registry: `main` mounts `app`, which routes `/` and `/browse` to the project gallery, `/users` to the creator directory, `/@owner` to user profiles, `/@owner/slug` (`/{2d,code,bom,revisions}`) to the project detail view, `/share` to the `.arcl` draft previewer, `/parts` to the parametric workbench, and `/s/*` to Seal verification.
+Plain DOM open mechanical registry: `main` mounts `app`, which routes `/` and `/explore` (and the old `/browse`) to the project gallery, `/users` to the creator directory, `/@owner` to user profiles, `/@owner/slug` (`/{2d,code,bom,revisions}`) to the project detail view, `/share` to the `.arcl` draft previewer, `/parts` to the parametric workbench, and `/s/*` to Seal verification.
 
 ## Map of `src`
 
@@ -19,6 +19,7 @@ Plain DOM open mechanical registry: `main` mounts `app`, which routes `/` and `/
 | ------------------- | ------------------------------------------------ |
 | `routes`            | address and query string to view                 |
 | `catalog`           | filters and finds parts                          |
+| `taxonomy`          | machine types and part kinds read from a design  |
 | `commons-api`       | live `/v1/anything` client with offline fallback |
 | `users`             | multi-user profile directory and stats grouping  |
 | `arcl`              | `.arcl` source generator and syntax highlighter  |
@@ -40,7 +41,7 @@ Plain DOM open mechanical registry: `main` mounts `app`, which routes `/` and `/
 
 | Module    | Job                                           |
 | --------- | --------------------------------------------- |
-| `browse`  | BoardRepo-style gallery with SVG thumbnails   |
+| `explore` | every public design, by machine type and part |
 | `users`   | creator directory (`/users`)                  |
 | `profile` | user profile and repo grid (`/@owner`)        |
 | `share`   | `.arcl` draft editor and CLI command builder  |

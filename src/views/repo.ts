@@ -40,7 +40,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
         `<tr><td>${escapeHtml(revision.version)}</td><td>${escapeHtml(revision.created_at)}</td><td>${revision.size_bytes} bytes</td></tr>`,
     )
     .join("");
-  main.innerHTML = `<div class="repo-crumb"><a href="/browse" data-nav="browse">← Browse</a><span>/</span><strong>@${escapeHtml(repo.owner)}/${escapeHtml(repo.slug)}</strong></div>
+  main.innerHTML = `<div class="repo-crumb"><a href="/explore" data-nav="explore">← Explore</a><span>/</span><strong>@${escapeHtml(repo.owner)}/${escapeHtml(repo.slug)}</strong></div>
     <section class="repo-header"><div><h1>${escapeHtml(repo.title)}</h1><p class="repo-desc">${escapeHtml(repo.summary)}</p><div class="badge-row"><span class="meta-pill">${escapeHtml(repo.license)}</span><span class="meta-pill">${escapeHtml(repo.visibility)}</span><span class="meta-pill">★ ${repo.stars} · ↓ ${repo.installs}</span></div></div>
     <div class="repo-header-actions"><button type="button" class="btn btn-sm" data-action="fork">Fork</button></div></section>
     <div data-role="fork-feedback" role="status" aria-live="polite"></div>
