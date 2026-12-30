@@ -109,7 +109,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
 
   const apiBase =
     (typeof import.meta.env?.VITE_API_BASE === "string" && import.meta.env.VITE_API_BASE) ||
-    "https://api.archee.studio";
+    (import.meta.env.DEV ? "https://api.tryarchee.tech" : "https://api.archee.studio");
 
   const syncRouteState = (nextRoute: AppRoute): void => {
     route = nextRoute;
