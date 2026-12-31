@@ -139,6 +139,7 @@ export type AppRoute =
   | { kind: "users"; query?: string }
   | { kind: "profile"; owner: string; tab: ProfileTab }
   | { kind: "share" }
+  | { kind: "sync" }
   | { kind: "repo"; owner: string; slug: string; tab: RepoTab }
   | { kind: "catalog"; partSlug: string | null; query?: string }
   | { kind: "seal"; sealId: string };

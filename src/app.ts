@@ -26,6 +26,7 @@ import { renderProfileView } from "./views/profile";
 import { disposeRepoView, renderRepoView, type RepoViewContext } from "./views/repo";
 import { renderSealVerificationHtml, renderSealView } from "./views/seal";
 import { renderShareView } from "./views/share";
+import { renderSyncView } from "./views/sync";
 import { renderUsersView } from "./views/users";
 
 export { parseRoute, renderSealVerificationHtml };
@@ -192,6 +193,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
     const isExplore = route.kind === "explore" || route.kind === "repo";
     const isUsers = route.kind === "users" || route.kind === "profile";
     const isShare = route.kind === "share";
+    const isSync = route.kind === "sync";
     const isCatalog = route.kind === "catalog";
     const isSeal = route.kind === "seal";
     const defaultSealId = SEAL_RECORDS[0]?.sealId ?? "seal-gear-m2z24-01";
@@ -206,6 +208,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
           <a class="nav-link${isExplore ? " active" : ""}" href="/explore" data-nav="explore">Explore</a>
           <a class="nav-link${isUsers ? " active" : ""}" href="/users" data-nav="users">Users</a>
           <a class="nav-link${isShare ? " active" : ""}" href="/share" data-nav="share">Share</a>
+          <a class="nav-link${isSync ? " active" : ""}" href="/sync" data-nav="sync">Sync</a>
           <a class="nav-link${isCatalog ? " active" : ""}" href="/parts" data-nav="parts">Workbench</a>
           <a class="nav-link${isSeal ? " active" : ""}" href="/s/${escapeHtml(defaultSealId)}" data-nav="seal" data-seal="${escapeHtml(defaultSealId)}">Seal</a>
           <a class="nav-link" href="https://studio.archee.studio" target="_blank" rel="noopener noreferrer">Studio ↗</a>
@@ -259,6 +262,8 @@ export function mountAnythingApp(root: HTMLElement): () => void {
       });
     } else if (route.kind === "share") {
       renderShareView(main);
+    } else if (route.kind === "sync") {
+      renderSyncView(main, { apiBase });
     } else if (route.kind === "repo") {
       const repoRoute = route;
       if (!repoDetail) {
@@ -338,6 +343,13 @@ export function mountAnythingApp(root: HTMLElement): () => void {
     if (shareLink) {
       event.preventDefault();
       navigate("/share");
+      return;
+    }
+
+    const syncLink = target.closest<HTMLAnchorElement>('a[data-nav="sync"]');
+    if (syncLink) {
+      event.preventDefault();
+      navigate("/sync");
       return;
     }
 
@@ -480,6 +492,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
         const updated = findPartBySlug(activeParts, catalogCtx.selectedPart.slug) ?? activeParts[0];
         if (updated) catalogCtx.selectedPart = updated;
       }
+      if (route.kind === "sync") return;
       render();
     });
   };
