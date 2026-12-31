@@ -108,6 +108,12 @@ async function main() {
       description: "Draft and preview .arcl source code and build CLI publish commands.",
     },
     {
+      path: "sync",
+      title: "Sync GitHub Repositories · Archee Anything",
+      description:
+        "Connect a GitHub repository and sync its .arcl design sources into Archee Anything.",
+    },
+    {
       path: "parts",
       title: "Parametric Workbench · Archee Anything",
       description: "Port-typed ISO/DIN mechanical components with live browser parametric remix.",

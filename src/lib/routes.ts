@@ -64,6 +64,9 @@ export function parseRoute(rawPath: string, rawSearch = ""): AppRoute {
   if (clean === "/share" || clean === "/new") {
     return { kind: "share" };
   }
+  if (clean === "/sync" || clean === "/github") {
+    return { kind: "sync" };
+  }
   if (clean.startsWith("/@")) {
     const parts = clean.slice(2).split("/").filter(Boolean);
     const owner = parts[0] ? safeDecodeSegment(parts[0]) : "";

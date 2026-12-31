@@ -14,4 +14,6 @@ The local development server uses `https://api.tryarchee.tech` by default. Set
 
 Open `/parts`, select the ISO 53 spur gear and change the bore diameter to match your shaft. Export the model as STEP or the drawing as DXF.
 
+Open `/sync` to connect a GitHub repository, preview its `.arcl` sources across a branch or folder, and publish the bundle to Archee Anything.
+
 Repository source files, previews and exports are unavailable until connected to stored repository content.

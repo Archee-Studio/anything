@@ -1579,6 +1579,119 @@ body {
   font-size: 12px;
 }
 
+.sync-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 18px;
+  padding: 18px 0;
+  align-items: start;
+}
+
+.sync-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sync-field-wide {
+  grid-column: 1 / -1;
+}
+
+.sync-status {
+  margin: 0;
+  min-height: 18px;
+  font: 400 12px/1.45 var(--mono);
+  color: var(--muted);
+}
+
+.sync-status[data-kind="ok"] {
+  color: var(--success);
+}
+
+.sync-status[data-kind="error"] {
+  color: var(--danger);
+}
+
+.sync-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sync-preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.sync-preview-meta p {
+  margin: 0;
+}
+
+.sync-preview-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sync-preview-meta a,
+.sync-connection a,
+.sync-empty a {
+  color: var(--primary);
+}
+
+.sync-file-path {
+  font: 400 12px/1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.sync-warning {
+  padding: 8px 10px;
+  border: 1px solid var(--warn);
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font: 400 12px/1.45 var(--mono);
+}
+
+.sync-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sync-connections-card {
+  margin-bottom: 36px;
+}
+
+.sync-connection {
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  background: var(--surface);
+}
+
+.sync-connection-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sync-connection-repo {
+  font: 600 14px/1.2 var(--mono);
+  text-decoration: none;
+}
+
+.sync-connection-meta {
+  margin-top: 4px;
+  font: 400 12px/1.45 var(--mono);
+  color: var(--muted);
+}
+
 @media (max-width: 720px) {
   .profile-kpis {
     grid-template-columns: repeat(2, minmax(110px, 1fr));
@@ -1586,6 +1699,12 @@ body {
   }
   .share-row {
     grid-template-columns: 1fr;
+  }
+  .sync-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .sync-field-wide {
+    grid-column: auto;
   }
 }
 
