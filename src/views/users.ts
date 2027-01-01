@@ -1,4 +1,5 @@
 import { escapeHtml } from "../lib/html";
+import { readUiLang } from "../lib/real-media";
 import { initialsForHandle, type CreatorProfile } from "../lib/users";
 
 export function filterCreators(
@@ -12,11 +13,11 @@ export function filterCreators(
   );
 }
 
-function renderCreatorCardsHtml(profiles: readonly CreatorProfile[], query: string): string {
+function renderCreatorCardsHtml(profiles: readonly CreatorProfile[], query: string, en: boolean): string {
   if (profiles.length === 0) {
     return `<div class="empty-state">
-      <h2>No matching creators</h2>
-      <p>No users match "${escapeHtml(query)}".</p>
+      <h2>${en ? "No matching engineers" : "Không có tác giả phù hợp"}</h2>
+      <p>${en ? `No builders matched "${escapeHtml(query)}".` : `Không tìm thấy người dùng nào khớp "${escapeHtml(query)}".`}</p>
     </div>`;
   }
   return profiles
@@ -33,10 +34,10 @@ function renderCreatorCardsHtml(profiles: readonly CreatorProfile[], query: stri
           </div>
           <p class="repo-card-summary">${escapeHtml(profile.bio)}</p>
           <div class="creator-stats">
-            <span><strong>${profile.repos.length}</strong> repos</span>
-            <span><strong>${profile.totalStars}</strong> stars</span>
-            <span><strong>${profile.totalInstalls}</strong> installs</span>
-            <span><strong>${profile.builtCount}</strong> built</span>
+            <span><strong>${profile.repos.length}</strong> ${en ? "machines" : "kho"}</span>
+            <span><strong>${profile.totalStars}</strong> ${en ? "stars" : "sao"}</span>
+            <span><strong>${profile.totalInstalls}</strong> ${en ? "downloads" : "lượt cài"}</span>
+            <span><strong>${profile.builtCount}</strong> ${en ? "built" : "đã gia công"}</span>
           </div>
         </a>
       `;
@@ -50,17 +51,19 @@ export function renderUsersView(
   query: string,
   onQueryChange: (next: string) => void,
 ): void {
+  const en = readUiLang() === "en";
   const filtered = filterCreators(profiles, query);
+  const unit = en ? "engineers" : "tác giả";
   main.innerHTML = `
     <section class="page-hero">
       <div>
-        <div class="page-kicker">Community Directory</div>
-        <h1>Engineers & Contributors</h1>
-        <p class="page-lead">Browse creators publishing verified .arcl parts, assemblies, and engineering drawings on Archee Anything.</p>
+        <div class="page-kicker">${en ? "Community Directory" : "Danh bạ cộng đồng"}</div>
+        <h1>${en ? "Engineers &amp; Builders" : "Kỹ sư &amp; Cộng tác viên"}</h1>
+        <p class="page-lead">${en ? "Mechanical engineers, machinists, and labs publishing verified machines, assemblies, and workshop drawings on Archee Anything." : "Khám phá các tác giả đăng tải chi tiết, cụm lắp và bản vẽ kỹ thuật .arcl đã xác minh trên Archee Anything."}</p>
       </div>
       <div class="page-hero-actions">
-        <a class="btn primary" href="/share" data-nav="share">Share a design</a>
-        <a class="btn" href="/explore" data-nav="explore">Explore repos</a>
+        <a class="btn primary" href="/share" data-nav="share">${en ? "Publish Machine" : "Chia sẻ thiết kế"}</a>
+        <a class="btn" href="/explore" data-nav="explore">${en ? "Explore Registry" : "Khám phá kho"}</a>
       </div>
     </section>
 
@@ -70,16 +73,16 @@ export function renderUsersView(
           type="search"
           class="search-input page-search"
           data-role="users-search"
-          placeholder="Search @handle, name, or specialty…"
+          placeholder="${en ? "Search by @handle, name, or discipline…" : "Tìm theo @handle, tên hoặc chuyên môn…"}"
           value="${escapeHtml(query)}"
-          aria-label="Search creators"
+          aria-label="${en ? "Search engineers" : "Tìm kiếm tác giả"}"
         />
-        <span class="meta-pill">${filtered.length} / ${profiles.length} users</span>
+        <span class="meta-pill">${filtered.length} / ${profiles.length} ${unit}</span>
       </div>
     </section>
 
     <section class="creator-grid" data-role="creator-grid">
-      ${renderCreatorCardsHtml(filtered, query)}
+      ${renderCreatorCardsHtml(filtered, query, en)}
     </section>
   `;
 
@@ -88,8 +91,8 @@ export function renderUsersView(
     onQueryChange(input.value);
     const next = filterCreators(profiles, input.value);
     const grid = main.querySelector<HTMLElement>('[data-role="creator-grid"]');
-    if (grid) grid.innerHTML = renderCreatorCardsHtml(next, input.value);
+    if (grid) grid.innerHTML = renderCreatorCardsHtml(next, input.value, en);
     const pill = main.querySelector<HTMLElement>(".page-search-row .meta-pill");
-    if (pill) pill.textContent = `${next.length} / ${profiles.length} users`;
+    if (pill) pill.textContent = `${next.length} / ${profiles.length} ${unit}`;
   });
 }
