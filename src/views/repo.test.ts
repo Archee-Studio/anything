@@ -224,4 +224,28 @@ describe("real machine media rendering", () => {
     expect(html).toContain('class="rv-rail-details"');
     expect(html).toContain('data-rv-role-banner-host class="rv-role-banner-host" hidden');
   });
+
+  test("hop-giam-toc-2-cap with ?tab=code renders the Code (.arcl) tab and live 7 kW → 15 kW workbench", () => {
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    (globalThis as { window?: unknown }).window = {
+      location: { search: "?tab=code", href: "http://localhost/@archee/hop-giam-toc-2-cap?tab=code" },
+      history: { state: null, replaceState: () => {} },
+    };
+    try {
+      const m = SHOWCASE_MACHINES.find((x) => x.slug === "hop-giam-toc-2-cap");
+      expect(m).toBeDefined();
+      if (!m) return;
+      const html = render(makeRepo({ owner: m.owner, slug: m.slug, title: m.title }), "code");
+      expect(html).toMatch(/data-rv-tab="code" aria-selected="true"/);
+      expect(html).toContain(".arcl");
+      expect(html).toMatch(/7\s*kW/i);
+      expect(html).toMatch(/15\s*kW/i);
+    } finally {
+      if (prevWindow === undefined) {
+        delete (globalThis as { window?: unknown }).window;
+      } else {
+        (globalThis as { window?: unknown }).window = prevWindow;
+      }
+    }
+  });
 });

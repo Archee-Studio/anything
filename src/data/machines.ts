@@ -2,6 +2,7 @@ import { machineTypeOf, partKindsOf } from "../lib/taxonomy";
 
 export type MachineTabId =
   | "overview"
+  | "code"
   | "principle"
   | "calc"
   | "2d"
@@ -16,6 +17,7 @@ export type MachineTabId =
 
 export const MACHINE_TAB_LABELS: Record<MachineTabId, string> = {
   overview: "Tổng quan",
+  code: "Mã .arcl",
   principle: "Nguyên lý & Cơ cấu",
   calc: "Tính toán & Thiết kế",
   "2d": "Bản vẽ 2D",
@@ -154,6 +156,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     ],
     tabs: [
       "overview",
+      "code",
       "principle",
       "calc",
       "2d",
@@ -466,6 +469,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     ],
     tabs: [
       "overview",
+      "code",
       "principle",
       "calc",
       "2d",
@@ -745,6 +749,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     ],
     tabs: [
       "overview",
+      "code",
       "principle",
       "calc",
       "2d",
@@ -992,7 +997,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     machineType: "drives",
     partKinds: ["gears", "bearings", "shafts", "housings", "seals", "fasteners"],
     tags: ["hộp giảm tốc", "bánh răng nghiêng", "ME2089", "ISO-6336", "C45", "truyền động"],
-    tabs: ["overview", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
+    tabs: ["overview", "code", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
     principle: {
       summary:
         "Truyền động 2 cấp đồng trục (cấp nhanh z₁=20 / z₂=80 → u₁ = 4.0, cấp chậm z₃=20 / z₄=63 → u₂ = 3.15, khoảng cách trục a_w = 135 mm) giúp đường tâm trục vào và trục ra trùng nhau, thu gọn kích thước theo phương ngang. Bôi trơn ngâm dầu ISO VG 220 kết hợp vòng chắn dầu bảo vệ 6 ổ bi đỡ 1 dãy.",
@@ -1174,7 +1179,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     machineType: "propulsion",
     partKinds: ["housings", "shafts", "bearings", "fasteners", "frames"],
     tags: ["GOM", "P0001", "InventorWizard", "twin-steam", "stephenson", "reverse-gear", "ME2090", "HCMUT"],
-    tabs: ["overview", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
+    tabs: ["overview", "code", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
     principle: {
       "summary": "Hai xi-lanh hơi nước đứng lệch pha 90° triệt tiêu điểm chết, cho phép tự khởi động ở mọi góc quay trục khuỷu. Cơ cấu đảo chiều Stephenson dùng 2 cặp cam lệch tâm nối cung đảo chiều đồng đỏ điều khiển van trượt D-slide của cả hai xi-lanh đồng thời.",
       "specs": [
@@ -1481,7 +1486,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     machineType: "propulsion",
     partKinds: ["housings", "shafts", "bearings", "fasteners", "frames"],
     tags: ["GOM", "P0002", "InventorWizard", "10/10", "factory-steam", "horizontal-twin", "ME2090", "HCMUT"],
-    tabs: ["overview", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
+    tabs: ["overview", "code", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
     principle: {
       "summary": "Cấu hình cổ điển của nhà máy cơ khí thế kỷ 19: hai cụm xi-lanh nằm ngang truyền lực qua hai đầu chữ thập đồng thau, thanh truyền và má khuỷu vào trục khuỷu chung mang bánh đà lớn Ø lớn nặng 1.497 kg ở giữa.",
       "specs": [
@@ -1723,7 +1728,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     machineType: "turbomachinery",
     partKinds: ["housings", "shafts", "bearings", "blades", "fasteners", "frames"],
     tags: ["GOM", "P0004", "InventorWizard", "beam-engine", "centrifugal-pump", "V-belt", "ME2090", "HCMUT"],
-    tabs: ["overview", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
+    tabs: ["overview", "code", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
     principle: {
       "summary": "Piston hơi nước đẩy thẳng đứng lên một đầu đòn gánh (walking beam) tựa trên trụ cột đứng; đầu kia kéo thanh truyền quay trục khuỷu và bánh đà. Trục khuỷu mang puly truyền động đai thang kéo bơm ly tâm tốc độ cao hơn.",
       "specs": [
@@ -1985,7 +1990,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     machineType: "turbomachinery",
     partKinds: ["housings", "shafts", "bearings", "fasteners", "frames"],
     tags: ["GOM", "P0005", "InventorWizard", "vertical-stirling", "glass-dome", "oak", "ME2090", "HCMUT"],
-    tabs: ["overview", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
+    tabs: ["overview", "code", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
     principle: {
       "summary": "Chụp thủy tinh Borosilicate kép chịu nhiệt giữ không khí nóng ở đáy và cho phép nhìn thấy chuyển động lên xuống của piston dịch chuyển (displacer) theo thời gian thực. Sự chênh lệch nhiệt độ dọc trục tạo biến thiên áp suất truyền sang piston công tác và bánh đà.",
       "specs": [
@@ -2208,7 +2213,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     machineType: "propulsion",
     partKinds: ["housings", "shafts", "bearings", "seals", "fasteners"],
     tags: ["GOM", "P0007", "InventorWizard", "radial-engine", "pneumatic", "6-cylinder", "SKF-6001", "Al6061", "HCMUT"],
-    tabs: ["overview", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
+    tabs: ["overview", "code", "principle", "calc", "2d", "3d", "sim", "manufacturing"],
     principle: {
       "summary": "Sáu xi-lanh khí nén đặt hướng tâm lệch nhau đúng 60° chung một các-te nhôm Al6061. Cụm thanh truyền chính (master rod) và 5 thanh truyền phụ (articulated rods) truyền lực về cùng một chốt khuỷu. Đĩa van quay đồng bộ cấp/xả khí nén tuần tự 6 xi-lanh tạo mô-men quay cực đều.",
       "specs": [
@@ -2446,7 +2451,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     machineType: "robotics",
     partKinds: ["frames", "fasteners", "shafts"],
     tags: ["GOM", "P0008", "InventorWizard", "toggle-clamp", "jig", "fixture", "self-locking", "ME2090", "HCMUT"],
-    tabs: ["overview", "principle", "2d", "3d", "sim", "manufacturing"],
+    tabs: ["overview", "code", "principle", "2d", "3d", "sim", "manufacturing"],
     principle: {
       "summary": "Cơ cấu 4 khâu bản lề tận dụng hiệu ứng khuếch đại lực gần điểm chết thẳng hàng (toggle point) và tự hãm khi chốt giữa vượt qua đường nối hai chốt ngoài khoảng 1–2 mm. Giúp người thợ kẹp/nhả phôi chỉ bằng 1 thao tác gạt tay.",
       "specs": [
@@ -2641,7 +2646,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     machineType: "drives",
     partKinds: ["gears", "bearings", "shafts", "housings", "seals", "fasteners"],
     tags: ["LMS", "ME2089", "HK241", "de2", "đề thi", "HCMUT", "TCVN", "DWG", "single-stage-gearbox"],
-    tabs: ["overview", "principle", "2d", "calc", "manufacturing"],
+    tabs: ["overview", "code", "principle", "2d", "calc", "manufacturing"],
     principle: {
       "summary": "Hộp giảm tốc 1 cấp bánh răng trụ thẳng mô-đun m=2: trục vào liền bánh răng chủ động Z₁=20 ăn khớp bánh răng bị động Z₂=60 (bề rộng b=35 mm) gắn trên trục ra qua then 10×8×28. Hai vách vỏ hộp dày 26 và 35 mm, khoang trong 55 mm (tổng bề rộng 116 mm).",
       "specs": [
@@ -2877,7 +2882,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     machineType: "drives",
     partKinds: ["gears", "bearings", "shafts", "housings", "seals", "fasteners"],
     tags: ["LMS", "ME2089", "HK242", "No01", "đề thi", "HCMUT", "206", "TCVN-2261", "DWG"],
-    tabs: ["overview", "principle", "2d", "manufacturing"],
+    tabs: ["overview", "code", "principle", "2d", "manufacturing"],
     principle: {
       "summary": "Cụm trục chuẩn trong giảng dạy vẽ lắp cơ khí: gối đỡ gang GX 15-32 chứa ổ bi 206 (30×62×16), vòng phớt 28×45×8 mặt hở quay về phía ổ bi để giữ mỡ, bánh răng trụ m=4, Z=25 lắp qua then bằng 6×6×22 TCVN 2261. Mặt cắt rời A-A phóng 2:1 làm rõ mối ghép trục – then – moay-ơ.",
       "specs": [
@@ -3087,7 +3092,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     machineType: "drives",
     partKinds: ["gears", "bearings", "shafts", "housings", "seals", "fasteners"],
     tags: ["LMS", "ME2089", "HK251", "Thầy Khánh Đạt", "đáp án", "rubric", "trục vít", "7208", "208", "HCMUT"],
-    tabs: ["overview", "principle", "2d", "calc", "manufacturing"],
+    tabs: ["overview", "code", "principle", "2d", "calc", "manufacturing"],
     principle: {
       "summary": "Cụm trục vít liền trục (m=4, Z=25 theo bản VN / q=16 bản EN, nhịp gối ổ 146 mm) đỡ bằng 2× ổ đũa côn 7208 lắp giáp lưng chữ O (DB) phía gối cố định BÊN TRÁI chịu lực dọc trục hai chiều (hãm vòng trong bằng đai ốc hãm M35 + vòng đệm hãm M35) và 1× ổ bi đỡ 208 phía gối tùy động BÊN PHẢI kèm phớt chắn dầu 28-45-8 và đầu trục có ren ngoài M14. Hai nắp ổ bắt 8 vít M5 vào thân gang GX 15-32. / Worm shaft assembly (m=4, Z=25 VN / q=16 EN, 146 mm bearing span) supported by 2× Bearing 7208 mounted back-to-back (DB / O-arrangement) on the LEFT fixed support (retained by M35 locknut & lock washer) and 1× Bearing 208 on the RIGHT floating support with a 28-45-8 oil seal and M14 external shaft-end thread; bearing caps fastened with 8× M5 screws to the GX 15-32 housing.",
       "specs": [
@@ -3359,7 +3364,7 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
     machineType: "drives",
     partKinds: ["gears", "shafts", "frames", "fasteners"],
     tags: ["LMS", "ME2090", "Tuần 44", "Thầy Thịnh", "Nguyễn Vũ Thịnh", "khớp nối đĩa", "đề thi", "HCMUT"],
-    tabs: ["overview", "principle", "2d", "3d", "calc", "manufacturing"],
+    tabs: ["overview", "code", "principle", "2d", "3d", "calc", "manufacturing"],
     principle: {
       "summary": "Mô hình 3D bám sát thuần Bài 3: Khớp nối đĩa cứng Ø140 mặt phẳng (flat-faced flanges, Thép 45) có đủ đa hình chiếu + hình trục đo \"MÔ HÌNH THAM KHẢO\" (2 nửa nối trục đối xứng, 2 đầu trục Ø40k6/H7 có rãnh then, moay-ơ Ø65, gờ định tâm Ø70H7/k6 × 8/6 mm, hốc vát/thoát Ø52, 6× bu-lông M10×48 xuyên lỗ Ø12 trên vòng chia Ø110 BCD; không dựng gối đỡ hay bánh răng ngoài Bài 3). Trên tờ bản vẽ 2D gốc còn kèm Bài 4a (bánh răng nón Z₁=20/Z₂=40, mₑ=4, δ₂=63.43° & trục vít – bánh vít m=4, q=10) và Bài 4b (bánh răng nghiêng β=20°, a₁=67.04±0.01 & bánh răng trụ thẳng a₂=102.00±0.02) chỉ để tham khảo 2D.",
       "specs": [

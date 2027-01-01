@@ -10,6 +10,7 @@ import {
 import type { AnythingRepositoryCard, AnythingRepositoryView } from "../lib/commons-api";
 import type { GeometryViewport } from "../lib/geometry-seam";
 import { mountCaeWorkbench, renderCaeWorkbenchHtml } from "../lib/cae-simulation";
+import { bindArclWorkbench, renderArclWorkbenchHtml } from "../lib/arcl-live-workbench";
 import { escapeHtml } from "../lib/html";
 import { mountKinematicDiagram, renderKinematicContainerHtml } from "../lib/kinematic-diagram";
 import { GEARBOX_DETAIL_SHEETS, WINCH_DETAIL_SHEETS } from "../lib/part-drawings";
@@ -182,6 +183,7 @@ function statusPill(status: "pass" | "warn", lang: "vi" | "en" = readUiLang()): 
 
 const MACHINE_TAB_LABELS_EN: Record<MachineTabId, string> = {
   overview: "Overview",
+  code: "Code (.arcl)",
   principle: "Mechanism",
   calc: "Design & Calc",
   "2d": "2D Drawings",
@@ -228,6 +230,8 @@ function renderCollabSectionHtml(
   profile: MachineProfile,
 ): string {
   switch (section) {
+    case "machine":
+      return "";
     case "issues":
       return renderIssuesWorkspace(profile);
     case "pulls":
@@ -236,7 +240,6 @@ function renderCollabSectionHtml(
       return renderActionsWorkspace(profile);
     case "releases":
       return renderReleasesWorkspace(profile, 'data-action="download-bundle"');
-    case "machine":
     default:
       return "";
   }
@@ -2430,6 +2433,8 @@ function renderPane(
   switch (tab) {
     case "overview":
       return renderOverview(profile, repo, lang);
+    case "code":
+      return renderArclWorkbenchHtml(profile, lang);
     case "principle":
       return renderPrinciple(profile, lang);
     case "calc":
@@ -3608,6 +3613,12 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
   if (kinRoot) {
     const kinHandle = mountKinematicDiagram(kinRoot, profile.slug);
     viewCleanups.add(() => kinHandle.dispose());
+  }
+
+  // Mount interactive Text-to-Machine (.arcl) Live Split Workbench on Code tab
+  const codePaneEl = main.querySelector<HTMLElement>('[data-rv-pane="code"]');
+  if (codePaneEl) {
+    bindArclWorkbench(codePaneEl, profile, lang);
   }
 
   // Mount interactive Multi-Physics 4-lens switcher & Anomaly/UQ workbench on Simulation tab

@@ -1257,8 +1257,8 @@ function renderFlagshipHeroInnerHtml(
       ? `<div class="flagship-thumb hero-stage-frame is-live"${thumbFrameStyle} data-hero-stage-frame="true">${thumbVisualHtml}<a class="hero-stage-open-hit" href="${stage.href}" data-nav="repo-href" data-href="${stage.href}" aria-label="${escapeHtml(machineTitle)}"></a></div>`
       : `<a class="flagship-thumb hero-stage-frame"${thumbFrameStyle} href="${stage.href}" data-nav="repo-href" data-href="${stage.href}" data-hero-stage-frame="true" aria-label="${escapeHtml(machineTitle)}">${thumbVisualHtml}</a>`;
   const eyebrowText = en
-    ? "Open Mechanical Engineering Registry · Zero Guessed Geometry"
-    : "Kho Cơ Khí Mở · Đúng chuẩn kích thước, không tự đoán hình học";
+    ? "MACHINES AS VERIFIED TEXT (.ARCL) · EDIT 7 → 15 KW, RECOMPILE GEOMETRY & CHECKS"
+    : "DỰNG CƠ KHÍ TỪ TEXT (.ARCL) · SỬA 7 → 15 KW, TỰ TÍNH HÌNH HỌC & KIỂM BỀN";
   return `
     <div class="flagship-left">
       <div class="flagship-copy">
@@ -1274,6 +1274,7 @@ function renderFlagshipHeroInnerHtml(
         <p class="flagship-spec-strip">${escapeHtml(specStrip)}</p>
         <div class="flagship-launchers" role="group" aria-label="${en ? "Direct workspace launchers" : "Lối tắt vào thẳng không gian làm việc"}">
           <a class="btn btn-primary flagship-open-btn" href="${href}" data-nav="repo" data-owner="${escapeHtml(slide.owner)}" data-slug="${escapeHtml(slide.slug)}">${en ? "Open Machine →" : "Mở máy →"}</a>
+          <a class="flagship-unify-link" href="${href}?tab=code" data-nav="repo-href" data-href="${href}?tab=code">${slide.slug === "hop-giam-toc-2-cap" ? (en ? "Edit .arcl (7→15 kW) ↗" : "Sửa .arcl (7→15 kW) ↗") : (en ? "Edit .arcl ↗" : "Sửa .arcl ↗")}</a>
           <button type="button" class="flagship-unify-link" data-explore-open-intake="${escapeHtml(slide.slug)}" data-explore-open-intake-title="${escapeHtml(machineTitle)}" title="${en ? "Attach scattered GitHub, GrabCAD, YouTube, ArXiv, MATLAB, or Drive links to this machine" : "Gắn link GitHub, GrabCAD, YouTube, ArXiv, MATLAB hoặc Drive vào máy này"}">+ ${en ? "Unify Link" : "Gom link"}</button>
           <div class="flagship-text-links">
             ${textLinks
