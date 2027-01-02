@@ -142,4 +142,5 @@ export type AppRoute =
   | { kind: "sync" }
   | { kind: "repo"; owner: string; slug: string; tab: RepoTab }
   | { kind: "catalog"; partSlug: string | null; query?: string }
-  | { kind: "seal"; sealId: string };
+  | { kind: "seal"; sealId: string }
+  | { kind: "feedback" };

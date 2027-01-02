@@ -1,0 +1,38 @@
+{
+  "kernelVersion": "archee-gate6/v3",
+  "mollerTrumboreEps": 1e-7,
+  "sweepAngles": 24,
+  "reproducibleSeed": "archee-gate6-v3-seed-2027-01",
+  "repoDir": "E:/AI_Tam/anything_v2",
+  "perMachineMeshSha256": {
+    "gom01-twin-steam": "d102d628c87abd47b4da896d5f47e9444a8522870a769d9efb2a603977e6aee0",
+    "gom02-factory-steam": "a85a558e2b3cbea2e853aa315548e1480f1c763aa59f5a47595bc27b421fbf6f",
+    "gom04-beam-pump": "b30661362b4667092cea46245a61b4c55529650d219c58c0508e6ddbbe1735a7",
+    "gom05-vert-stirling": "de297647228f973058d013bbd7d93d1f53edefe6524d03005a6aa72bc57ed714",
+    "gom07-radial-pneumatic": "37fae3d22b8bdaf0684bb28e3999f0cb4d30736a86f5e34f4ae8b52930c6f79d",
+    "gom08-toggle-clamp": "c02a8e589d5bea2258be80ef2bb5b1ab0b49c34f8a91f64b51c421fb8fdbd04a",
+    "lms-tuan44-coupling": "230c68eb9c05049479032d9b3caca41249aef761b3ef2f8bfaaadc734cc43be2"
+  },
+  "criticalCount": 0,
+  "infoSeatCount": 103,
+  "totalComponents": 1478,
+  "watertightComponents": 1214,
+  "openOrThinComponents": 264,
+  "rayDirections": [
+    [
+      0.731769127665,
+      0.517543965804,
+      0.443466106095
+    ],
+    [
+      -0.388997860518,
+      0.810995539537,
+      0.43699759652
+    ],
+    [
+      0.466902194234,
+      -0.352926069732,
+      0.810830148874
+    ]
+  ]
+}

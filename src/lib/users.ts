@@ -18,27 +18,27 @@ const KNOWN_CREATORS: Readonly<
 > = {
   archee: {
     displayName: "Archee Canon",
-    bio: "Verified ISO/DIN/TCVN mechanical components and reference assemblies maintained by Archee Studio.",
-    location: "Ho Chi Minh City",
-    role: "Official Registry",
+    bio: "Chi tiết cơ khí ISO/DIN/TCVN đã xác minh và các cụm lắp tham chiếu do Archee Studio duy trì.",
+    location: "TP. Hồ Chí Minh",
+    role: "Kho chính thức",
   },
   nhankun: {
     displayName: "Nhan Luong",
-    bio: "Open-source CAD tooling, parametric gears, and browser-first mechanical inspection workflows.",
-    location: "Ho Chi Minh City",
-    role: "Maintainer",
+    bio: "Công cụ CAD mã nguồn mở, bánh răng tham số và quy trình kiểm tra cơ khí ngay trên trình duyệt.",
+    location: "TP. Hồ Chí Minh",
+    role: "Người duy trì",
   },
   biennguy: {
     displayName: "Bien Nguyen",
-    bio: "Standard fastener, bearing, and shaft-hub catalogs modeled strictly to ISO & TCVN.",
-    location: "Vietnam",
-    role: "Standards Contributor",
+    bio: "Danh mục chi tiết ghép, ổ lăn và mối ghép trục–lỗ chuẩn hóa theo ISO & TCVN.",
+    location: "Việt Nam",
+    role: "Đóng góp tiêu chuẩn",
   },
   anhtri24: {
     displayName: "Tri Nguyen",
-    bio: "2D engineering drawing sheets, GD&T annotations, and interactive CAD rendering pipelines.",
-    location: "Vietnam",
-    role: "Drafting Contributor",
+    bio: "Bản vẽ kỹ thuật 2D, ghi chú GD&T và pipeline dựng hình CAD tương tác.",
+    location: "Việt Nam",
+    role: "Đóng góp bản vẽ",
   },
 };
 
@@ -83,9 +83,9 @@ export function buildCreatorDirectory(entries: readonly ExploreEntry[]): Creator
     profiles.push({
       handle,
       displayName: meta?.displayName ?? `@${handle}`,
-      bio: meta?.bio ?? "Mechanical engineer publishing open .arcl designs on Archee Anything.",
-      location: meta?.location ?? "Global",
-      role: meta?.role ?? "Community Engineer",
+      bio: meta?.bio ?? "Kỹ sư cơ khí chia sẻ thiết kế .arcl mở trên Archee Anything.",
+      location: meta?.location ?? "Toàn cầu",
+      role: meta?.role ?? "Kỹ sư cộng đồng",
       repos,
       totalStars,
       totalInstalls,

@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Archee 14-Machine 360° Logic Audit &amp; Incident Report — 2027-01-01</title>
+<style>
+:root {
+  --bg: #f3f6fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafd;
+  --border: #d5dfed;
+  --border-strong: #b4c4dc;
+  --ink: #0f1c2e;
+  --ink-2: #3b4f6b;
+  --ink-3: #647794;
+  --cobalt: #1d4ed8;
+  --cobalt-soft: #e8f0fe;
+  --emerald: #047857;
+  --emerald-soft: #e6f7f1;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --crimson: #b91c1c;
+  --crimson-soft: #fee2e2;
+  --cyan: #0e7490;
+  --cyan-soft: #e0f2fe;
+  --grid-line: rgba(29, 78, 216, 0.055);
+  --shadow: 0 2px 10px rgba(15, 28, 46, 0.06);
+  --shadow-lg: 0 12px 32px rgba(15, 28, 46, 0.10);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --surface: #111b2e;
+  --surface-2: #162238;
+  --border: #243552;
+  --border-strong: #334a70;
+  --ink: #e8eef7;
+  --ink-2: #b6c4da;
+  --ink-3: #8397b6;
+  --cobalt: #60a5fa;
+  --cobalt-soft: rgba(59, 130, 246, 0.16);
+  --emerald: #34d399;
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --amber: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --crimson: #f87171;
+  --crimson-soft: rgba(239, 68, 68, 0.16);
+  --cyan: #38bdf8;
+  --cyan-soft: rgba(14, 165, 233, 0.16);
+  --grid-line: rgba(96, 165, 250, 0.06);
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
+  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.44);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 20px 22px 48px;
+}
+/* Bilingual helper */
+.bi { display: inline-flex; flex-direction: column; gap: 1px; }
+.bi-en { font-weight: 600; }
+.bi-vi { font-size: 0.78em; color: var(--ink-3); font-weight: 400; line-height: 1.25; }
+.bi-center { align-items: center; text-align: center; }
+
+/* Header */
+.topbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 22px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.topbar::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--cobalt), var(--cyan), var(--emerald));
+}
+.brand-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.topbar h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.topbar .subtitle-vi {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-top: 3px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.chip-pass {
+  background: var(--emerald-soft);
+  border-color: rgba(4, 120, 87, 0.35);
+  color: var(--emerald);
+}
+.chip-cobalt {
+  background: var(--cobalt-soft);
+  border-color: rgba(29, 78, 216, 0.3);
+  color: var(--cobalt);
+}
+.chip-amber {
+  background: var(--amber-soft);
+  border-color: rgba(180, 83, 9, 0.35);
+  color: var(--amber);
+}
+.chip-crimson {
+  background: var(--crimson-soft);
+  border-color: rgba(185, 28, 28, 0.32);
+  color: var(--crimson);
+}
+.dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: currentColor; display: inline-block;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.btn:hover { border-color: var(--cobalt); background: var(--cobalt-soft); }
+.btn:active { transform: translateY(1px); }
+
+/* Section wrapper */
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.section-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cobalt);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.section-head h2 {
+  margin: 2px 0 0;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.section-head .sec-vi {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+/* KPI Strip */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+@media (max-width: 1360px) {
+  .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-top: 3px solid var(--cobalt);
+}
+.kpi.emerald { border-top-color: var(--emerald); }
+.kpi.amber { border-top-color: var(--amber); }
+.kpi.cyan { border-top-color: var(--cyan); }
+.kpi-val {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.kpi.emerald .kpi-val { color: var(--emerald); }
+.kpi.amber .kpi-val { color: var(--amber); }
+.kpi.cobalt .kpi-val { color: var(--cobalt); }
+.kpi-label {
+  margin-top: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.kpi-vi {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  margin-top: 1px;
+}
+.kpi-sub {
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+/* 5-Gate SVG Pipeline */
+.pipeline-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding: 4px 0 8px;
+}
+.pipeline-flow-line {
+  stroke-dasharray: 8 6;
+  animation: flowDash 1.4s linear infinite;
+}
+@keyframes flowDash {
+  to { stroke-dashoffset: -28; }
+}
+.gate-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (max-width: 1100px) {
+  .gate-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .gate-cards { grid-template-columns: 1fr; }
+}
+.gate-card {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 11px 12px;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .12s;
+}
+.gate-card:hover, .gate-card.active {
+  border-color: var(--cobalt);
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.14);
+  transform: translateY(-1px);
+}
+.gate-card .g-num {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--cobalt);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.gate-card h3 {
+  margin: 4px 0 2px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.gate-card .g-vi {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+.gate-card code {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 6px;
+  color: var(--ink-2);
+  word-break: break-word;
+}
+.gate-detail-bar {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--cobalt-soft);
+  border: 1px solid rgba(29, 78, 216, 0.25);
+  font-size: 12.5px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.tab-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tab {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all .14s;
+}
+.tab:hover { border-color: var(--cobalt); color: var(--cobalt); }
+.tab.active {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #fff;
+}
+.tab .count {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 28, 46, 0.08);
+}
+.tab.active .count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+[data-theme="dark"] .tab:not(.active) .count { background: rgba(255, 255, 255, 0.1); }
+.search-input {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  min-width: 220px;
+  outline: none;
+}
+.search-input:focus { border-color: var(--cobalt); }
+
+/* Matrix + Inspector */
+.matrix-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(380px, 0.92fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1120px) {
+  .matrix-layout { grid-template-columns: 1fr; }
+}
+.machine-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+@media (max-width: 680px) {
+  .machine-grid { grid-template-columns: 1fr; }
+}
+.m-card {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color .14s, background .14s, box-shadow .14s;
+  text-align: left;
+  color: inherit;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.m-card:hover { border-color: var(--cobalt); background: var(--surface); }
+.m-card.active {
+  border-color: var(--cobalt);
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--cobalt-soft), var(--shadow);
+}
+.m-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.m-slug {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--cobalt);
+  font-weight: 700;
+}
+.m-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+.m-title-vi {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 1px;
+}
+.m-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+.m-stats span {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+/* Inspector Panel */
+.inspector {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 14px 16px;
+  position: sticky;
+  top: 14px;
+}
+.insp-header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.insp-title { font-size: 16px; font-weight: 800; margin: 2px 0; }
+.insp-vi { font-size: 12px; color: var(--ink-3); }
+.insp-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.insp-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.ik {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 8px;
+}
+.ik .v { font-family: var(--mono); font-size: 14px; font-weight: 800; }
+.ik .k { font-size: 10px; color: var(--ink-3); }
+
+/* Animated SVG Stage */
+.svg-stage {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+.svg-stage-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.svg-stage svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* SVG Kinematic Animations */
+@keyframes spinCW { to { transform: rotate(360deg); } }
+@keyframes spinCCW { to { transform: rotate(-360deg); } }
+@keyframes recipY { 0%, 100% { transform: translateY(-10px); } 50% { transform: translateY(10px); } }
+@keyframes recipYAlt { 0%, 100% { transform: translateY(10px); } 50% { transform: translateY(-10px); } }
+@keyframes recipX { 0%, 100% { transform: translateX(-11px); } 50% { transform: translateX(11px); } }
+@keyframes rockBeam { 0%, 100% { transform: rotate(-14.5deg); } 50% { transform: rotate(14.5deg); } }
+@keyframes screwIn { 0% { transform: translateX(16px); opacity: .7; } 65%, 100% { transform: translateX(0); opacity: 1; } }
+@keyframes clampJawL { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(4deg); } }
+@keyframes clampJawR { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(-4deg); } }
+@keyframes cableDash { to { stroke-dashoffset: -24; } }
+@keyframes pulseOpacity { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+.anim-spin-cw { transform-box: fill-box; transform-origin: center; animation: spinCW 5s linear infinite; }
+.anim-spin-ccw { transform-box: fill-box; transform-origin: center; animation: spinCCW 5s linear infinite; }
+.anim-spin-fast { transform-box: fill-box; transform-origin: center; animation: spinCW 1.66s linear infinite; }
+.anim-spin-slow { transform-box: fill-box; transform-origin: center; animation: spinCCW 5s linear infinite; }
+.anim-recip-y { animation: recipY 2.4s ease-in-out infinite; }
+.anim-recip-y-alt { animation: recipYAlt 2.4s ease-in-out infinite; }
+.anim-recip-x { animation: recipX 2.4s ease-in-out infinite; }
+.anim-rock { transform-box: fill-box; transform-origin: center; animation: rockBeam 3s ease-in-out infinite; }
+.anim-screw { animation: screwIn 3s ease-in-out infinite; }
+.anim-jaw-l { transform-origin: 185px 116px; animation: clampJawL 3s ease-in-out infinite; }
+.anim-jaw-r { transform-origin: 215px 116px; animation: clampJawR 3s ease-in-out infinite; }
+.anim-cable { stroke-dasharray: 7 5; animation: cableDash 1.2s linear infinite; }
+.anim-pulse { animation: pulseOpacity 2s ease-in-out infinite; }
+
+/* Step distribution mini-chart */
+.steps-bar {
+  display: flex;
+  gap: 5px;
+  align-items: flex-end;
+  height: 46px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.step-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 2px;
+}
+.step-rect {
+  width: 100%;
+  background: linear-gradient(180deg, var(--cobalt), var(--cyan));
+  border-radius: 3px 3px 0 0;
+  min-height: 4px;
+}
+.step-lbl {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--ink-3);
+}
+
+/* Check list inside inspector */
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.chk-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--emerald);
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 11.5px;
+}
+.chk-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 11px;
+}
+.chk-detail {
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  margin-top: 2px;
+  word-break: break-word;
+}
+.warn-box {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--amber-soft);
+  border: 1px solid rgba(180, 83, 9, 0.3);
+  color: var(--amber);
+  font-size: 11px;
+  font-family: var(--mono);
+}
+.fix-note {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--emerald-soft);
+  border: 1px solid rgba(4, 120, 87, 0.3);
+  color: var(--emerald);
+  font-size: 11.5px;
+}
+
+/* Incident Table */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+th {
+  text-align: left;
+  padding: 9px 10px;
+  background: var(--surface-2);
+  border-bottom: 2px solid var(--border-strong);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tr:hover td { background: var(--surface-2); }
+.inc-num {
+  font-family: var(--mono);
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--cobalt);
+  white-space: nowrap;
+}
+.mono-file {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+  display: block;
+  margin-top: 2px;
+  word-break: break-all;
+}
+.proof-pill {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--emerald);
+  background: var(--emerald-soft);
+  border: 1px solid rgba(4, 120, 87, 0.25);
+  border-radius: 6px;
+  padding: 3px 6px;
+  display: inline-block;
+  margin-top: 3px;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  margin-top: 18px;
+  font-family: var(--mono);
+}
+
+/* Print */
+@media print {
+  .btn, .filter-bar { display: none !important; }
+  .inspector { position: static; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div>
+      <div class="brand-eyebrow">ARCHEE ANYTHING · 2D → 3D MECHANICAL VERIFICATION REPORT</div>
+      <h1>14-Machine 360° Logic Audit &amp; Incident Report</h1>
+      <div class="subtitle-vi">Báo cáo Kiểm toán Logic Cơ học 360° Toàn diện &amp; Nhật ký Sự cố (14 Máy · 2D ↔ 3D)</div>
+      <div class="meta-row">
+        <span class="chip chip-pass"><span class="dot"></span>ALL 14/14 PASS · GATE 6: 952 → 0 CRITICAL</span>
+        <span class="chip chip-cobalt">Date / Ngày: 2027-01-01</span>
+        <span class="chip">Sources / Nguồn: audit_all_14_results.json · solid_interference_report.json</span>
+        <span class="chip">Gate 6 Mesh: 324 parts · 1,693 solid comps · 292,394 tris · 384 poses / 3.28s</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" id="themeBtn" type="button" title="Toggle Light / Dark Blueprint Theme">
+        <span id="themeIcon">🌙</span>
+        <span class="bi">
+          <span class="bi-en" id="themeLabel">Dark Blueprint</span>
+          <span class="bi-vi">Chuyển nền tối/sáng</span>
+        </span>
+      </button>
+      <button class="btn" type="button" onclick="window.print()">
+        <span>🖨</span>
+        <span class="bi">
+          <span class="bi-en">Print / PDF</span>
+          <span class="bi-vi">In báo cáo</span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SECTION 1: EXECUTIVE VERIFICATION KPI STRIP -->
+  <section class="kpi-grid" aria-label="Executive Verification KPIs">
+    <div class="kpi emerald">
+      <div class="kpi-val">14 / 14</div>
+      <div class="kpi-label">Machines Verified</div>
+      <div class="kpi-vi">Máy đã kiểm toán</div>
+      <div class="kpi-sub">10 new + 4 flagships</div>
+    </div>
+    <div class="kpi emerald">
+      <div class="kpi-val">86 / 86</div>
+      <div class="kpi-label">360° Math Checks PASS</div>
+      <div class="kpi-vi">Phép kiểm 360° tự động đạt</div>
+      <div class="kpi-sub">0 failures · 72–216 poses</div>
+    </div>
+    <div class="kpi emerald">
+      <div class="kpi-val">952 → 0</div>
+      <div class="kpi-label">Gate 6 Solid Collisions</div>
+      <div class="kpi-vi">Va chạm ranh giới khối 3D</div>
+      <div class="kpi-sub">0 CRITICAL · 234 INFO</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-val">17 / 17</div>
+      <div class="kpi-label">Incidents Caught &amp; Fixed</div>
+      <div class="kpi-vi">Sự cố đã bắt &amp; sửa (0 mở)</div>
+      <div class="kpi-sub">#01–#17 · 0 open</div>
+    </div>
+    <div class="kpi cobalt">
+      <div class="kpi-val">382</div>
+      <div class="kpi-label">Real BOM Rows</div>
+      <div class="kpi-vi">Dòng vật tư BOM thực</div>
+      <div class="kpi-sub">273 new + 109 existing</div>
+    </div>
+    <div class="kpi cyan">
+      <div class="kpi-val">77 / 77</div>
+      <div class="kpi-label">Real Media Files</div>
+      <div class="kpi-vi">Tệp bản vẽ &amp; media thực</div>
+      <div class="kpi-sub">0 missing on disk</div>
+    </div>
+    <div class="kpi cyan">
+      <div class="kpi-val">36</div>
+      <div class="kpi-label">Verified YouTube Refs</div>
+      <div class="kpi-vi">Video tham khảo xác thực</div>
+      <div class="kpi-sub">oEmbed verified</div>
+    </div>
+    <div class="kpi emerald">
+      <div class="kpi-val">0</div>
+      <div class="kpi-label">Console / WebGL Errors</div>
+      <div class="kpi-vi">Lỗi Shader &amp; WebGL2</div>
+      <div class="kpi-sub">highp sampler2DShadow</div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 5-GATE AUTOMATED AUDIT PIPELINE -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">SECTION 02 · AUTOMATED VERIFICATION ARCHITECTURE</div>
+        <h2>5-Gate Automated Audit Pipeline</h2>
+        <div class="sec-vi">Quy trình &amp; Cách Check Tự Động 5 Cổng (từ Mesh → Động học 360° → Khe hở → Bàn gang Core 9 → WebGL2 &amp; BOM)</div>
+      </div>
+      <span class="chip chip-pass"><span class="dot"></span>ZERO-TOLERANCE STANDARD · CHUẨN KHÔNG DUNG THỨ</span>
+    </div>
+
+    <div class="pipeline-svg-wrap">
+      <svg viewBox="0 0 1160 120" width="1160" height="120" role="img" aria-label="5-Gate Automated Audit Pipeline Flowchart">
+        <defs>
+          <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="var(--cobalt)" />
+          </marker>
+        </defs>
+        <!-- Connecting animated lines -->
+        <line x1="196" y1="58" x2="238" y2="58" stroke="var(--cobalt)" stroke-width="2.5" class="pipeline-flow-line" marker-end="url(#arrowHead)" />
+        <line x1="432" y1="58" x2="474" y2="58" stroke="var(--cobalt)" stroke-width="2.5" class="pipeline-flow-line" marker-end="url(#arrowHead)" />
+        <line x1="668" y1="58" x2="710" y2="58" stroke="var(--cobalt)" stroke-width="2.5" class="pipeline-flow-line" marker-end="url(#arrowHead)" />
+        <line x1="904" y1="58" x2="946" y2="58" stroke="var(--cobalt)" stroke-width="2.5" class="pipeline-flow-line" marker-end="url(#arrowHead)" />
+
+        <!-- Nodes -->
+        <g onclick="selectGate(0)" style="cursor:pointer">
+          <rect x="8" y="14" width="188" height="88" rx="10" fill="var(--surface-2)" stroke="var(--cobalt)" stroke-width="2" />
+          <text x="22" y="34" font-family="var(--mono)" font-size="11" font-weight="800" fill="var(--cobalt)">GATE 1 · PASS</text>
+          <text x="22" y="53" font-size="12.5" font-weight="700" fill="var(--ink)">Mesh &amp; Normal Winding</text>
+          <text x="22" y="70" font-size="10.5" fill="var(--ink-3)">Kiểm tra lưới &amp; hướng pháp tuyến</text>
+          <text x="22" y="90" font-family="var(--mono)" font-size="10" fill="var(--emerald)">dot(geoN, vertN) &gt; 0 · 100%</text>
+        </g>
+        <g onclick="selectGate(1)" style="cursor:pointer">
+          <rect x="244" y="14" width="188" height="88" rx="10" fill="var(--surface-2)" stroke="var(--cobalt)" stroke-width="2" />
+          <text x="258" y="34" font-family="var(--mono)" font-size="11" font-weight="800" fill="var(--cobalt)">GATE 2 · PASS</text>
+          <text x="258" y="53" font-size="12.5" font-weight="700" fill="var(--ink)">360° Kinematic Sweep</text>
+          <text x="258" y="70" font-size="10.5" fill="var(--ink-3)">Quét động học 360° &amp; ma trận cứng</text>
+          <text x="258" y="90" font-family="var(--mono)" font-size="10" fill="var(--emerald)">det &gt; 0 · err &lt; 1e-3 mm</text>
+        </g>
+        <g onclick="selectGate(2)" style="cursor:pointer">
+          <rect x="480" y="14" width="188" height="88" rx="10" fill="var(--surface-2)" stroke="var(--cobalt)" stroke-width="2" />
+          <text x="494" y="34" font-family="var(--mono)" font-size="11" font-weight="800" fill="var(--cobalt)">GATE 3 · PASS</text>
+          <text x="494" y="53" font-size="12.5" font-weight="700" fill="var(--ink)">Z/X Stack &amp; Clearances</text>
+          <text x="494" y="70" font-size="10.5" fill="var(--ink-3)">Tách lớp Z/X &amp; khe hở chi tiết</text>
+          <text x="494" y="90" font-family="var(--mono)" font-size="10" fill="var(--emerald)">gap &gt; 0 mm · 5-turn screw</text>
+        </g>
+        <g onclick="selectGate(3)" style="cursor:pointer">
+          <rect x="716" y="14" width="188" height="88" rx="10" fill="var(--surface-2)" stroke="var(--cobalt)" stroke-width="2" />
+          <text x="730" y="34" font-family="var(--mono)" font-size="11" font-weight="800" fill="var(--cobalt)">GATE 4 · PASS</text>
+          <text x="730" y="53" font-size="12.5" font-weight="700" fill="var(--ink)">Bench Seating &amp; Margin</text>
+          <text x="730" y="70" font-size="10.5" fill="var(--ink-3)">Đặt chân đế &amp; lề bàn gang Core 9</text>
+          <text x="730" y="90" font-family="var(--mono)" font-size="10" fill="var(--emerald)">baseY ±1.5 mm · 4 sides &gt; 0</text>
+        </g>
+        <g onclick="selectGate(4)" style="cursor:pointer">
+          <rect x="952" y="14" width="198" height="88" rx="10" fill="var(--surface-2)" stroke="var(--emerald)" stroke-width="2" />
+          <text x="966" y="34" font-family="var(--mono)" font-size="11" font-weight="800" fill="var(--emerald)">GATE 5 · PASS</text>
+          <text x="966" y="53" font-size="12.5" font-weight="700" fill="var(--ink)">WebGL2 QA &amp; BOM/Media</text>
+          <text x="966" y="70" font-size="10.5" fill="var(--ink-3)">Kiểm WebGL2 &amp; đồng bộ 2D↔3D</text>
+          <text x="966" y="90" font-family="var(--mono)" font-size="10" fill="var(--emerald)">77/77 files · 0 GLSL err</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="gate-cards" id="gateCards"></div>
+    <div class="gate-detail-bar" id="gateDetailBar"></div>
+  </section>
+
+  <!-- SECTION 2B: GATE 6 — 3D SOLID-BOUNDARY INTERFERENCE ENGINE (952 -> 0 CRITICAL) -->
+  <section class="section" id="gate6Section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">GATE 6 · 3D SOLID-BOUNDARY INTERFERENCE ENGINE · MÖLLER–TRUMBORE RAY-CAST</div>
+        <h2>Gate 6: 3D Solid-Boundary Interference Engine (952 → 0 CRITICAL)</h2>
+        <div class="sec-vi">Kiểm va chạm ranh giới khối 3D thật bằng Union-Find + BVH + Möller–Trumbore Odd-Parity Ray-Cast · Phân định 3D vs 2D &amp; 37 Đường dòng chảy 3D động</div>
+      </div>
+      <span class="chip chip-pass"><span class="dot"></span>TOTAL: 952 → 0 CRITICAL · 3.281 s · 234 INFO SEATS</span>
+    </div>
+
+    <div class="gate-detail-bar" style="margin-top:0;margin-bottom:14px;background:var(--surface-2);border-color:var(--border-strong);">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <span class="chip chip-cobalt">Union-Find weld = 0.05 mm</span>
+        <span class="chip chip-cobalt">BVH leaf = 8</span>
+        <span class="chip chip-cobalt">inset = -0.35 mm</span>
+        <span class="chip chip-cobalt">broadphase ≥ 0.45 mm</span>
+        <span class="chip chip-cobalt">24 poses × 15° × revBlend</span>
+        <span class="chip">1,693 solid components</span>
+        <span class="chip">292,394 triangles</span>
+        <span class="chip chip-pass">384 poses in 3.28s</span>
+      </div>
+      <span class="chip chip-pass">0 / 10 Blueprints have 2D conflicts</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><div class="bi"><span class="bi-en">Machine ID</span><span class="bi-vi">Mã máy</span></div></th>
+            <th><div class="bi"><span class="bi-en">Parts / Comps / Tris</span><span class="bi-vi">Chi tiết / Khối / Tam giác</span></div></th>
+            <th><div class="bi"><span class="bi-en">Poses / Time</span><span class="bi-vi">Tư thế / Thời gian</span></div></th>
+            <th><div class="bi"><span class="bi-en">Before → After (CRITICAL)</span><span class="bi-vi">Trước → Sau (Xuyên khối)</span></div></th>
+            <th><div class="bi"><span class="bi-en">Visual Reduction</span><span class="bi-vi">Biểu đồ giảm lỗi</span></div></th>
+            <th><div class="bi"><span class="bi-en">INFO Seats</span><span class="bi-vi">Ren / Ép chặt</span></div></th>
+            <th><div class="bi"><span class="bi-en">3D-vs-2D Root-Cause Attribution</span><span class="bi-vi">Phân định nguyên nhân 3D vs 2D</span></div></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="inc-num">gom01-twin-steam</td>
+            <td style="font-family:var(--mono);font-size:11px;">54 · 303 · 25,568</td>
+            <td style="font-family:var(--mono);font-size:11px;">48 · 268 ms</td>
+            <td style="font-family:var(--mono);font-weight:800;"><span style="color:var(--crimson);">147</span> → <span style="color:var(--emerald);">0</span></td>
+            <td style="min-width:130px;"><div style="height:8px;border-radius:99px;background:var(--emerald-soft);overflow:hidden;border:1px solid rgba(4,120,87,0.25);"><div style="width:47%;height:100%;background:linear-gradient(90deg,var(--amber),var(--emerald));opacity:.35;"></div></div></td>
+            <td style="font-family:var(--mono);font-size:11px;">4</td>
+            <td><strong>3D bug:</strong> continuous shaft, solid bores, Stephenson clevis</td>
+          </tr>
+          <tr>
+            <td class="inc-num">gom02-factory-steam</td>
+            <td style="font-family:var(--mono);font-size:11px;">34 · 212 · 18,232</td>
+            <td style="font-family:var(--mono);font-size:11px;">24 · 94 ms</td>
+            <td style="font-family:var(--mono);font-weight:800;"><span style="color:var(--crimson);">79</span> → <span style="color:var(--emerald);">0</span></td>
+            <td><div style="height:8px;border-radius:99px;background:var(--emerald-soft);overflow:hidden;border:1px solid rgba(4,120,87,0.25);"><div style="width:25%;height:100%;background:linear-gradient(90deg,var(--amber),var(--emerald));opacity:.35;"></div></div></td>
+            <td style="font-family:var(--mono);font-size:11px;">8</td>
+            <td><strong>3D bug:</strong> continuous shaft, solid steam chest &amp; crosshead</td>
+          </tr>
+          <tr>
+            <td class="inc-num">gom04-beam-pump</td>
+            <td style="font-family:var(--mono);font-size:11px;">35 · 283 · 43,282</td>
+            <td style="font-family:var(--mono);font-size:11px;">48 · 420 ms</td>
+            <td style="font-family:var(--mono);font-weight:800;"><span style="color:var(--crimson);">310</span> → <span style="color:var(--emerald);">0</span></td>
+            <td><div style="height:8px;border-radius:99px;background:var(--emerald-soft);overflow:hidden;border:1px solid rgba(4,120,87,0.25);"><div style="width:100%;height:100%;background:linear-gradient(90deg,var(--crimson),var(--emerald));opacity:.35;"></div></div></td>
+            <td style="font-family:var(--mono);font-size:11px;">49</td>
+            <td><strong>3D bug:</strong> guide pillars vs hex bolts, crosshead vs bridge <code>-26.9 mm</code>, solid volute/steam chest, overhung crank plane</td>
+          </tr>
+          <tr>
+            <td class="inc-num">gom05-vert-stirling</td>
+            <td style="font-family:var(--mono);font-size:11px;">41 · 120 · 26,628</td>
+            <td style="font-family:var(--mono);font-size:11px;">24 · 110 ms</td>
+            <td style="font-family:var(--mono);font-weight:800;"><span style="color:var(--crimson);">76</span> → <span style="color:var(--emerald);">0</span></td>
+            <td><div style="height:8px;border-radius:99px;background:var(--emerald-soft);overflow:hidden;border:1px solid rgba(4,120,87,0.25);"><div style="width:25%;height:100%;background:linear-gradient(90deg,var(--amber),var(--emerald));opacity:.35;"></div></div></td>
+            <td style="font-family:var(--mono);font-size:11px;">21</td>
+            <td><strong>3D bug:</strong> solid rod eyes, nested flame core, mitered standard shaft</td>
+          </tr>
+          <tr>
+            <td class="inc-num">gom07-radial-pneumatic</td>
+            <td style="font-family:var(--mono);font-size:11px;">54 · 330 · 49,320</td>
+            <td style="font-family:var(--mono);font-size:11px;">48 · 1,328 ms</td>
+            <td style="font-family:var(--mono);font-weight:800;"><span style="color:var(--crimson);">204</span> → <span style="color:var(--emerald);">0</span></td>
+            <td><div style="height:8px;border-radius:99px;background:var(--emerald-soft);overflow:hidden;border:1px solid rgba(4,120,87,0.25);"><div style="width:66%;height:100%;background:linear-gradient(90deg,var(--crimson),var(--emerald));opacity:.35;"></div></div></td>
+            <td style="font-family:var(--mono);font-size:11px;">72</td>
+            <td><strong>3D bug:</strong> solid crankcase barrel, solid pistons, pipe fittings (2 open/thin shells noted)</td>
+          </tr>
+          <tr>
+            <td class="inc-num">gom08-toggle-clamp</td>
+            <td style="font-family:var(--mono);font-size:11px;">22 · 109 · 12,956</td>
+            <td style="font-family:var(--mono);font-size:11px;">24 · 68 ms</td>
+            <td style="font-family:var(--mono);font-weight:800;"><span style="color:var(--crimson);">70</span> → <span style="color:var(--emerald);">0</span></td>
+            <td><div style="height:8px;border-radius:99px;background:var(--emerald-soft);overflow:hidden;border:1px solid rgba(4,120,87,0.25);"><div style="width:23%;height:100%;background:linear-gradient(90deg,var(--amber),var(--emerald));opacity:.35;"></div></div></td>
+            <td style="font-family:var(--mono);font-size:11px;">0</td>
+            <td><strong>3D bug:</strong> continuous pivot bosses &amp; solid swivel nuts</td>
+          </tr>
+          <tr>
+            <td class="inc-num">lms-de2-gearbox</td>
+            <td style="font-family:var(--mono);font-size:11px;">18 · 96 · 27,468</td>
+            <td style="font-family:var(--mono);font-size:11px;">48 · 296 ms</td>
+            <td style="font-family:var(--mono);font-weight:800;"><span style="color:var(--crimson);">10</span> → <span style="color:var(--emerald);">0</span></td>
+            <td><div style="height:8px;border-radius:99px;background:var(--emerald-soft);overflow:hidden;border:1px solid rgba(4,120,87,0.25);"><div style="width:4%;height:100%;background:var(--amber);opacity:.55;"></div></div></td>
+            <td style="font-family:var(--mono);font-size:11px;">30</td>
+            <td><strong>3D bug:</strong> internal vertical arch walls &amp; solid oil-seal rings</td>
+          </tr>
+          <tr>
+            <td class="inc-num">lms-no01-bearing</td>
+            <td style="font-family:var(--mono);font-size:11px;">17 · 44 · 27,760</td>
+            <td style="font-family:var(--mono);font-size:11px;">48 · 219 ms</td>
+            <td style="font-family:var(--mono);font-weight:800;"><span style="color:var(--emerald);">0 → 0</span></td>
+            <td><span class="chip chip-pass" style="font-size:10px;padding:2px 7px;">CLEAN 1ST RUN</span></td>
+            <td style="font-family:var(--mono);font-size:11px;">14</td>
+            <td>Clean on first run! / Sạch ngay lần chạy đầu</td>
+          </tr>
+          <tr>
+            <td class="inc-num">lms-hk251-worm</td>
+            <td style="font-family:var(--mono);font-size:11px;">20 · 103 · 40,872</td>
+            <td style="font-family:var(--mono);font-size:11px;">24 · 414 ms</td>
+            <td style="font-family:var(--mono);font-weight:800;"><span style="color:var(--crimson);">54</span> → <span style="color:var(--emerald);">0</span></td>
+            <td><div style="height:8px;border-radius:99px;background:var(--emerald-soft);overflow:hidden;border:1px solid rgba(4,120,87,0.25);"><div style="width:17%;height:100%;background:linear-gradient(90deg,var(--amber),var(--emerald));opacity:.35;"></div></div></td>
+            <td style="font-family:var(--mono);font-size:11px;">16</td>
+            <td><strong>3D bug:</strong> 7208 roller radius <code>+0.73 mm</code> &amp; uncapped worm shell</td>
+          </tr>
+          <tr>
+            <td class="inc-num">lms-tuan44-coupling</td>
+            <td style="font-family:var(--mono);font-size:11px;">29 · 93 · 20,308</td>
+            <td style="font-family:var(--mono);font-size:11px;">48 · 62 ms</td>
+            <td style="font-family:var(--mono);font-weight:800;"><span style="color:var(--crimson);">2</span> → <span style="color:var(--emerald);">0</span></td>
+            <td><div style="height:8px;border-radius:99px;background:var(--emerald-soft);overflow:hidden;border:1px solid rgba(4,120,87,0.25);"><div style="width:2%;height:100%;background:var(--amber);opacity:.55;"></div></div></td>
+            <td style="font-family:var(--mono);font-size:11px;">20</td>
+            <td><strong>3D bug:</strong> solid pedestal trunk missing semicircular bore</td>
+          </tr>
+          <tr style="background:var(--emerald-soft);font-weight:700;">
+            <td class="inc-num" style="color:var(--emerald);">TOTAL (10)</td>
+            <td style="font-family:var(--mono);font-size:11px;">324 · 1,693 · 292,394</td>
+            <td style="font-family:var(--mono);font-size:11px;">384 · 3.281 s</td>
+            <td style="font-family:var(--mono);font-weight:800;font-size:13px;"><span style="color:var(--crimson);">952</span> → <span style="color:var(--emerald);">0 CRITICAL</span></td>
+            <td><span class="chip chip-pass" style="font-size:10px;">-100% RESOLVED</span></td>
+            <td style="font-family:var(--mono);font-size:11px;">234</td>
+            <td><strong>100% were 3D modeling errors; 0 dimensional conflicts in the original 2D InventorWizard / HCMUT blueprints!</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="fix-note" style="margin-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <strong>Live 3D Fluid / Steam / Water / Air / Oil Flow Verification:</strong>
+        <strong>37</strong> animated 3D flow streamlines integrated across steam engines, centrifugal pump volute, radial pneumatic cylinders, Stirling heat loop &amp; gearbox lubrication circuits.
+        <br><span style="font-size:11px;opacity:.9;"><em>Đã tích hợp 37 đường dòng chảy 3D động (hơi nước / nước / khí nén / dầu bôi trơn / ngọn lửa) bám sát đường ống &amp; khoang máy thật.</em></span>
+      </div>
+      <span class="chip chip-pass">37 LIVE FLOW PATHS</span>
+    </div>
+  </section>
+
+  <!-- SECTION 3: INTERACTIVE 14-MACHINE AUDIT MATRIX + LIVE ANIMATED SVG INSPECTOR -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">SECTION 03 · INTERACTIVE 14-MACHINE AUDIT MATRIX</div>
+        <h2>14-Machine Audit Matrix &amp; Live Animated SVG Inspector</h2>
+        <div class="sec-vi">Ma trận Kiểm toán 14 Máy &amp; Khung Soi Khe hở / Động học SVG Động (nhấp vào từng máy để xem số đo thực)</div>
+      </div>
+      <span class="chip chip-cobalt" id="visibleMachineBadge">Showing 14 / 14</span>
+    </div>
+
+    <div class="filter-bar">
+      <div class="tab-group" id="machineTabs"></div>
+      <input class="search-input" id="machineSearch" type="search" placeholder="Search machine / slug / check… (Tìm máy…)" />
+    </div>
+
+    <div class="matrix-layout">
+      <div class="machine-grid" id="machineGrid"></div>
+      <aside class="inspector" id="machineInspector" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <!-- SECTION 4: COMPLETE INCIDENT & ROOT-CAUSE LOG (#01-#17) -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">SECTION 04 · COMPLETE INCIDENT &amp; ROOT-CAUSE LOG</div>
+        <h2>Incident &amp; Root-Cause Log (#01 → #17)</h2>
+        <div class="sec-vi">Toàn bộ 17 Sự cố Logic 2D↔3D Đã Phát Hiện, Phân tích Gốc rễ &amp; Sửa Tận Gốc (0 mở)</div>
+      </div>
+      <span class="chip chip-pass"><span class="dot"></span>17 RESOLVED · 0 OPEN</span>
+    </div>
+
+    <div class="filter-bar">
+      <div class="tab-group" id="incidentTabs"></div>
+      <input class="search-input" id="incidentSearch" type="search" placeholder="Filter #01–#17, file, symptom… (Lọc sự cố…)" />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><div class="bi"><span class="bi-en">#</span><span class="bi-vi">Mã</span></div></th>
+            <th><div class="bi"><span class="bi-en">Machine / File</span><span class="bi-vi">Máy / Tệp nguồn</span></div></th>
+            <th><div class="bi"><span class="bi-en">Category</span><span class="bi-vi">Phân loại</span></div></th>
+            <th><div class="bi"><span class="bi-en">Symptom</span><span class="bi-vi">Hiện tượng lỗi</span></div></th>
+            <th><div class="bi"><span class="bi-en">Root Cause</span><span class="bi-vi">Nguyên nhân gốc</span></div></th>
+            <th><div class="bi"><span class="bi-en">Fix &amp; Verified Proof</span><span class="bi-vi">Cách sửa &amp; Bằng chứng</span></div></th>
+          </tr>
+        </thead>
+        <tbody id="incidentBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Archee Anything · Self-Contained Offline Bilingual Audit Report · Generated 2027-01-01 · Verified against E:\AI_Tam\audit_all_14_results.json, E:\AI_Tam\solid_interference_report.json &amp; BIEN_BAN_SU_CO_3D_2D_LOGIC_2027-01-01.md
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- THEME ---------- */
+  const themeBtn = document.getElementById("themeBtn");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeLabel = document.getElementById("themeLabel");
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    themeIcon.textContent = t === "dark" ? "☀️" : "🌙";
+    themeLabel.textContent = t === "dark" ? "Light Blueprint" : "Dark Blueprint";
+    try { localStorage.setItem("archee-audit-theme", t); } catch (_) {}
+  }
+  try {
+    const saved = localStorage.getItem("archee-audit-theme");
+    if (saved === "dark" || saved === "light") applyTheme(saved);
+  } catch (_) {}
+  themeBtn.addEventListener("click", () => {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  /* ---------- SECTION 2: 5 GATES ---------- */
+  const GATES = [
+    {
+      num: "GATE 1",
+      en: "Mesh Integrity & Outward Normal Winding",
+      vi: "Toàn vẹn lưới & Chiều pháp tuyến hướng ngoài",
+      formula: "empty=0, nan=0, dot(geoN, avgVertN) > 0",
+      metric: "249,672 / 249,672 tris (100% aligned)",
+      descEn: "Checks every part across all 10 procedural specs for non-empty buffers, finite vertices/normals, zero degenerate normal vectors, and outward-wound triangle orientation (preventing inverted inside-out shading like the old Stirling burner bug).",
+      descVi: "Kiểm tra mọi chi tiết trong 10 máy thủ tục: không lưới rỗng, không NaN/Inf, pháp tuyến đồng hướng mặt ngoài 100% (ngăn lỗi đảo mặt như bầu đèn cồn Stirling cũ)."
+    },
+    {
+      num: "GATE 2",
+      en: "360° Kinematic Closure & Rigid Transforms",
+      vi: "Khép kín động học 360° & Ma trận cứng",
+      formula: "θ=0..359° (step 5°), revBlend∈{-1,0,1}, det>0",
+      metric: "72–216 poses/machine · 0 NaN · 0 negDet",
+      descEn: "Sweeps every dynamicGroup transform across 360° (plus reverse lever blends when applicable). Verifies 16 finite floats, positive determinant (no mirroring), column lengths, and pin-to-pin closure error < 1e-3 mm.",
+      descVi: "Quét toàn bộ nhóm động qua 360° (kèm đảo chiều Stephenson khi có). Đảm bảo det > 0, không biến dạng ngược mặt và sai số khớp pin-to-pin < 1e-3 mm."
+    },
+    {
+      num: "GATE 3",
+      en: "Z/X Plane Separation & Fastener Clearance",
+      vi: "Tách lớp mặt phẳng Z/X & Khe hở truyền động/ren",
+      formula: "gap > 0 mm · helical screw-in 5 turns (0.35..1.0)",
+      metric: "Z/X stack verified · 3D ISO V-threads",
+      descEn: "Verifies positive physical clearance in Stephenson gear, axial bearing/cap/gear stacks (no01, hk251), gear ratios (de2 -1/3), Ø140 coupling shroud bolts (tuan44), and Union-Find per-bolt 5-turn right-hand helical screw-in.",
+      descVi: "Kiểm chứng khe hở dương trên cụm đảo chiều Stephenson, trục-ổ-bánh răng (no01, hk251), tỉ số truyền (de2 -1/3), bu-lông khớp nối (tuan44) và vặn ốc xoắn ốc 5 vòng."
+    },
+    {
+      num: "GATE 4",
+      en: "Core 9 T-Slot Bench Seating & Margins",
+      vi: "Đặt chân đế & Lề bàn gang rãnh chữ T Core 9",
+      formula: "staticMinY = baseYmm ±1.5 mm · 4-side margin > 0",
+      metric: "delta=0 mm on 10/10 · minMovingY >= baseYmm",
+      descEn: "Computes full mm AABB across static and 360° moving poses. Confirms feet sit flush on Core 9 T-slot bench (delta = 0 mm on all 10 new specs), moving flywheels/clamps never plunge below floor, and all 4 bench margins stay positive.",
+      descVi: "Tính hộp bao AABB tĩnh & động qua 360°. Đảm bảo chân đế áp sát mặt bàn (sai số 0 mm trên cả 10 máy mới), bánh đà/cơ cấu không lún sàn và 4 mép bàn đều dương."
+    },
+    {
+      num: "GATE 5",
+      en: "Live WebGL2 QA & 2D↔3D BOM/Media Check",
+      vi: "Kiểm WebGL2 trực tiếp & Đồng bộ BOM/Bản vẽ 2D↔3D",
+      formula: "14/14 media · 77/77 disk files · 0 GLSL errors",
+      metric: "382 BOM rows · 36 YouTube · tsc exit 0",
+      descEn: "Validates SHOWCASE_MACHINES (14), REAL_MACHINE_MEDIA (14/14), 77 unique /media/ files on disk, 382 BOM rows, 36 oEmbed YouTube refs, GLSL ES 3.00 precision highp sampler2DShadow, and clean TypeScript compilation.",
+      descVi: "Kiểm đủ 14 máy, 77/77 tệp media thực trên đĩa, 382 dòng BOM, 36 video YouTube xác thực, lỗi precision sampler2DShadow trong GLSL ES 3.00 và biên dịch TS 0 lỗi."
+    }
+  ];
+
+  let activeGate = 0;
+  function renderGates() {
+    document.getElementById("gateCards").innerHTML = GATES.map((g, i) => `
+      <div class="gate-card ${i === activeGate ? "active" : ""}" onclick="selectGate(${i})">
+        <div class="g-num"><span>${g.num}</span><span style="color:var(--emerald)">PASS</span></div>
+        <h3>${g.en}</h3>
+        <div class="g-vi">${g.vi}</div>
+        <code>${g.formula}</code>
+      </div>
+    `).join("");
+    const g = GATES[activeGate];
+    document.getElementById("gateDetailBar").innerHTML = `
+      <div>
+        <strong>${g.num}: ${g.en}</strong> — ${g.descEn}<br>
+        <span style="color:var(--ink-2);font-size:11.5px;"><em>${g.descVi}</em></span>
+      </div>
+      <span class="chip chip-pass">${g.metric}</span>
+    `;
+  }
+  window.selectGate = function (i) { activeGate = i; renderGates(); };
+
+  /* ---------- SECTION 3: ALL 14 MACHINES (REAL NUMBERS FROM audit_all_14_results.json) ---------- */
+  const MACHINES = [
+    {
+      id: "gom01-twin-steam", slug: "twin-steam-engine-p0001", group: "gom", hasDefect: false,
+      nameEn: "Vertical Twin Steam Engine w/ Reverse Gear (P0001)",
+      nameVi: "Máy hơi nước đứng 2 xi-lanh có đảo chiều Stephenson",
+      source: "GOM InventorWizard · P0001 PDF/PNG",
+      parts: 54, verts: 49000, tris: 22268, bom: 59, yt: 3, cuttable: 3,
+      steps: {1:3, 2:4, 3:3, 4:16, 5:15, 6:10, 7:3},
+      passText: "9/9 PASS", svgType: "stephenson",
+      warnings: "10 deliberately length-scaled link groups (conrod L=96, eccrod L=96, stephlink L=44..54.34, draglink L=5.9..26.62; orthoErr ≈ 0).",
+      checks: [
+        ["mesh_integrity", "parts=54, verts=49000, tris=22268, empty=0, nanVerts=0, zeroNorms=0"],
+        ["winding_alignment", "aligned=22268/22268 (100%), inverted=0, degenerate=0"],
+        ["dynamic_groups_and_transforms", "groups=27, poses=216, missing=0, nanMat=0, negDet=0"],
+        ["bench_seating", "staticMinY=0 mm, baseYmm=0 mm, delta=0 mm (tol [-1.5, +1.5])"],
+        ["moving_floor_clearance", "minMovingY=33.6 mm (Flywheel Rim @ θ=255°), clearance=+33.6 mm"],
+        ["bench_coverage", "margins mm: L=82, R=74, B=66, F=66 | benchX=[-274,266] Z=[-190,190]"],
+        ["assembly_steps_and_cutaway", "steps=7, invalid=0, emptySteps=[], cuttable=3, cutAxis=z"],
+        ["gom01_piston_envelope", "piston(s)=6, Y_sweep=[176..331.5] (span 155.5 mm), X=[-68..68]"],
+        ["gom01_flywheel_clearance", "flywheel(s)=2, minY=33.6 mm, clearance=+33.6 mm"]
+      ]
+    },
+    {
+      id: "gom02-factory-steam", slug: "factory-twin-steam-p0002", group: "gom", hasDefect: true,
+      fixSummary: "Fixed Incidents #11, #12, #13: pure unit addBox (no boss explosion), shifted 27 steps 0..6 → 1..7, benchDepthMm 270 → 290 (+17 mm margin).",
+      nameEn: "Dual Horizontal Steam Engine — Factory Layout (P0002)",
+      nameVi: "Máy hơi nước nằm ngang đôi bố trí nhà xưởng",
+      source: "GOM InventorWizard · P0002 PDF/PNG",
+      parts: 34, verts: 36076, tris: 16576, bom: 30, yt: 3, cuttable: 3,
+      steps: {1:4, 2:4, 3:4, 4:3, 5:8, 6:7, 7:4},
+      passText: "9/9 PASS", svgType: "gom02",
+      warnings: "4 deliberately length-scaled rods (conrod1/2 L=118, eccRod1/2 L=152; pure unit addBox Y=[0,1]).",
+      checks: [
+        ["mesh_integrity", "parts=34, verts=36076, tris=16576, empty=0, nanVerts=0, zeroNorms=0"],
+        ["winding_alignment", "aligned=16576/16576 (100%), inverted=0, degenerate=0"],
+        ["dynamic_groups_and_transforms", "groups=13, poses=72, missing=0, nanMat=0, negDet=0"],
+        ["bench_seating", "staticMinY=0 mm, baseYmm=0 mm, delta=0 mm (tol [-1.5, +1.5])"],
+        ["moving_floor_clearance", "minMovingY=17 mm (Central Flywheel Rim @ θ=315°), clearance=+17 mm"],
+        ["bench_coverage", "margins mm: L=3, R=23, B=17, F=17 | benchX=[-217,253] Z=[-145,145]"],
+        ["assembly_steps_and_cutaway", "steps=7, invalid=0, emptySteps=[], cuttable=3, cutAxis=z"],
+        ["gom02_piston_envelope", "piston(s)=2, Y_sweep=[67.6..102.4] (span 34.8 mm), X=[-13..151]"],
+        ["gom02_flywheel_clearance", "flywheel(s)=3, minY=12 mm, clearance=+12 mm"]
+      ]
+    },
+    {
+      id: "gom04-beam-pump", slug: "beam-engine-pump-p0004", group: "gom", hasDefect: true,
+      fixSummary: "Fixed Incident #14: benchFrontZmm 0 → 135 (eliminated -100 mm front overhang; margins now L=45, R=45, B=31.48, F=35 mm).",
+      nameEn: "Beam Engine with Centrifugal Pump (P0004)",
+      nameVi: "Máy hơi nước đòn gánh kéo bơm ly tâm",
+      source: "GOM InventorWizard · P0004 Sheet 1 PNG/PDF",
+      parts: 35, verts: 68660, tris: 30216, bom: 51, yt: 3, cuttable: 5,
+      steps: {1:3, 2:3, 3:6, 4:4, 5:8, 6:9, 7:2},
+      passText: "9/9 PASS", svgType: "beam",
+      warnings: "1 deliberately length-scaled group (eccRod L=72.16..84.16; rigid conrod & beamLink).",
+      checks: [
+        ["mesh_integrity", "parts=35, verts=68660, tris=30216, empty=0, nanVerts=0, zeroNorms=0"],
+        ["winding_alignment", "aligned=30216/30216 (100%), inverted=0, degenerate=0"],
+        ["dynamic_groups_and_transforms", "groups=9, poses=216, missing=0, nanMat=0, negDet=0"],
+        ["bench_seating", "staticMinY=0 mm, baseYmm=0 mm, delta=0 mm (tol [-1.5, +1.5])"],
+        ["moving_floor_clearance", "minMovingY=35.35 mm (Flywheel Rim @ θ=225°), clearance=+35.35 mm"],
+        ["bench_coverage", "margins mm: L=45, R=45, B=31.48, F=35 | benchX=[-170,170] Z=[-135,135]"],
+        ["assembly_steps_and_cutaway", "steps=7, invalid=0, emptySteps=[], cuttable=5, cutAxis=z"],
+        ["gom04_piston_envelope", "piston(s)=3, Y_sweep=[66.5..169.1] (span 102.6 mm), X=[-88..-40]"],
+        ["gom04_flywheel_clearance", "flywheel(s)=2, minY=35.35 mm, clearance=+35.35 mm"]
+      ]
+    },
+    {
+      id: "gom05-vert-stirling", slug: "vertical-stirling-p0005", group: "gom", hasDefect: false,
+      nameEn: "Vertical Stirling Engine w/ Glass Dome (P0005)",
+      nameVi: "Động cơ Stirling đứng bầu thủy tinh borosilicate",
+      source: "GOM InventorWizard · vertical-stirling-P0005-sheet-1.png",
+      parts: 41, verts: 43120, tris: 19632, bom: 39, yt: 2, cuttable: 6,
+      steps: {1:6, 2:5, 3:5, 4:5, 5:6, 6:11, 7:3},
+      passText: "9/9 PASS", svgType: "stirling",
+      warnings: "Flickering flame cones (flameOuter/flameInner) + connectingLink (L=8.00..10.14) intentionally animated.",
+      checks: [
+        ["mesh_integrity", "parts=41, verts=43120, tris=19632, empty=0, nanVerts=0, zeroNorms=0"],
+        ["winding_alignment", "aligned=19468/19468 (100%), inverted=0, degenerate=164"],
+        ["dynamic_groups_and_transforms", "groups=10, poses=72, missing=0, nanMat=0, negDet=0"],
+        ["bench_seating", "staticMinY=0 mm, baseYmm=0 mm, delta=0 mm (tol [-1.5, +1.5])"],
+        ["moving_floor_clearance", "minMovingY=39.5 mm (Alcohol Flame @ θ=0°), clearance=+39.5 mm"],
+        ["bench_coverage", "margins mm: L=78, R=73.6, B=52, F=52 | benchX=[-136,144] Z=[-110,110]"],
+        ["assembly_steps_and_cutaway", "steps=7, invalid=0, emptySteps=[], cuttable=6, cutAxis=z"],
+        ["gom05_piston_envelope", "piston(s)=6, Y_sweep=[60.5..212.5] (span 152 mm), X=[-26.5..60]"],
+        ["gom05_flywheel_clearance", "flywheel(s)=1, minY=160.5 mm, clearance=+160.5 mm"]
+      ]
+    },
+    {
+      id: "gom07-radial-pneumatic", slug: "radial-pneumatic-p0007", group: "gom", hasDefect: false,
+      nameEn: "6-Cylinder Radial Pneumatic Engine (P0007)",
+      nameVi: "Động cơ khí nén hình sao 6 xi-lanh",
+      source: "GOM InventorWizard · P0007 PDF/PNG",
+      parts: 54, verts: 106932, tris: 49848, bom: 27, yt: 3, cuttable: 8,
+      steps: {1:8, 2:2, 3:26, 4:6, 5:7, 6:5},
+      passText: "9/9 PASS", svgType: "radial",
+      warnings: "",
+      checks: [
+        ["mesh_integrity", "parts=54, verts=106932, tris=49848, empty=0, nanVerts=0, zeroNorms=0"],
+        ["winding_alignment", "aligned=49464/49464 (100%), inverted=0, degenerate=384"],
+        ["dynamic_groups_and_transforms", "groups=14, poses=216, missing=0, nanMat=0, negDet=0, nonUnitScale=0"],
+        ["bench_seating", "staticMinY=-26 mm, baseYmm=-26 mm, delta=0 mm (tol [-1.5, +1.5])"],
+        ["moving_floor_clearance", "minMovingY=50.18 mm (piston_body_6_c5 @ θ=235°), clearance=+76.18 mm"],
+        ["bench_coverage", "margins mm: L=106, R=106, B=77, F=87 | benchX=[-230,230] Z=[-175,185]"],
+        ["assembly_steps_and_cutaway", "steps=6, invalid=0, emptySteps=[], cuttable=8, cutAxis=z"],
+        ["gom07_piston_envelope", "piston(s)=12, Y_sweep=[50.18..213.82] (span 163.65 mm), X=[-88..88]"],
+        ["gom07_flywheel_clearance", "flywheel(s)=2, minY=80 mm, clearance=+106 mm"]
+      ]
+    },
+    {
+      id: "gom08-toggle-clamp", slug: "toggle-clamp-p0008", group: "gom", hasDefect: false,
+      nameEn: "Manual Toggle Clamp 0–75 mm (P0007-000.000)",
+      nameVi: "Cảo kẹp tay kiểu kéo cắt 0–75 mm",
+      source: "GOM InventorWizard · P0007-000.000 PDF/PNG",
+      parts: 22, verts: 27996, tris: 12052, bom: 14, yt: 2, cuttable: 0,
+      steps: {1:5, 2:5, 3:3, 4:2, 5:1, 6:6},
+      passText: "7/7 PASS", svgType: "clamp",
+      warnings: "",
+      checks: [
+        ["mesh_integrity", "parts=22, verts=27996, tris=12052, empty=0, nanVerts=0, zeroNorms=0"],
+        ["winding_alignment", "aligned=12052/12052 (100%), inverted=0, degenerate=0"],
+        ["dynamic_groups_and_transforms", "groups=8, poses=72, missing=0, nanMat=0, negDet=0, nonUnitScale=0"],
+        ["bench_seating", "staticMinY=0 mm, baseYmm=0 mm, delta=0 mm (tol [-1.5, +1.5])"],
+        ["moving_floor_clearance", "minMovingY=0 mm (Aluminum Workpiece 32 mm @ θ=0°), clearance=0 mm"],
+        ["bench_coverage", "margins mm: L=90, R=98, B=56, F=56 | benchX=[-106,114] Z=[-70,70]"],
+        ["assembly_steps_and_cutaway", "steps=6, invalid=0, emptySteps=[], cuttable=0 (open scissor clamp)"]
+      ]
+    },
+    {
+      id: "lms-de2-gearbox", slug: "de2-hk241-gearbox", group: "lms", hasDefect: false,
+      nameEn: "Single-Stage Spur Gearbox (ME2089 Đề 2 HK241)",
+      nameVi: "Hộp giảm tốc bánh răng trụ 1 cấp (Thầy Thịnh · Đề 2)",
+      source: "LMS HCMUT · winch2d DWG/PDF/PNG",
+      parts: 18, verts: 45854, tris: 21956, bom: 15, yt: 3, cuttable: 8,
+      steps: {1:1, 2:3, 3:6, 4:1, 5:3, 6:3, 7:1},
+      passText: "9/9 PASS", svgType: "de2",
+      warnings: "",
+      checks: [
+        ["mesh_integrity", "parts=18, verts=45854, tris=21956, empty=0, nanVerts=0, zeroNorms=0"],
+        ["winding_alignment", "aligned=21236/21236 (100%), inverted=0, degenerate=720"],
+        ["dynamic_groups_and_transforms", "groups=2, poses=216, missing=0, nanMat=0, negDet=0, nonUnitScale=0"],
+        ["bench_seating", "staticMinY=-85 mm, baseYmm=-85 mm, delta=0 mm (tol [-1.5, +1.5])"],
+        ["moving_floor_clearance", "minMovingY=-62 mm (Spur Gear z2=60 @ θ=100°), clearance=+23 mm"],
+        ["bench_coverage", "margins mm: L=85.5, R=85.5, B=37, F=37 | benchX=[-97,213] Z=[-135,135]"],
+        ["assembly_steps_and_cutaway", "steps=7, invalid=0, emptySteps=[], cuttable=8, cutAxis=z"],
+        ["de2_cap_gap", "Cap1 vs Cap2 flat-top gap=+2.5 mm (no overlap)"],
+        ["de2_gear_ratio", "output/input avg=-0.3333 (target -1/3), maxErr=5.18e-7"]
+      ]
+    },
+    {
+      id: "lms-no01-bearing", slug: "me2089-no01-bearing", group: "lms", hasDefect: false,
+      nameEn: "Shaft, Bearing 206 & Spur Gear (ME2089 No01)",
+      nameVi: "Gối đỡ ổ lăn 206 & bánh răng m=4, Z=25 (Thầy Thịnh)",
+      source: "LMS HCMUT · winch2d DWG/PDF/PNG",
+      parts: 17, verts: 51300, tris: 25448, bom: 12, yt: 2, cuttable: 8,
+      steps: {1:2, 2:5, 3:3, 4:2, 5:2, 6:3},
+      passText: "8/8 PASS", svgType: "no01",
+      warnings: "",
+      checks: [
+        ["mesh_integrity", "parts=17, verts=51300, tris=25448, empty=0, nanVerts=0, zeroNorms=0"],
+        ["winding_alignment", "aligned=25096/25096 (100%), inverted=0, degenerate=352"],
+        ["dynamic_groups_and_transforms", "groups=2, poses=216, missing=0, nanMat=0, negDet=0, nonUnitScale=0"],
+        ["bench_seating", "staticMinY=-76 mm, baseYmm=-76 mm, delta=0 mm (tol [-1.5, +1.5])"],
+        ["moving_floor_clearance", "minMovingY=-54 mm (spur_gear_m4_z25 @ θ=145°), clearance=+22 mm"],
+        ["bench_coverage", "margins mm: L=84, R=142.3, B=28, F=28 | benchX=[-114,186] Z=[-110,110]"],
+        ["assembly_steps_and_cutaway", "steps=6, invalid=0, emptySteps=[], cuttable=8, cutAxis=z"],
+        ["no01_axial_stack", "Bearing206 [0..16], Cap [16..39], maxScrewX=43.7, Gear [52..82], gap=+8.3 mm"]
+      ]
+    },
+    {
+      id: "lms-hk251-worm", slug: "hk251-worm-shaft", group: "lms", hasDefect: false,
+      nameEn: "Worm Shaft & Paired 7208/208 (HK251 · 146 mm)",
+      nameVi: "Trục vít & ổ cặp 7208/208 (Thầy Khánh Đạt · 11 mục 10đ)",
+      source: "LMS HCMUT · HK251 PDF + 11-item rubric",
+      parts: 20, verts: 75080, tris: 35864, bom: 10, yt: 2, cuttable: 13,
+      steps: {1:1, 2:2, 3:8, 4:3, 5:4, 6:2},
+      passText: "9/9 PASS", svgType: "hk251",
+      warnings: "",
+      checks: [
+        ["mesh_integrity", "parts=20, verts=75080, tris=35864, empty=0, nanVerts=0, zeroNorms=0"],
+        ["winding_alignment", "aligned=35864/35864 (100%), inverted=0, degenerate=0"],
+        ["dynamic_groups_and_transforms", "groups=2, poses=72, missing=0, nanMat=0, negDet=0, nonUnitScale=0"],
+        ["bench_seating", "staticMinY=0 mm, baseYmm=0 mm, delta=0 mm (tol [-1.5, +1.5])"],
+        ["moving_floor_clearance", "minMovingY=60 mm (Worm Shaft C45 @ θ=150°), clearance=+60 mm"],
+        ["bench_coverage", "margins mm: L=62, R=108, B=32, F=32 | benchX=[-196,224] Z=[-110,110]"],
+        ["assembly_steps_and_cutaway", "steps=6, invalid=0, emptySteps=[], cuttable=13, cutAxis=z"],
+        ["hk251_bearings_and_envelope", "7208_parts=6, 208_parts=3, housingX=[-115..97], wormX=[-125..178.5]"],
+        ["hk251_m35_inside_cap1", "M35 x=[-115.5..-109], Cap1 x=[-134..-109] (strictly enclosed)"]
+      ]
+    },
+    {
+      id: "lms-tuan44-coupling", slug: "me2090-tuan44-coupling", group: "lms", hasDefect: false,
+      nameEn: "Flanged Coupling Ø140 & Z=17 Gear (ME2090 W44)",
+      nameVi: "Khớp nối bích Ø140 & bánh răng Z=17 (Tuần 44)",
+      source: "LMS HCMUT · ME2090 W44 PDF/PNG",
+      parts: 29, verts: 32984, tris: 15812, bom: 16, yt: 3, cuttable: 17,
+      steps: {1:10, 2:5, 3:1, 4:5, 5:4, 6:4},
+      passText: "8/8 PASS", svgType: "tuan44",
+      warnings: "",
+      checks: [
+        ["mesh_integrity", "parts=29, verts=32984, tris=15812, empty=0, nanVerts=0, zeroNorms=0"],
+        ["winding_alignment", "aligned=15812/15812 (100%), inverted=0, degenerate=0"],
+        ["dynamic_groups_and_transforms", "groups=1, poses=216, missing=0, nanMat=0, negDet=0, nonUnitScale=0"],
+        ["bench_seating", "staticMinY=0 mm, baseYmm=0 mm, delta=0 mm (tol [-1.5, +1.5])"],
+        ["moving_floor_clearance", "minMovingY=22 mm (coupling_half_left_d140 @ θ=45°), clearance=+22 mm"],
+        ["bench_coverage", "margins mm: L=118, R=142, B=56, F=56 | benchX=[-298,322] Z=[-140,140]"],
+        ["assembly_steps_and_cutaway", "steps=6, invalid=0, emptySteps=[], cuttable=17, cutAxis=z"],
+        ["tuan44_shroud_and_bolts", "maxBoltR=67.4 mm vs Ø140 shroud R=70 mm (clearance=+2.6 mm)"]
+      ]
+    },
+    {
+      id: "steam-p0003", slug: "steam-engine-p0003", group: "gom", hasDefect: true,
+      fixSummary: "Fixed Incidents #04 & #08: 6-plane Stephenson Z-stack (min gap >= 1.20 mm), frame pillars ±29.5 (0/7560 hits), crosshead [72.5..110.5] (+1.50 mm gap), piston nut (+1.20 mm).",
+      nameEn: "Steam Engine w/ Stephenson Reverse (P0003)",
+      nameVi: "Máy hơi nước đảo chiều Stephenson P0003 (Chủ lực)",
+      source: "GOM InventorWizard · webgl-steam.ts",
+      parts: 60, verts: 0, tris: 0, bom: 60, yt: 3, cuttable: 4,
+      steps: {1:8, 2:10, 3:9, 4:10, 5:11, 6:7, 7:5},
+      passText: "31/31 PASS", svgType: "stephenson",
+      warnings: "Dedicated procedural WebGL2 module (src/lib/webgl-steam.ts) verified with 360×21 sweep.",
+      checks: [
+        ["stephenson_6_plane_z_stack", "ECC_A=42.8, LINK=48.6, ECC_B=54.4, DRAG=59.4, QUAD=63.45, LEVER=67.7 (all >= +1.20 mm)"],
+        ["arc_closure_error", "maxArcError=1.42e-14 mm across revBlend ∈ [-1, 1] & θ ∈ [0, 2π)"],
+        ["valve_rod_pillar_sweep", "0/7560 collisions (clearance=+1.30 mm)"],
+        ["crosshead_deck_sweep", "Y=[72.5..110.5] vs deck 112.0 → 0/360 collisions (+1.50 mm)"],
+        ["piston_nut_cap_clearance", "top clearance=+1.20 mm"],
+        ["catalog_and_media", "BOM=60 rows, YouTube=3 verified, engine OK"]
+      ]
+    },
+    {
+      id: "stirling-p0006", slug: "stirling-engine-p0006", group: "gom", hasDefect: true,
+      fixSummary: "Fixed Incident #09: crosshead yoke widened ±17.0/±20.0 (0/360 hits), support pillar seated y=10.7..48.5 (0/360 hits), inverted addCylinderY/addFrustumY winding fixed + brassBurner #EEB22A.",
+      nameEn: "Stirling Engine Model (P0006)",
+      nameVi: "Động cơ nhiệt Stirling P0006 (Chủ lực)",
+      source: "GOM InventorWizard · webgl-stirling.ts",
+      parts: 36, verts: 0, tris: 0, bom: 36, yt: 3, cuttable: 3,
+      steps: {1:6, 2:5, 3:6, 4:7, 5:6, 6:6},
+      passText: "VERIFIED", svgType: "stirling",
+      warnings: "Dedicated procedural WebGL2 module (src/lib/webgl-stirling.ts) verified across 360°.",
+      checks: [
+        ["crosshead_yoke_clearance", "0/360 collisions, radial clearance=+1.00 mm"],
+        ["support_pillar_clearance", "0/360 collisions, seated y=10.7..48.5, bushing gap=+1.00 mm"],
+        ["outward_winding_fix", "addCylinderY / addFrustumY fixed → brass burner #EEB22A renders gold"],
+        ["catalog_and_media", "BOM=36 rows, YouTube=3 verified, engine OK"]
+      ]
+    },
+    {
+      id: "winch-de3", slug: "tang-toi-keo-de3", group: "core", hasDefect: true,
+      fixSummary: "Fixed Incidents #01, #02, #03, #10: Dynamic VBO cable 4.4↔6.4 turns, C¹ Hermite 16-seg tangent, closed 180° R=35 bearing wall, upper sheave Y=-22 (+5.97/+5.00 mm), 50 kg load +8.0 mm above floor.",
+      nameEn: "Hauling Winch Drum Assembly (ME2089 Đề 3)",
+      nameVi: "Tang tời kéo cáp ME2089 Đề 3 (Chủ lực)",
+      source: "HCMUT ME2089 · De3_loi_giai.pdf & ve.py",
+      parts: 8, verts: 0, tris: 0, bom: 8, yt: 4, cuttable: 2,
+      steps: {1:1, 2:2, 3:2, 4:2, 5:1},
+      passText: "VERIFIED", svgType: "winch",
+      warnings: "Dedicated Dynamic VBO WebGL2 module (src/lib/webgl-winch.ts).",
+      checks: [
+        ["dynamic_cable_conservation", "4.4 ↔ 6.4 turns, Δh = (2π·Rs·ΔN)/4, single continuous VBO"],
+        ["c1_hermite_tangent", "GUIDE_X=78.0 mm (fleet angle < 3°), 16-seg Cubic Hermite, 0 kink"],
+        ["gx15_32_bearing_wall", "closed 180° arc R=35 mm matching ve.py"],
+        ["sheave_4_to_1_clearance", "UPPER_SHEAVE_Y=-22.0 (+5.97 mm radial / +5.00 mm vertical)"],
+        ["dead_end_anchor_and_floor", "anchor (+3.38 mm sheave / +9.0 mm rope), load +8.0 mm above floor"],
+        ["catalog_and_media", "BOM=8 rows, YouTube=4 verified, engine OK"]
+      ]
+    },
+    {
+      id: "gearbox-7kw", slug: "hop-giam-toc-2-cap", group: "core", hasDefect: true,
+      fixSummary: "Fixed Incidents #05, #06, #07: moved box.centre (11 parts) from Step 2 → Step 5, m→mm ×1000 Core 9 bench fix (0.50 mm seating gap), 8-corner AABB center, updated 126 → 173 parts.",
+      nameEn: "2-Stage Coaxial Spur Gearbox (7 kW · 173 Parts)",
+      nameVi: "Hộp giảm tốc đồng trục 2 cấp (7 kW · 173 chi tiết)",
+      source: "Static CAD Export · gearbox-7kw.json (31 KB) / .bin (6.75 MB)",
+      parts: 173, verts: 0, tris: 0, bom: 5, yt: 0, cuttable: 2,
+      steps: {1:1, 2:30, 3:29, 4:29, 5:11, 6:1, 7:10, 8:62},
+      passText: "173 PARTS OK", svgType: "gearbox",
+      warnings: "Static 173-part binary mesh (6,752,060 bytes). Steps verified {1:1, 2:30, 3:29, 4:29, 5:11, 6:1, 7:10, 8:62}.",
+      checks: [
+        ["assembly_step_order", "{1:1, 2:30, 3:29, 4:29, 5:11, 6:1, 7:10, 8:62} = 173 (box.centre moved to Step 5)"],
+        ["unit_conversion_bench", "m→mm ×1000 before buildWorkshopParts, seating gap=0.50 mm"],
+        ["bench_coverage", "wide 2.11× [-0.707, 0.533] m, depth 1.90× [-0.445, 0.767] m"],
+        ["json_bin_disk_check", "gearbox-7kw.json=31,145 B, gearbox-7kw.bin=6,752,060 B (OK)"]
+      ]
+    }
+  ];
+
+  /* ---------- SVG DIAGRAMS PER ARCHETYPE ---------- */
+  function buildSvgDiagram(m) {
+    const t = m.svgType;
+    if (t === "stephenson") {
+      return `<svg viewBox="0 0 400 165" role="img" aria-label="Stephenson 6-plane Z stack">
+        <rect x="6" y="6" width="388" height="153" rx="8" fill="none" stroke="var(--border)" />
+        <text x="16" y="24" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--cobalt)">6-PLANE Z-STACK CLEARANCE (mm) · ZERO OVERLAP</text>
+        ${[
+          ["Eccentric A & Rod A", 42.8, 120, "#3b82f6", "z=42.8"],
+          ["Stephenson Link",     48.6, 152, "#0e7490", "z=48.6 (+1.2)"],
+          ["Eccentric B & Rod B", 54.4, 184, "#2563eb", "z=54.4 (+1.2)"],
+          ["Drag Link & Arm",     59.4, 212, "#059669", "z=59.4 (+1.2)"],
+          ["Brass Quadrant",      63.45,235, "#d97706", "z=63.45 (+1.2)"],
+          ["Reverse Lever (Alu)", 67.7, 258, "#047857", "z=67.7 (+1.5)"]
+        ].map(([lbl, z, x, col, tag], i) => `
+          <text x="16" y="${46 + i * 19}" font-size="10" fill="var(--ink-2)">${lbl}</text>
+          <rect x="${x}" y="${36 + i * 19}" width="22" height="13" rx="3" fill="${col}" />
+          <text x="${x + 28}" y="${46 + i * 19}" font-family="var(--mono)" font-size="9.5" fill="var(--emerald)">${tag}</text>
+        `).join("")}
+        <g transform="translate(352, 84)">
+          <circle r="24" fill="none" stroke="var(--cobalt)" stroke-width="2" />
+          <g class="anim-spin-cw">
+            <line x1="0" y1="0" x2="0" y2="-20" stroke="var(--cobalt)" stroke-width="3" />
+            <circle cx="0" cy="-20" r="4" fill="var(--emerald)" />
+          </g>
+          <text x="0" y="39" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--ink-3)">360° OK</text>
+        </g>
+      </svg>`;
+    }
+    if (t === "gom02") {
+      return `<svg viewBox="0 0 400 160" role="img" aria-label="GOM 02 bench margins and horizontal crank">
+        <rect x="6" y="6" width="388" height="150" rx="8" fill="none" stroke="var(--border)" />
+        <text x="16" y="23" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--emerald)">FIXED #11–#13: BENCH Z=[-145,+145] · FLYWHEEL +17 mm</text>
+        <rect x="34" y="122" width="332" height="14" rx="2" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
+        <text x="200" y="132" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--ink-2)">Core 9 T-Slot Bench (L+3 · R+23 · B+17 · F+17 mm)</text>
+        <rect x="52" y="96" width="296" height="26" rx="2" fill="#8b5a2b" opacity="0.28" stroke="#8b5a2b" />
+        <rect x="70" y="60" width="90" height="36" rx="3" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.5" />
+        <g class="anim-recip-x">
+          <rect x="108" y="69" width="22" height="18" rx="2" fill="var(--cobalt)" />
+          <line x1="130" y1="78" x2="225" y2="78" stroke="var(--emerald)" stroke-width="4" />
+        </g>
+        <g transform="translate(274,74)">
+          <circle r="31" fill="none" stroke="var(--cobalt)" stroke-width="4" />
+          <g class="anim-spin-cw">
+            <line x1="-29" y1="0" x2="29" y2="0" stroke="var(--ink-3)" stroke-width="2" />
+            <line x1="0" y1="-29" x2="0" y2="29" stroke="var(--ink-3)" stroke-width="2" />
+          </g>
+        </g>
+        <line x1="316" y1="105" x2="316" y2="122" stroke="var(--emerald)" stroke-width="2" />
+        <text x="322" y="116" font-family="var(--mono)" font-size="9" font-weight="700" fill="var(--emerald)">+17 mm</text>
+      </svg>`;
+    }
+    if (t === "beam") {
+      return `<svg viewBox="0 0 400 160" role="img" aria-label="Beam engine Grashof 4-bar and bench margin">
+        <rect x="6" y="6" width="388" height="150" rx="8" fill="none" stroke="var(--border)" />
+        <text x="16" y="23" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--emerald)">FIXED #14: Z=[-135,+135] · MARGINS 45/45/31.48/35 mm</text>
+        <rect x="38" y="124" width="324" height="14" rx="2" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
+        <polygon points="186,124 214,124 205,64 195,64" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.5" />
+        <g transform="translate(200,62)">
+          <g class="anim-rock">
+            <line x1="-88" y1="0" x2="88" y2="0" stroke="var(--cobalt)" stroke-width="7" stroke-linecap="round" />
+            <circle cx="-84" cy="0" r="4" fill="var(--amber)" />
+            <circle cx="84" cy="0" r="4" fill="var(--emerald)" />
+            <circle cx="0" cy="0" r="5" fill="var(--ink)" />
+          </g>
+        </g>
+        <rect x="98" y="84" width="34" height="40" rx="3" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5" />
+        <g class="anim-recip-y"><rect x="103" y="96" width="24" height="12" rx="2" fill="var(--amber)" /></g>
+        <g transform="translate(284,84)">
+          <circle r="24" fill="none" stroke="var(--emerald)" stroke-width="3.5" />
+          <g class="anim-spin-cw"><line x1="0" y1="-22" x2="0" y2="22" stroke="var(--emerald)" stroke-width="2" /></g>
+        </g>
+        <text x="200" y="134" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--ink-2)">Flywheel clearance: +35.35 mm · Grashof crank-rocker</text>
+      </svg>`;
+    }
+    if (t === "stirling") {
+      return `<svg viewBox="0 0 400 160" role="img" aria-label="Stirling 90 degree phase">
+        <rect x="6" y="6" width="388" height="150" rx="8" fill="none" stroke="var(--border)" />
+        <text x="16" y="23" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--cobalt)">90° PHASE CLEARANCE · GLASS DOME / BRASS BURNER</text>
+        <path d="M98,108 L98,64 A28,28 0 0,1 154,64 L154,108" fill="var(--cyan-soft)" stroke="var(--cyan)" stroke-width="2" />
+        <g class="anim-recip-y"><rect x="109" y="66" width="34" height="26" rx="3" fill="var(--cobalt)" opacity="0.85" /></g>
+        <ellipse cx="126" cy="126" rx="18" ry="8" fill="var(--amber)" opacity="0.85" class="anim-pulse" />
+        <rect x="102" y="132" width="48" height="14" rx="3" fill="#d49b24" stroke="#92660c" />
+        <rect x="210" y="64" width="44" height="58" rx="3" fill="var(--surface-2)" stroke="var(--cobalt)" stroke-width="1.5" />
+        <g class="anim-recip-y-alt"><rect x="216" y="84" width="32" height="16" rx="2" fill="var(--emerald)" /></g>
+        <g transform="translate(322,86)">
+          <circle r="30" fill="none" stroke="var(--cobalt)" stroke-width="4" />
+          <g class="anim-spin-cw">
+            <line x1="0" y1="0" x2="0" y2="-26" stroke="var(--amber)" stroke-width="2.5" />
+            <line x1="0" y1="0" x2="26" y2="0" stroke="var(--emerald)" stroke-width="2.5" />
+          </g>
+        </g>
+        <text x="126" y="152" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--ink-3)">θ + 90° Displacer</text>
+        <text x="232" y="138" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--ink-3)">θ Power Piston</text>
+      </svg>`;
+    }
+    if (t === "radial") {
+      return `<svg viewBox="0 0 400 165" role="img" aria-label="6-cylinder radial pneumatic engine">
+        <rect x="6" y="6" width="388" height="153" rx="8" fill="none" stroke="var(--border)" />
+        <text x="16" y="23" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--cobalt)">6-CYLINDER RADIAL (60° SPACING) · CLEARANCE +76.18 mm</text>
+        <g transform="translate(150,88)">
+          ${[0,60,120,180,240,300].map(a => `
+            <g transform="rotate(${a})">
+              <rect x="-11" y="-56" width="22" height="34" rx="2" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.3" />
+              <rect x="-7" y="-44" width="14" height="10" rx="1" fill="var(--emerald)" class="anim-pulse" />
+            </g>`).join("")}
+          <circle r="20" fill="var(--surface-2)" stroke="var(--ink-2)" stroke-width="2" />
+          <g class="anim-spin-cw">
+            <line x1="0" y1="0" x2="0" y2="-16" stroke="var(--amber)" stroke-width="3.5" />
+            <circle cx="0" cy="-16" r="4" fill="var(--crimson)" />
+          </g>
+        </g>
+        <g font-family="var(--mono)" font-size="10">
+          <text x="242" y="54" fill="var(--ink-2)">Parts: 54 · Verts: 106,932</text>
+          <text x="242" y="72" fill="var(--ink-2)">Tris: 49,848 (100% outward)</text>
+          <text x="242" y="90" fill="var(--emerald)">baseY=-26 · minY=50.18 mm</text>
+          <text x="242" y="108" fill="var(--emerald)">Clearance: +76.18 mm</text>
+          <text x="242" y="126" fill="var(--cobalt)">Margins: 106/106/77/87 mm</text>
+        </g>
+      </svg>`;
+    }
+    if (t === "clamp") {
+      return `<svg viewBox="0 0 400 155" role="img" aria-label="Toggle scissor clamp">
+        <rect x="6" y="6" width="388" height="143" rx="8" fill="none" stroke="var(--border)" />
+        <text x="16" y="23" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--cobalt)">OPEN SCISSOR CLAMP 0–75 mm · 7/7 PASS</text>
+        <rect x="110" y="126" width="180" height="12" rx="2" fill="var(--surface-2)" stroke="var(--border-strong)" />
+        <rect x="180" y="94" width="40" height="32" rx="2" fill="var(--cyan-soft)" stroke="var(--cyan)" stroke-width="1.5" />
+        <g class="anim-jaw-l"><rect x="174" y="42" width="12" height="74" rx="4" fill="var(--cobalt)" opacity="0.85" /></g>
+        <g class="anim-jaw-r"><rect x="214" y="42" width="12" height="74" rx="4" fill="var(--cobalt)" opacity="0.85" /></g>
+        <line x1="150" y1="68" x2="250" y2="68" stroke="var(--amber)" stroke-width="5" stroke-linecap="round" class="anim-screw" />
+        <text x="200" y="114" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--ink)">32 mm</text>
+        <text x="200" y="135" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--ink-2)">Bench margins: L90 · R98 · B56 · F56 mm</text>
+      </svg>`;
+    }
+    if (t === "de2") {
+      return `<svg viewBox="0 0 400 160" role="img" aria-label="Single-stage spur gearbox z1=20 z2=60">
+        <rect x="6" y="6" width="388" height="150" rx="8" fill="none" stroke="var(--border)" />
+        <text x="16" y="23" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--emerald)">EXACT RATIO z₁=20 / z₂=60 = -0.3333 (err 5.18e-7)</text>
+        <g transform="translate(115,84)">
+          <circle r="22" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="4" stroke-dasharray="6 3" class="anim-spin-fast" />
+          <circle r="6" fill="var(--ink)" />
+          <text x="0" y="39" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--ink-2)">z₁=20 (CW 3×)</text>
+        </g>
+        <g transform="translate(196,84)">
+          <circle r="54" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="5" stroke-dasharray="8 4" class="anim-spin-slow" />
+          <circle r="10" fill="var(--ink)" />
+          <text x="0" y="69" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--ink-2)">z₂=60 (CCW 1×)</text>
+        </g>
+        <g font-family="var(--mono)" font-size="10">
+          <text x="270" y="62" fill="var(--emerald)">Cap1↔Cap2: +2.5 mm</text>
+          <text x="270" y="82" fill="var(--emerald)">Floor clear: +23 mm</text>
+          <text x="270" y="102" fill="var(--cobalt)">Bench L/R: 85.5 mm</text>
+          <text x="270" y="122" fill="var(--cobalt)">Bench B/F: 37 mm</text>
+        </g>
+      </svg>`;
+    }
+    if (t === "no01") {
+      return `<svg viewBox="0 0 400 155" role="img" aria-label="no01 axial X-stack">
+        <rect x="6" y="6" width="388" height="143" rx="8" fill="none" stroke="var(--border)" />
+        <text x="16" y="23" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--emerald)">AXIAL X-STACK (mm) · SCREW→GEAR GAP = +8.3 mm</text>
+        <line x1="22" y1="84" x2="378" y2="84" stroke="var(--ink-3)" stroke-width="10" />
+        <rect x="40" y="54" width="46" height="60" rx="4" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="2" />
+        <text x="63" y="47" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--cobalt)">Brg 206</text>
+        <text x="63" y="128" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--ink-3)">[0..16]</text>
+        <rect x="86" y="58" width="66" height="52" rx="4" fill="var(--cyan-soft)" stroke="var(--cyan)" stroke-width="2" />
+        <text x="119" y="47" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--cyan)">Cap</text>
+        <text x="119" y="128" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--ink-3)">[16..39]</text>
+        <rect x="152" y="70" width="14" height="28" rx="2" fill="var(--amber)" class="anim-screw" />
+        <text x="159" y="128" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--amber)">43.7</text>
+        <rect x="196" y="44" width="88" height="80" rx="4" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2" />
+        <text x="240" y="38" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--emerald)">Gear m=4, Z=25</text>
+        <text x="240" y="138" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--ink-3)">[52..82]</text>
+        <line x1="166" y1="62" x2="196" y2="62" stroke="var(--emerald)" stroke-width="2" />
+        <text x="181" y="56" text-anchor="middle" font-family="var(--mono)" font-size="9" font-weight="800" fill="var(--emerald)">+8.3</text>
+      </svg>`;
+    }
+    if (t === "hk251") {
+      return `<svg viewBox="0 0 400 155" role="img" aria-label="hk251 worm shaft 146 mm cavity">
+        <rect x="6" y="6" width="388" height="143" rx="8" fill="none" stroke="var(--border)" />
+        <text x="16" y="23" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--emerald)">146 mm CAVITY · PAIRED 7208 + 208 · M35 INSIDE CAP 1</text>
+        <rect x="34" y="46" width="36" height="72" rx="4" fill="var(--cyan-soft)" stroke="var(--cyan)" stroke-width="1.6" />
+        <rect x="52" y="64" width="12" height="36" rx="2" fill="var(--amber)" />
+        <text x="52" y="134" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--amber)">M35 [-115.5..-109]</text>
+        <rect x="76" y="54" width="46" height="56" rx="3" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.8" />
+        <text x="99" y="85" text-anchor="middle" font-family="var(--mono)" font-size="9" font-weight="700" fill="var(--cobalt)">7208×2</text>
+        <rect x="132" y="60" width="136" height="44" rx="4" fill="var(--surface-2)" stroke="var(--ink-2)" stroke-width="1.8" />
+        <line x1="138" y1="60" x2="152" y2="104" stroke="var(--cobalt)" stroke-width="3" />
+        <line x1="158" y1="60" x2="172" y2="104" stroke="var(--cobalt)" stroke-width="3" />
+        <line x1="178" y1="60" x2="192" y2="104" stroke="var(--cobalt)" stroke-width="3" />
+        <line x1="198" y1="60" x2="212" y2="104" stroke="var(--cobalt)" stroke-width="3" />
+        <line x1="218" y1="60" x2="232" y2="104" stroke="var(--cobalt)" stroke-width="3" />
+        <line x1="238" y1="60" x2="252" y2="104" stroke="var(--cobalt)" stroke-width="3" />
+        <text x="200" y="122" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--emerald)">Floor clearance +60 mm</text>
+        <rect x="278" y="54" width="38" height="56" rx="3" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.8" />
+        <text x="297" y="85" text-anchor="middle" font-family="var(--mono)" font-size="9" font-weight="700" fill="var(--emerald)">208</text>
+        <text x="348" y="85" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--ink-3)">Thép C45</text>
+      </svg>`;
+    }
+    if (t === "tuan44") {
+      return `<svg viewBox="0 0 400 155" role="img" aria-label="tuan44 Ø140 shroud bolt clearance">
+        <rect x="6" y="6" width="388" height="143" rx="8" fill="none" stroke="var(--border)" />
+        <text x="16" y="23" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--emerald)">Ø140 SHROUD (R=70) vs M10 BOLTS (maxR=67.4) → +2.6 mm</text>
+        <g transform="translate(120,86)">
+          <circle r="50" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="3.5" />
+          <circle r="38" fill="none" stroke="var(--ink-3)" stroke-dasharray="4 3" stroke-width="1.2" />
+          <g class="anim-spin-cw">
+            ${[0,60,120,180,240,300].map(a => {
+              const rad = a * Math.PI / 180;
+              return `<circle cx="${(Math.cos(rad)*38).toFixed(1)}" cy="${(Math.sin(rad)*38).toFixed(1)}" r="5" fill="var(--amber)" stroke="var(--ink)" stroke-width="1" />`;
+            }).join("")}
+            <circle r="14" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2" />
+          </g>
+        </g>
+        <g font-family="var(--mono)" font-size="10">
+          <text x="200" y="60" fill="var(--emerald)">Bolt radial clear: +2.6 mm</text>
+          <text x="200" y="79" fill="var(--ink-2)">maxBoltR = 67.4 mm</text>
+          <text x="200" y="98" fill="var(--ink-2)">Shroud R = 70.0 mm</text>
+          <text x="200" y="117" fill="var(--cobalt)">Floor clear: +22.0 mm</text>
+          <text x="200" y="136" fill="var(--cobalt)">Margins: 118/142/56/56</text>
+        </g>
+      </svg>`;
+    }
+    if (t === "winch") {
+      return `<svg viewBox="0 0 400 155" role="img" aria-label="Winch C1 cable tangent">
+        <rect x="6" y="6" width="388" height="143" rx="8" fill="none" stroke="var(--border)" />
+        <text x="16" y="23" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--emerald)">DYNAMIC VBO CABLE · C¹ HERMITE · +8.0 mm FLOOR CLEAR</text>
+        <rect x="44" y="48" width="90" height="54" rx="4" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="2" />
+        <text x="89" y="79" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--cobalt)">4.4↔6.4 turns</text>
+        <path d="M134,58 C184,58 214,62 254,70 L254,116" fill="none" stroke="var(--ink)" stroke-width="3" class="anim-cable" />
+        <circle cx="254" cy="70" r="14" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2" class="anim-spin-cw" />
+        <rect x="234" y="116" width="40" height="20" rx="3" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2" />
+        <text x="254" y="129" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--emerald)">50 kg</text>
+        <text x="330" y="76" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--emerald)">fleet &lt; 3°</text>
+        <text x="330" y="96" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--emerald)">+5.97 mm rad</text>
+        <text x="330" y="116" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--emerald)">+8.0 mm floor</text>
+      </svg>`;
+    }
+    // gearbox
+    return `<svg viewBox="0 0 400 155" role="img" aria-label="173-part coaxial gearbox step ordering">
+      <rect x="6" y="6" width="388" height="143" rx="8" fill="none" stroke="var(--border)" />
+      <text x="16" y="23" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--emerald)">173 PARTS · FIXED STEP 5 (box.centre) · SEATING 0.50 mm</text>
+      <g font-family="var(--mono)" font-size="9.5">
+        ${[["S1",1,1],["S2",30,22],["S3",29,21],["S4",29,21],["S5*",11,10],["S6",1,3],["S7",10,9],["S8",62,48]].map(([s,n,h], i) => `
+          <rect x="${24 + i * 44}" y="${112 - h}" width="32" height="${h}" rx="3" fill="${s === "S5*" ? "var(--emerald)" : "var(--cobalt)"}" />
+          <text x="${40 + i * 44}" y="${107 - h}" text-anchor="middle" fill="var(--ink)">${n}</text>
+          <text x="${40 + i * 44}" y="128" text-anchor="middle" fill="var(--ink-3)">${s}</text>
+        `).join("")}
+      </g>
+      <text x="200" y="143" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--emerald)">*S5 box.centre (11 parts) moved from Step 2 → Step 5 (0 shaft collision)</text>
+    </svg>`;
+  }
+
+  /* ---------- RENDER MACHINES ---------- */
+  let activeGroup = "all";
+  let selectedId = MACHINES[0].id;
+  const searchInput = document.getElementById("machineSearch");
+
+  const GROUPS = [
+    { key: "all", en: "All", vi: "Tất cả", fn: () => true },
+    { key: "gom", en: "GOM InventorWizard", vi: "GOM", fn: m => m.group === "gom" },
+    { key: "lms", en: "LMS Thầy Thịnh & Đạt", vi: "LMS HCMUT", fn: m => m.group === "lms" },
+    { key: "core", en: "Core Flagships", vi: "Chủ lực", fn: m => m.group === "core" },
+    { key: "defects", en: "Defects Fixed", vi: "Đã sửa lỗi", fn: m => m.hasDefect }
+  ];
+
+  function renderMachineTabs() {
+    document.getElementById("machineTabs").innerHTML = GROUPS.map(g => {
+      const cnt = MACHINES.filter(g.fn).length;
+      return `<button type="button" class="tab ${activeGroup === g.key ? "active" : ""}" onclick="setMachineGroup('${g.key}')">${g.en}<span class="count">${cnt}</span></button>`;
+    }).join("");
+  }
+  window.setMachineGroup = function (k) { activeGroup = k; renderMachineTabs(); renderMachines(); };
+
+  function renderMachines() {
+    const q = (searchInput.value || "").trim().toLowerCase();
+    const g = GROUPS.find(x => x.key === activeGroup);
+    const list = MACHINES.filter(m => g.fn(m) && (
+      !q ||
+      m.nameEn.toLowerCase().includes(q) ||
+      m.nameVi.toLowerCase().includes(q) ||
+      m.slug.toLowerCase().includes(q) ||
+      m.id.toLowerCase().includes(q) ||
+      m.checks.some(c => c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q))
+    ));
+    document.getElementById("visibleMachineBadge").textContent = `Showing ${list.length} / ${MACHINES.length}`;
+    if (list.length && !list.some(m => m.id === selectedId)) selectedId = list[0].id;
+
+    document.getElementById("machineGrid").innerHTML = list.map(m => `
+      <button type="button" class="m-card ${m.id === selectedId ? "active" : ""}" onclick="selectMachine('${m.id}')">
+        <div class="m-card-top">
+          <div>
+            <div class="m-slug">${m.slug}</div>
+            <div class="m-title">${m.nameEn}</div>
+            <div class="m-title-vi">${m.nameVi}</div>
+          </div>
+          <span class="chip ${m.hasDefect ? "chip-amber" : "chip-pass"}" style="font-size:10px;padding:2px 7px;">
+            ${m.hasDefect ? "FIXED · PASS" : m.passText}
+          </span>
+        </div>
+        <div class="m-stats">
+          <span>${m.parts} parts</span>
+          <span>BOM ${m.bom}</span>
+          ${m.tris ? `<span>${m.tris.toLocaleString()} tris</span>` : `<span>${m.passText}</span>`}
+          ${m.yt ? `<span>${m.yt} YT</span>` : ""}
+        </div>
+      </button>
+    `).join("") || `<div style="padding:18px;color:var(--ink-3)">No machines match "${q}".</div>`;
+
+    const sel = MACHINES.find(m => m.id === selectedId) || MACHINES[0];
+    renderInspector(sel);
+  }
+  window.selectMachine = function (id) { selectedId = id; renderMachines(); };
+  searchInput.addEventListener("input", renderMachines);
+
+  function renderInspector(m) {
+    const stepEntries = Object.entries(m.steps);
+    const maxStep = Math.max(...stepEntries.map(x => x[1]), 1);
+    document.getElementById("machineInspector").innerHTML = `
+      <div class="insp-header">
+        <div class="m-slug">${m.id} · ${m.slug}</div>
+        <div class="insp-title">${m.nameEn}</div>
+        <div class="insp-vi">${m.nameVi}</div>
+        <div class="insp-badges">
+          <span class="chip chip-pass"><span class="dot"></span>${m.passText}</span>
+          <span class="chip">${m.source}</span>
+          ${m.cuttable ? `<span class="chip chip-cobalt">Cutaway: ${m.cuttable} parts</span>` : ""}
+        </div>
+      </div>
+
+      <div class="insp-kpis">
+        <div class="ik"><div class="v">${m.parts}</div><div class="k">Parts / Chi tiết</div></div>
+        <div class="ik"><div class="v">${m.bom}</div><div class="k">BOM Rows</div></div>
+        <div class="ik"><div class="v">${m.verts ? (m.verts/1000).toFixed(1) + "k" : "Custom"}</div><div class="k">Verts / Đỉnh</div></div>
+        <div class="ik"><div class="v">${m.tris ? (m.tris/1000).toFixed(1) + "k" : "Custom"}</div><div class="k">Tris / Tam giác</div></div>
+      </div>
+
+      <div class="svg-stage">
+        <div class="svg-stage-title">
+          <span>LIVE ANIMATED CLEARANCE &amp; KINEMATIC DIAGRAM</span>
+          <span style="color:var(--ink-3);font-weight:400;">Sơ đồ khe hở &amp; động học</span>
+        </div>
+        ${buildSvgDiagram(m)}
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--ink-2);margin-bottom:4px;">
+        Assembly Step Distribution (${stepEntries.length} steps) · <span style="color:var(--ink-3);font-weight:400;">Phân bố chi tiết theo bước lắp</span>
+      </div>
+      <div class="steps-bar">
+        ${stepEntries.map(([s, n]) => `
+          <div class="step-col" title="Step ${s}: ${n} parts">
+            <div class="step-rect" style="height:${Math.max(12, Math.round((n / maxStep) * 100))}%"></div>
+            <div class="step-lbl">S${s}:${n}</div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">
+        Executed Checks &amp; Real Measured Values · <span style="color:var(--ink-3);font-weight:400;">Phép kiểm &amp; số đo thực</span>
+      </div>
+      <div class="check-list">
+        ${m.checks.map(([name, detail]) => `
+          <div class="chk-row">
+            <div class="chk-top">
+              <span>${name}</span>
+              <span style="color:var(--emerald)">PASS</span>
+            </div>
+            <div class="chk-detail">${detail}</div>
+          </div>
+        `).join("")}
+      </div>
+
+      ${m.fixSummary ? `<div class="fix-note"><strong>Resolved Defect(s):</strong> ${m.fixSummary}</div>` : ""}
+      ${m.warnings ? `<div class="warn-box"><strong>Note:</strong> ${m.warnings}</div>` : ""}
+    `;
+  }
+
+  /* ---------- SECTION 4: INCIDENT LOG #01-#15 ---------- */
+  const INCIDENTS = [
+    ["#01", "Tang tời kéo ME2089", "src/lib/webgl-winch.ts", "kinematic",
+      "Cable fell loose / floating, piercing wood table; coil count static.",
+      "12 fixed coils detached from straight dropLine; fake Math.sin() oscillation.",
+      "Dynamic VBO (gl.bufferSubData) conserving rope length (4.4↔6.4 turns), guide pulley z=+118 mm, 4:1 block outside table."],
+    ["#02", "Tang tời kéo ME2089", "src/lib/webgl-winch.ts", "kinematic",
+      "C⁰ kink where cable leaves drum toward guide pulley.",
+      "Pulley offset GUIDE_X=105 mm gave 12° fleet angle & abrupt straight join.",
+      "Centered GUIDE_X=78.0 mm (fleet angle < 3°) + 16-segment Cubic Hermite C¹ spline matching T0 & T1."],
+    ["#03", "Tang tời kéo ME2089", "src/lib/webgl-winch.ts", "fidelity",
+      "Right bearing wall (GX15-32) missing 90° quadrant vs De3_loi_giai.pdf.",
+      "wallPoly arc loop used a ∈ [-π/2, +π/2] omitting rear z < 0 half.",
+      "Changed to a = π → 0 closing full symmetric 180° R=35 mm arc matching ve.py."],
+    ["#04", "Steam Engine P0003", "src/lib/webgl-steam.ts", "collision",
+      "Stephenson Reverse Gear: drag link & eccentric rods pierced aluminum lever and brass quadrant.",
+      "Multiple links crammed on z=42 mm overlapping brass quadrant (39..45 mm).",
+      "Separated into 6 non-overlapping Z planes with chrome hinge pins; maxArcError = 1.42e-14 mm, allClear = true."],
+    ["#05", "4 Flagship 3D Machines", "workshop-env.ts, webgl-*.ts", "shader",
+      "Flat white studio background & dining-style table instead of Core 9 workshop.",
+      "Simple gradient + raw box room; floorProg occluded cast-iron bench.",
+      "Ported Core 9 360° log-HDR workshop ((exp2(c*8.2)-1)/8), DSLR bokeh box-projection & 2-tier T-slot cast-iron bench."],
+    ["#06", "2-Stage Gearbox (173 ct)", "src/lib/webgl-gearbox.ts", "fidelity",
+      "box.centre (11 parts) installed in Step 2 before shafts → shafts dropped through solid caps; labels said 126 parts.",
+      "Reversed step index (g=1), blind endSign comparison, 2-corner quantized AABB center.",
+      "Moved box.centre to Step 5 (g=4), explicit open-shaft signs, 8-corner AABB transform, {1:1,2:30,3:29,4:29,5:11,6:1,7:10,8:62}=173."],
+    ["#07", "2-Stage Gearbox (173 ct)", "src/lib/webgl-gearbox.ts", "bench",
+      "T-slot bench severely skewed, narrow & 18 m thick — gearbox right foot appeared floating.",
+      "buildWorkshopParts expects mm constants while webgl-gearbox.ts operates in meters (m).",
+      "Converted m→mm (×1000) before buildWorkshopParts & mm→m (×0.001) after; bench 2.11× wide, seating gap = 0.50 mm."],
+    ["#08", "Steam Engine P0003", "src/lib/webgl-steam.ts", "collision",
+      "360°×21 sweep caught 4 residual hits: eccentrics -0.70 mm, valve rod 7560/7560, crosshead 177/360, piston nut -0.20 mm.",
+      "Tight Z spacing, oversized A-frame pillars/deck vs crosshead & valve travel.",
+      "Expanded 6 Z-planes (min >= +1.20 mm), trimmed pillars ±29.5 (0/7560), CONROD_L=44/PISTON=55 (0/360, +1.50 mm), nut +1.20 mm."],
+    ["#09", "Stirling Engine P0006", "src/lib/webgl-stirling.ts", "shader",
+      "2 collisions (yoke 162/360, pillar 105/360) + brass burner rendered silver/dark grey.",
+      "Narrow yoke ±14.5, tall pillar y=74, and inverted winding in addCylinderY/addFrustumY.",
+      "Widened yoke ±17.0/±20.0 (0/360), seated pillar y=10.7..48.5 (0/360), fixed outward winding + brassBurner #EEB22A."],
+    ["#10", "Tang tời kéo ME2089", "src/lib/webgl-winch.ts", "collision",
+      "Upper sheaves hit guide pulley (5.0/3.8 mm), frame hit rope, anchor hit sheave #2, 50 kg load sank 4.0 mm below floor.",
+      "UPPER_SHEAVE_Y=-12 too close, anchor inside radius, BLOCK_Y_MIN=-268.",
+      "Lowered UPPER_SHEAVE_Y=-22.0 (+5.97/+5.00 mm), spaced plates, anchor y=-44/z=141 (+3.38/+9.0 mm), load +8.0 mm above floor."],
+    ["#11", "GOM 02 · Factory Steam", "src/lib/machines/geom-gom02-factory-steam.ts", "collision",
+      "conrod1/2 & eccRod1/2 exploded to ~495 mm, plunging to minMovingY=-29.4 mm & X overhang -420.6 mm.",
+      "addUnitBarY called addBarBetween([0,0,0],[0,1,0]) which adds rounded bosses outside [0,1]; mat4LinkXY scaled them ×118/×152.",
+      "Replaced addBarBetween with pure unit-length addBox strictly within Y=[0,1] (rib [0.14,0.86]). Re-audit: minMovingY=17.0 mm, 9/9 PASS."],
+    ["#12", "GOM 02 · Factory Steam", "src/lib/machines/geom-gom02-factory-steam.ts", "fidelity",
+      "4 invalid step=0 parts and empty step=7 in 7-step shop assembly.",
+      "All 27 part step values were 0-indexed (0..6) instead of 1-indexed (1..7).",
+      "Shifted all 27 definitions to 1..7 ({1:4,2:4,3:4,4:3,5:8,6:7,7:4}=34 parts). invalidSteps=0, emptySteps=[]."],
+    ["#13", "GOM 02 · Factory Steam", "src/lib/machines/geom-gom02-factory-steam.ts", "bench",
+      "Oak plinth overhung Core 9 T-slot bench rear edge by -3 mm (Z=-128 vs bench -125).",
+      "benchDepthMm=270 with benchFrontZmm=145 placed benchZ=[-125,+145].",
+      "Expanded benchDepthMm 270 → 290 (benchZ=[-145,+145]). Margins now L=+3, R=+23, B=+17, F=+17 mm."],
+    ["#14", "GOM 04 · Beam Pump", "src/lib/machines/geom-gom04-beam-pump.ts", "bench",
+      "Entire front half of machine overhung bench by -100 mm.",
+      "benchFrontZmm=0 with benchDepthMm=270 put bench at Z=[-270,0] while machine sat at Z=-2.",
+      "Updated benchFrontZmm 0 → 135 (benchZ=[-135,+135]). Margins now L=45, R=45, B=31.48, F=35 mm."],
+    ["#15", "WebGL2 PBR Engine (10 specs)", "src/lib/webgl-pbr-engine.ts", "shader",
+      "GLSL ES 3.00 missing precision for sampler2DShadow + smooth bolt shanks & linear-only insertion.",
+      "FS_MAIN omitted precision highp sampler2DShadow; addHexBoltX/Y/Z used smooth cylinders without per-bolt spin.",
+      "Added precision highp sampler2DShadow; real 3D ISO V-threads (addThreadedRodAxis, 12 segs), thread sheen, Union-Find per-bolt split (0.05 mm), 5-turn right-hand screw-in. tsc: 0 errors."],
+    ["#16", "GOM 04 & GOM 05 Camera Presets", "geom-gom04-beam-pump.ts, geom-gom05-vert-stirling.ts", "bench",
+      "Browser visual QA showed only HDR workshop backdrop (machines missing in default view, 0 console errors).",
+      "presets.*.dist passed 380 in mm instead of world units (mm × 0.01), placing camera past far clip.",
+      "Updated dist to world units (gom04: 3.25/3.05/3.35/3.15; gom05: 2.95/2.85/3.10/2.85). Both centered cleanly on T-slot bench."],
+    ["#17", "Gate 6 Solid-Boundary Sweep (10 specs)", "solid_interference_audit.ts, geom-*.ts", "collision",
+      "Union-Find + BVH + Möller–Trumbore ray-cast caught 952 CRITICAL solid-boundary collisions across 1,693 comps / 292,394 tris / 384 poses.",
+      "100% 3D modeling bugs (continuous shafts, solid bores/steam chests/crankcase/volute, -26.9 mm bridge clash, +0.73 mm 7208 roller). 0 conflicts in original 2D blueprints!",
+      "Hollowed & separated all 9 affected machines (lms-no01 clean 0→0) + added 37 live 3D fluid flow streamlines. Re-audit (3.28s): 952 → 0 CRITICAL, 234 INFO press seats."]
+  ];
+
+  const INC_CATS = [
+    { key: "all", label: "All Incidents", fn: () => true },
+    { key: "collision", label: "Collision / Clearance", fn: r => r[3] === "collision" },
+    { key: "kinematic", label: "Kinematic / Cable", fn: r => r[3] === "kinematic" },
+    { key: "fidelity", label: "2D↔3D / Ordering", fn: r => r[3] === "fidelity" },
+    { key: "bench", label: "Bench / Units", fn: r => r[3] === "bench" },
+    { key: "shader", label: "Shader / Winding / PBR", fn: r => r[3] === "shader" }
+  ];
+  const CAT_STYLE = {
+    collision: ["chip-crimson", "Collision"],
+    kinematic: ["chip-cobalt", "Kinematic"],
+    fidelity: ["chip-amber", "2D↔3D Order"],
+    bench: ["chip-cyan", "Bench / Units"],
+    shader: ["chip-amber", "Shader / PBR"]
+  };
+
+  let activeIncCat = "all";
+  const incSearch = document.getElementById("incidentSearch");
+  function renderIncTabs() {
+    document.getElementById("incidentTabs").innerHTML = INC_CATS.map(c => {
+      const cnt = INCIDENTS.filter(c.fn).length;
+      return `<button type="button" class="tab ${activeIncCat === c.key ? "active" : ""}" onclick="setIncCat('${c.key}')">${c.label}<span class="count">${cnt}</span></button>`;
+    }).join("");
+  }
+  window.setIncCat = function (k) { activeIncCat = k; renderIncTabs(); renderIncidents(); };
+  function renderIncidents() {
+    const q = (incSearch.value || "").trim().toLowerCase();
+    const cat = INC_CATS.find(x => x.key === activeIncCat);
+    const rows = INCIDENTS.filter(r => cat.fn(r) && (!q || r.join(" ").toLowerCase().includes(q)));
+    document.getElementById("incidentBody").innerHTML = rows.map(r => {
+      const [cls, label] = CAT_STYLE[r[3]] || ["chip", r[3]];
+      return `<tr>
+        <td class="inc-num">${r[0]}</td>
+        <td><strong>${r[1]}</strong><span class="mono-file">${r[2]}</span></td>
+        <td><span class="chip ${cls}" style="font-size:10.5px;">${label}</span></td>
+        <td>${r[4]}</td>
+        <td>${r[5]}</td>
+        <td>${r[6]}<div><span class="proof-pill">VERIFIED · FIXED</span></div></td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="6" style="padding:16px;color:var(--ink-3)">No incidents match "${q}".</td></tr>`;
+  }
+  incSearch.addEventListener("input", renderIncidents);
+
+  /* ---------- INIT ---------- */
+  renderGates();
+  renderMachineTabs();
+  renderMachines();
+  renderIncTabs();
+  renderIncidents();
+})();
+</script>
+</body>
+</html>

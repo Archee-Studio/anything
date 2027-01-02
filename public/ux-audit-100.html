@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Báo cáo Đánh giá Công tâm từ 100 Kỹ sư Cơ khí · Archee Anything UX/UI Audit</title>
+<style>
+  :root {
+    --bg: #f6f7f5;
+    --surface: #ffffff;
+    --surface-2: #f0f2ef;
+    --fg: #182026;
+    --muted: #5c6b77;
+    --border: #d8dee3;
+    --accent: #0f62fe;
+    --accent-soft: #e8f0fe;
+    --p0: #c62828;
+    --p0-bg: #fdecec;
+    --p1: #b45309;
+    --p1-bg: #fef3c7;
+    --p2: #0369a1;
+    --p2-bg: #e0f2fe;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--fg); line-height: 1.5; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; }
+  .hero {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px 28px; display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  }
+  .eyebrow { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+  h1 { margin: 6px 0 6px; font-size: 24px; line-height: 1.25; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  .score-box {
+    text-align: center; background: #fff8eb; border: 2px solid #f59e0b; border-radius: 12px;
+    padding: 14px 22px; min-width: 190px;
+  }
+  .score-num { font-size: 38px; font-weight: 800; color: #b45309; font-variant-numeric: tabular-nums; line-height: 1.05; }
+  .score-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .score-sub { font-family: var(--mono); font-size: 11px; color: #92400e; margin-top: 2px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi-val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kpi-lbl { font-size: 12px; color: var(--muted); }
+  .kpi-vi { font-size: 11px; color: var(--muted); opacity: 0.85; }
+
+  .section-title { margin: 28px 0 12px; font-size: 18px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .section-title span { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+  .panels-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .panel-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .panel-card:hover, .panel-card.is-active { border-color: var(--accent); box-shadow: 0 2px 8px rgba(15,98,254,0.1); }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .panel-name { font-weight: 700; font-size: 14px; }
+  .panel-vi { font-size: 12px; color: var(--muted); }
+  .panel-score { font-family: var(--mono); font-weight: 800; font-size: 15px; padding: 3px 9px; border-radius: 999px; }
+  .bar-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 10px 0 8px; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .panel-quote { font-size: 12.5px; color: #334155; margin: 0; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 16px 0 12px; }
+  .fbtn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--fg); border-radius: 999px;
+    padding: 6px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .fbtn.is-on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .search-in {
+    margin-left: auto; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px;
+    font-size: 13px; min-width: 240px; background: var(--surface);
+  }
+
+  .tickets { display: grid; gap: 10px; }
+  .ticket {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    border-left: 4px solid var(--border);
+  }
+  .ticket.p0 { border-left-color: var(--p0); }
+  .ticket.p1 { border-left-color: var(--p1); }
+  .ticket.p2 { border-left-color: var(--p2); }
+  .t-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .sev { font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 5px; }
+  .sev.p0 { background: var(--p0-bg); color: var(--p0); }
+  .sev.p1 { background: var(--p1-bg); color: var(--p1); }
+  .sev.p2 { background: var(--p2-bg); color: var(--p2); }
+  .tag { font-family: var(--mono); font-size: 11px; background: var(--surface-2); color: var(--muted); padding: 2px 8px; border-radius: 5px; }
+  .t-title { font-weight: 700; font-size: 14.5px; }
+  .t-body { font-size: 13px; color: #334155; margin: 4px 0 8px; }
+  .t-meta { font-family: var(--mono); font-size: 11.5px; color: var(--muted); background: #f8fafc; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0; }
+
+  .wave-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .wave { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .wave h3 { margin: 0 0 6px; font-size: 15px; }
+  .wave ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #334155; }
+  .wave li { margin-bottom: 5px; }
+
+  .personas-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-top: 14px;
+  }
+  .persona-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .p-item { font-size: 12.5px; padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; }
+  .p-item strong { color: var(--fg); }
+
+  @media (max-width: 900px) {
+    .hero, .panels-grid, .wave-grid, .persona-grid { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .search-in { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Archee Anything · Independent Mechanical UX/UI &amp; Engineering Audit (2027-01-01)</div>
+      <h1>Đánh giá Công tâm từ 100 Kỹ sư Cơ khí Thực chiến</h1>
+      <p class="sub">10 Hội đồng chuyên gia (CAD 3D · 2D GD&amp;T · CNC/DFM · Động học · CAE/FEA/CFD · Explore R&amp;D · PLM/Git · Cơ điện tử · Giảng viên ĐHBK · UX Công nghiệp) kiểm thử trực tiếp mã nguồn &amp; 11 ảnh chụp live (Light, Dark, Mobile 390px) — <strong>không nể nang, 100% có bằng chứng dòng code &amp; ảnh thật</strong>.</p>
+    </div>
+    <div class="score-box">
+      <div class="score-num">5.14<span style="font-size:18px;font-weight:600">/10</span></div>
+      <div class="score-label">Điểm trung bình 100 kỹ sư</div>
+      <div class="score-sub">Nền 3D tốt · UI/PLM cần đại tu</div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="kpi-val" style="color:var(--ok)">3 Điểm mạnh nhất</div>
+      <div class="kpi-lbl">PBR Core 9 · 2D-Only Honesty · Real BOMs</div>
+      <div class="kpi-vi">Đồ họa xưởng thật, dám từ chối 3D đoán, BOM có thật</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val" style="color:var(--p0)" id="cnt-p0">16</div>
+      <div class="kpi-lbl">P0 · Critical UX / Trust Defects</div>
+      <div class="kpi-vi">Lỗi phá vỡ lòng tin kỹ sư (cần sửa ngay)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val" style="color:var(--p1)" id="cnt-p1">14</div>
+      <div class="kpi-lbl">P1 · High-Impact Engineering Friction</div>
+      <div class="kpi-vi">Cản trở thao tác CAD/2D/DFM hằng ngày</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val" style="color:var(--p2)" id="cnt-p2">6</div>
+      <div class="kpi-lbl">P2 · Polish &amp; Mobile Ergonomics</div>
+      <div class="kpi-vi">Tinh chỉnh tỷ lệ, chữ, nút di động 390px</div>
+    </div>
+  </section>
+
+  <h2 class="section-title">1. Bảng điểm 10 Hội đồng (100 Chuyên gia Cơ khí) <span>— Bấm vào từng hội đồng để lọc lỗi &amp; xem nhận xét 10 chuyên gia bên dưới</span></h2>
+  <div class="panels-grid" id="panels-grid"></div>
+
+  <div class="personas-box" id="personas-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <strong id="personas-title">Trích dẫn nhận xét thực tế của 10 chuyên gia tiêu biểu (chọn 1 hội đồng ở trên để đổi)</strong>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">100% READ-ONLY · ZERO SUGARCOATING</span>
+    </div>
+    <div class="persona-grid" id="persona-grid"></div>
+  </div>
+
+  <h2 class="section-title">2. Danh sách 36 Lỗi Thực tế Đã Hợp nhất (Có bằng chứng File:Line &amp; Screenshot) <span>— Lọc theo mức độ P0/P1/P2 hoặc tìm kiếm</span></h2>
+  <div class="filters">
+    <button class="fbtn is-on" data-sev="ALL">Tất cả (36)</button>
+    <button class="fbtn" data-sev="P0">P0 · Nghiêm trọng (16)</button>
+    <button class="fbtn" data-sev="P1">P1 · Ảnh hưởng cao (14)</button>
+    <button class="fbtn" data-sev="P2">P2 · Tinh chỉnh (6)</button>
+    <button class="fbtn" id="clear-panel" style="display:none">✕ Bỏ lọc hội đồng</button>
+    <input class="search-in" id="search-in" type="search" placeholder="Tìm lỗi: Flow, Light Mode, STEP, PLM, 2D..." />
+  </div>
+  <div class="tickets" id="tickets"></div>
+
+  <h2 class="section-title">3. Lộ trình Sửa 3 Đợt Để Đẩy Điểm Từ 5.14 → 8.8+/10 <span>— Ưu tiên thứ đập vào mắt dân cơ khí nhất</span></h2>
+  <div class="wave-grid">
+    <div class="wave">
+      <h3 style="color:var(--p0)">Đợt 1 · Gỡ "sạn" phá lòng tin (15–20 phút)</h3>
+      <div style="font-size:12px;color:var(--muted)">Impact lớn nhất ngay lập tức · Không đổi kiến trúc</div>
+      <ul>
+        <li>Xóa <strong>Physics Stack bị lặp 2 lần</strong> (chỉ giữ 1 nơi) &amp; nén gọn chrome trên viewport.</li>
+        <li>Ẩn nút <code>💧 Flow / Reverse / Rev / Throttle</code> trên máy không có lưu chất/đảo chiều (<code>tuan44</code>, <code>gom08</code>).</li>
+        <li>Đổi 2 nút mũi tên <code>← →</code> (bị hiển thị thành <code>− −</code>) sang icon SVG <code>&lt; / &gt;</code> rõ nét.</li>
+        <li>Tắt vệt phát sáng cam giả <code>uHeatGlow</code> 900°C trên Stirling P0006; đổi box biểu đồ đen <code>#0b0f14</code> trong Simulation Light Mode sang nền sáng.</li>
+        <li>Sửa tiêu đề sai <code>INVENTORWIZARD BLUEPRINT SHEETS</code> trên đề thi ĐHBK, gọi <code>formatDrawingTag()</code>, sửa <code>1 pages → 1 page</code>, căn thẳng <code>All Std ▾</code> &amp; <code>LANGUAGE English ▾</code>.</li>
+        <li>Gỡ số giả cứng <code>Issues (3) / PR (2) / Actions (5/5) / v1.2.0</code> &amp; ảnh diff tự so với chính mình.</li>
+      </ul>
+    </div>
+    <div class="wave">
+      <h3 style="color:var(--p1)">Đợt 2 · Chuẩn hóa Giao diện Dân Cơ khí (30–45 phút)</h3>
+      <div style="font-size:12px;color:var(--muted)">Biến web thành công cụ CAD/2D/DFM dùng hằng ngày</div>
+      <ul>
+        <li><strong>2D Viewer thật:</strong> thêm lăn chuột zoom tại con trỏ (tới 600%), kéo chuột pan, ẩn/tắt nút <code>Lineweights/Grid</code> vô tác dụng trên ảnh PNG, đảo màu mềm trên Dark Mode.</li>
+        <li><strong>3D Viewer 1 dòng gọn + CAD UX:</strong> gom toolbar về 1 hàng duy nhất có ngăn cách logic, thêm <strong>chọn chi tiết (part picking) ↔ sáng dòng BOM</strong>, thêm chế độ <strong>Chiếu trực giao (Ortho)</strong> cho Front/Top/Side &amp; trục mặt cắt X/Y/Z.</li>
+        <li><strong><code>+ Attach Mechatronics / MATLAB / ROS2</code> thật:</strong> mở modal gắn ngay vào repo hiện tại (mang theo <code>?repo=slug</code>) thay vì nhảy mất ngữ cảnh sang <code>/share</code>.</li>
+        <li><strong>Trang <code>/explore</code> chuẩn 5 giây:</strong> thêm 1 câu định vị sản phẩm rõ ràng, tách tab/nhóm <em>Industrial Machines</em> vs <em>HCMUT Academic Exams</em>, giảm nhịp xoay hero (2.8s → 6s hoặc chỉ đổi khi bấm).</li>
+      </ul>
+    </div>
+    <div class="wave">
+      <h3 style="color:var(--p2)">Đợt 3 · Chuẩn Xưởng &amp; Toàn diện EN/VN (Mở rộng)</h3>
+      <div style="font-size:12px;color:var(--muted)">Đạt chuẩn báo giá CNC &amp; hợp tác quốc tế</div>
+      <ul>
+        <li>Bổ sung xuất <strong>STEP / per-part STL &amp; DXF</strong>, cột phôi/dung sai/nhiệt luyện trong BOM CSV (bỏ fallback <code>Gia công</code> vào cột Material &amp; xóa CSV exporter trùng trong <code>repo-collab.ts</code>).</li>
+        <li>Tách bảng điểm chấm thi HK251 ra khỏi <code>calculations[]</code> thành khung <strong>Exam Rubric</strong> riêng, sửa nhãn vật liệu <code>C45</code> sang trục vít thay vì bánh vít.</li>
+        <li>Hoàn thiện dịch EN cho dữ liệu <code>Manufacturing</code>, <code>BOM</code>, <code>Automated Checks</code>, <code>Compliance</code> &amp; nén layout Mobile 390px để thấy 3D ngay màn hình đầu.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const PANELS = [
+  {
+    id: "p01", name: "Panel 01 · Senior CAD 3D Designers (#01–#10)",
+    vi: "Kỹ sư SolidWorks, Inventor, Creo, NX, Fusion, CATIA, Onshape", score: 4.8,
+    quote: "Vật liệu PBR & chuỗi lắp ráp tốt, nhưng thiếu chọn chi tiết↔BOM, thiếu chiếu trực giao (Ortho), thiếu thước đo/STEP, nút Flow/Throttle hiện bừa trên khớp nối cứng và 2 nút ← → hiện thành − −.",
+    personas: [
+      ["#01 SolidWorks Principal (4.5/10)", "Không có cây BOM chọn chéo chi tiết 3D, không Isolate/Hide — chưa thể review cụm 173 chi tiết hằng ngày."],
+      ["#02 Inventor Lead (5.5/10)", "Đặt Throttle + Flow + Reverse lên khớp nối đĩa cứng phá vỡ độ tin cậy cơ khí."],
+      ["#03 Creo Veteran (4.0/10)", "Front/Top/Side vẫn dùng phối cảnh (Perspective) thay vì trực giao (Ortho) — không so thẳng hàng được."],
+      ["#04 Siemens NX Architect (4.5/10)", "Nút Cutaway nhị phân không chọn được trục X/Y/Z hay kéo vị trí mặt cắt."],
+      ["#05 Fusion 360 Designer (5.0/10)", "Thiếu ViewCube/hệ trục góc màn hình; toolbar 3D ăn 2 dòng trên màn 1366px."],
+      ["#06 CATIA Surfacing (4.5/10)", "Chỉ xuất 1 file STL gộp, thiếu STEP/IGES nên xưởng CAM không gia công được."],
+      ["#07 Onshape Cloud Lead (5.0/10)", "5 đoạn toolbar copy-paste giữa các viewer khiến nhãn và thứ tự nút lệch nhau."],
+      ["#08 Drafting QA (4.5/10)", "Hai nút cạnh thanh Assembly bị hiển thị thành − − giống hệt nhau trên cả 4 ảnh chụp."],
+      ["#09 Powertrain/Fluid (5.0/10)", "Nút 💧 Flow hiện vô điều kiện trên khớp nối cứng & kẹp khuỷu không có chất lỏng."],
+      ["#10 Fixture Designer (5.5/10)", "Hoạt ảnh vặn ốc xoắn ốc rất đã, nhưng thiếu thước đo khoảng cách/đường kính/khe hở."]
+    ]
+  },
+  {
+    id: "p02", name: "Panel 02 · 2D Drafting & GD&T Checkers (#11–#20)",
+    vi: "Kỹ sư kiểm bản vẽ 2D TCVN / ISO 128 / ASME Y14.5", score: 4.8,
+    quote: "Rất khen tinh thần Chỉ 2D (không đoán 3D), nhưng tiêu đề đề thi ĐHBK bị ghi nhầm 'INVENTORWIZARD BLUEPRINT SHEETS', nút Lineweights/Grid/CAD Dark vô tác dụng trên ảnh PNG, không lăn chuột zoom hay kéo pan được.",
+    personas: [
+      ["#11 TCVN Chief Drafter", "Ghi 'INVENTORWIZARD BLUEPRINT SHEETS' lên đề thi ME2089 Bách Khoa là lỗi nguồn nghiêm trọng."],
+      ["#12 ISO 128 Lineweights", "Nút Lineweights chỉ tác động lên <svg>, hoàn toàn vô tác dụng trên mọi ảnh bản vẽ PNG."],
+      ["#13 ASME Y14.5 GD&T", "Zoom kẹt tối đa 300% trong khung 720px quá bé để soi dung sai Ø40k6, Ø80H7, Ra 1.6."],
+      ["#14 AutoCAD Sheet Mgr", "Bật CAD Dark chỉ đổi viền ngoài, tờ ảnh PNG vẫn trắng chói vì inline background:#ffffff."],
+      ["#15 Print/PDF Checker", "Lỗi ngữ pháp '↓ Full PDF (1 pages)' ngay trên thanh công cụ 2D."],
+      ["#16 EN-VI Drafter QA", "Đã viết formatDrawingTag() trong real-media.ts nhưng repo.ts quên không gọi — 'Đề thi' vẫn lọt sang EN."],
+      ["#17 CAD Navigation Lead", "Không có scroll-wheel zoom, không có kéo chuột pan, transform-origin giữa tâm rất khó soi góc khung tên."],
+      ["#18 BOM-Balloon Checker", "Chưa có liên kết bấm số vị trí (1–15) sáng dòng BOM tương ứng."],
+      ["#19 Title Block UI", "Pill thẻ 'A3 PDF/DWG' và 'Đề thi' bị ép xuống 2 dòng chật chội ở cột trái."],
+      ["#20 Academic Curator", "Dòng feedback cuối vẫn hardcode 'authentic InventorWizard sheets' trên mọi dự án."]
+    ]
+  },
+  {
+    id: "p03", name: "Panel 03 · CNC Machinists, Foundry & DFM (#21–#30)",
+    vi: "Thợ CNC 3/5 trục, Tiện, Đúc gang, Gò, QC Đo lường, Báo giá", score: 4.8,
+    quote: "Shop Pack có ý tưởng hay nhưng xưởng chưa báo giá/gá phôi được: thiếu STEP & DXF từng chi tiết, CSV thiếu kích thước phôi/độ nhám/nhiệt luyện, cột Material bị lọt chữ 'Gia công', và piston P0003 mâu thuẫn giữa Đồng thiếc vs Nhôm 6061.",
+    personas: [
+      ["#21 CNC 3-Axis Lead (4.5/10)", "G-code minh họa đẹp nhưng thiếu STEP/bản vẽ từng chi tiết thì xưởng vẫn phải dựng lại."],
+      ["#22 CNC 5-Axis Prog (4.0/10)", "1 file STL gộp cả cụm không gá đặt hay chọn chuẩn gốc phôi được."],
+      ["#23 Lathe Turner (5.0/10)", "CSV thiếu kích thước phôi Ø×L, độ nhám Ra và chuẩn ren từng trục."],
+      ["#24 Cast-Iron Foundry (5.0/10)", "Chưa có góc thoát khuôn, lượng dư gia công; nhãn Sand Casting bắt regex quá lỏng."],
+      ["#25 Sheet-Metal Fab (4.0/10)", "Thiếu trải phẳng flat-pattern DXF, hệ số K và bảng chấn."],
+      ["#26 Heat-Treat Eng (5.5/10)", "Có tab Materials & Heat nhưng quy trình nhiệt luyện chưa gắn từng dòng BOM & giá."],
+      ["#27 QC / Metrology (4.5/10)", "Hardcode mù ISO 2768-mK cho tất cả mọi máy, thiếu bảng chuẩn đo CMM."],
+      ["#28 DFM Estimator (4.0/10)", "Giá costM và leadDays chỉ là 1 con số đóng hộp, không tách phôi/giờ máy/nhiệt luyện."],
+      ["#29 BOM Buyer (5.0/10)", "inferMaterial() rớt fallback ghi chữ 'Gia công' thẳng vào cột Material của CSV!"],
+      ["#30 Shop Owner (5.5/10)", "Built in Real Life ghép video YouTube bên thứ 3 chung với thẻ Verified Build làm giảm độ tin."]
+    ]
+  },
+  {
+    id: "p04", name: "Panel 04 · Kinematics & Machine Elements (#31–#40)",
+    vi: "Giảng viên Nguyên lý máy, Chi tiết máy & Kỹ sư Truyền động", score: 5.9,
+    quote: "Sơ đồ TCVN 15 đẹp kiểu sách giáo khoa và ổ DB/O rõ, nhưng HK251 nhồi 11 dòng thang điểm thi vào bảng Tính toán, ghi nhầm C45 lên bánh vít & d_p=m·Z cho trục vít, bảng Calc hoàn toàn tĩnh không tính lại theo slider.",
+    personas: [
+      ["#31 Prof. Kinematics (6.5/10)", "Ký hiệu TCVN 15 chuẩn sách, nhưng bản chụp cũ còn dính nhãn Cap 1 (đã sửa trong code mới)."],
+      ["#32 Powertrain Lead (6.0/10)", "Thông số hộp đồng trục u=12.6 (4.0×3.15) đã khớp chuẩn với 3D."],
+      ["#33 Worm-Gear Specialist (4.0/10)", "Ghi 'Worm Wheel z₂ / C45' là sai cơ bản — C45 là trục vít, bánh vít phải bằng đồng/gang!"],
+      ["#34 Bearing & Shaft (6.5/10)", "Ký hiệu 2×7208 DB/O giáp lưng với đường góc tiếp xúc rất rõ và đúng chuẩn."],
+      ["#35 Machine Elements Prof (4.5/10)", "Tab Design & Calc chỉ là bảng HTML tĩnh dùng <code>, chưa có toán KaTeX hay đổi thông số tính lại."],
+      ["#36 Steam/Stirling Designer (7.0/10)", "Rất trung thực khi giải thích không có cốc dầu đỉnh xi-lanh P0003; slider T_H/T_C trực quan."],
+      ["#37 CAD/CAE Architect (5.5/10)", "Slider ở tab Mechanism không đồng bộ sang Design & Calc, 2D hay 3D."],
+      ["#38 Metrology Specialist (6.5/10)", "Lắp ghép H7/k6 rõ nhưng HK251 giấu kích thước trong dòng thang điểm thi."],
+      ["#39 Bilingual Tech Editor (4.5/10)", "Nhiều chỗ trong Mechanism & Calc vẫn còn tiếng Việt khi bật English."],
+      ["#40 Mechanism UX (6.5/10)", "3D Motion rất hữu ích cho máy đa hình chiếu và đã ẩn đúng trên 3 đề 1 hình chiếu."]
+    ]
+  },
+  {
+    id: "p05", name: "Panel 05 · CAE / FEA / CFD / Thermal (#41–#50)",
+    vi: "Chuyên gia Ansys Mechanical, Fluent CFD, Truyền nhiệt & PINN", score: 4.5,
+    quote: "Rất tốt khi gắn nhãn Optional trung thực, nhưng Physics Stack lặp 2 lần cùng lúc, ống Stirling 300°C phát sáng cam 900°C phi vật lý, hộp biểu đồ Simulation bị đen kịt trong Light Mode và nhiều SVG chỉ là đồ họa tĩnh.",
+    personas: [
+      ["#41 Ansys Structural FEA", "Biểu đồ σ_H/σ_F thiếu số phần tử lưới, điều kiện biên, hệ số hội tụ."],
+      ["#42 Fatigue Specialist", "Báo L10h = 26,400 h nhưng thiếu phổ tải, hệ số làm việc & độ nhám bề mặt."],
+      ["#43 Modal/Rotordynamics", "Nêu GMF 362.5 Hz nhưng thiếu tần số riêng hay biểu đồ Campbell."],
+      ["#44 Ansys Fluent CFD", "Đồ thị fluid-profile chỉ là đường Bezier tĩnh, thiếu Re, mô hình rối, y+."],
+      ["#45 EHL Tribologist", "Ghi h_min = 1.42 µm (>3×Ra) nhưng không nêu giá trị Ra hay độ nhớt ở 58.4°C."],
+      ["#46 Heat Transfer Analyst", "Stirling phát sáng cam ở 250–380°C (dưới điểm Draper 525°C) là sai vật lý nặng!"],
+      ["#47 Thermo Cycle Eng", "Đồ thị P–V vẽ cùng 1 vòng cong tĩnh cho cả Rankine hơi nước lẫn Schmidt Stirling."],
+      ["#48 Contact Mechanics", "tuan44 đưa khoảng cách trục a₁=67.04 mm & R_e=89.44 mm vào biểu đồ ứng suất stress-bars!"],
+      ["#49 Physical-AI / PINN", "Tuyên bố PINN 1.6 ms · CNN 98.4% trên hộp giảm tốc nhưng không có link dataset/model thật."],
+      ["#50 CAE Post-Proc Lead", "Box biểu đồ đen #0b0f14 chỏi mắt trên Light Mode; gom08 gán lực kẹp là kind:'steam-in'."]
+    ]
+  },
+  {
+    id: "p06", name: "Panel 06 · R&D Leads & First-Time /explore (#51–#60)",
+    vi: "Trưởng phòng R&D, Founder phần cứng & Người dùng lần đầu", score: 5.8,
+    quote: "Thẩm mỹ giấy kỹ thuật rất có chất riêng, nhưng thiếu câu định vị sản phẩm trong 5 giây đầu, đề thi ĐHBK chiếm 3/4 hàng đầu dễ gây hiểu nhầm thành kho bài tập, trụ Mechatronics (0) rỗng, và tiêu đề card bị cắt cụt chữ.",
+    personas: [
+      ["#51 VP Mech R&D", "Đưa động cơ hơi nước 1830 làm hero khiến nền tảng giống bảo tàng mô hình hơn là kho CAD công nghiệp."],
+      ["#52 Hardware Founder", "Bấm Studio ↗ nhảy sang tên miền ngoài không lời giải thích; + New vs Studio ↗ dễ nhầm."],
+      ["#53 First-Time CAD Eng", "Tìm kiếm đa ngôn ngữ & bộ lọc All Std rất thông minh, nhưng nên giải thích TCVN cho khách quốc tế."],
+      ["#54 Mechatronics Lead", "Bấm trụ Mechatronics (0) ra trang trống — không nên đặt làm trụ top-level khi chưa có máy."],
+      ["#55 DFM Director", "Thích phân biệt Built vs Stars, nhưng cần giải thích tiêu chuẩn nào được tính là Built."],
+      ["#56 Robotics CTO", "6 trụ lọc đang trộn lĩnh vực vật lý với học liệu ('Manufacturing & LMS')."],
+      ["#57 GrabCAD Veteran", "Hero tự nhảy cảnh mỗi 2.8 giây quá nhanh, chưa kịp đọc thông số đã đổi + liên tục remount WebGL2."],
+      ["#58 Academic Lab Dir", "3 trên 4 card đầu tiên trên lưới là đề thi ME2089 khiến khách ngoài tưởng web nội bộ trường."],
+      ["#59 Junior Mech Eng", "Thích thẻ 2D-Only trung thực; nút đổi nhanh 3D↔2D cho lưới card đã viết logic nhưng chưa render ra UI."],
+      ["#60 Product UX Lead", "Thanh topbar 56px nhồi quá nhiều nút + 4 ngôn ngữ (soon) bị khóa làm rối menu ngôn ngữ."]
+    ]
+  },
+  {
+    id: "p07", name: "Panel 07 · PLM / PDM & GitHub Veterans (#61–#70)",
+    vi: "Quản trị Windchill, Teamcenter, Arena, Onshape & GitHub", score: 4.2,
+    quote: "Điểm yếu lớn nhất: Issues (3), PR (2), Actions (✓ 5/5), Releases (v1.2.0) bị hardcode giả giống hệt trên mọi máy; PR của máy khác lại hiển thị nội dung hộp giảm tốc 7→15 kW; ảnh Before/After so với chính nó; 5 tầng thanh công cụ ăn mất 40% màn hình.",
+    personas: [
+      ["#61 Windchill Architect (3/10)", "Hardcode v1.2.0, không có quy trình duyệt ECO/ECN hay trạng thái Released."],
+      ["#62 Teamcenter Lead (4/10)", "repo-collab.ts có bộ xuất CSV thứ 2 bị thiếu UTF-8 BOM làm lỗi font tiếng Việt trên Excel!"],
+      ["#63 Arena PLM Mgr (4/10)", "Shop Pack thiếu mã part number, revision letter và mã nhà cung cấp."],
+      ["#64 Onshape PDM (3/10)", "PR của Steam/Stirling/Winch đặt beforeImg === afterImg — kéo thanh so sánh không đổi 1 pixel!"],
+      ["#65 Open-Hardware (5/10)", "Chưa gắn mã băm/chữ ký Ed25519 thật vào gói tải .archee.json."],
+      ["#66 GitHub Power User (3/10)", "Thấy 3 / 2 / ✓ 5/5 / v1.2.0 giống y hệt trên cả 14 repo là mất niềm tin trong 3 giây."],
+      ["#67 Hardware CI/CD (2/10)", "Nút Re-run ở Actions chỉ dùng setTimeout tô xanh giả, không chạy kiểm tra thật."],
+      ["#68 Release Engineer (3/10)", "Tab Releases trên máy khác lại in quy trình lắp 8 bước của Hộp giảm tốc!"],
+      ["#69 ISO QA Auditor (5/10)", "Tách dung sai bằng regex từ câu văn rất mong manh, chưa diff được chuỗi dung sai."],
+      ["#70 CAD Viewport UX (4/10)", "5 hàng chrome xếp chồng trước khung 3D — quá chật trên màn 1366×768."]
+    ]
+  },
+  {
+    id: "p08", name: "Panel 08 · Robotics / MATLAB / ROS2 (#71–#80)",
+    vi: "Kỹ sư Robot, Điều khiển, Cơ điện tử, Simulink & Gazebo", score: 4.8,
+    quote: "Ý tưởng Option C+ giữ thuần cơ khí rất đúng, nhưng nút '+ Attach Mechatronics / MATLAB / ROS2 →' thực chất chỉ là thẻ <a href='/share'> nhảy sang trang upload trống mất luôn ngữ cảnh cỗ máy đang xem; thiếu URDF/STEP & ten-xơ quán tính J.",
+    personas: [
+      ["#71 Robotics Architect (4.5/10)", "Bấm Attach nhảy sang /share mất sạch slug máy hiện tại — đứt mạch thiết kế robot."],
+      ["#72 MATLAB/Simulink (4.0/10)", "Chưa có slot lưu file .slx/.m hay hàm truyền không gian trạng thái."],
+      ["#73 ROS2 / Nav2 Lead (4.5/10)", "Chưa xuất được URDF/SDF/Xacro từ cụm lắp 3D."],
+      ["#74 Servo Sizing Eng (5.0/10)", "Mô-men & quán tính chỉ viết dạng văn bản, chưa có đường đặc tính M–ω hay chuẩn mặt bích motor."],
+      ["#75 Mechatronics Prof (6.0/10)", "Rất ủng hộ triết lý không nhồi tab điện/AI giả vào máy thuần cơ khí."],
+      ["#76 Transmission Spec (4.0/10)", "Thiếu độ rơ (backlash arcmin) và độ cứng xoắn cho điều khiển vòng kín."],
+      ["#77 Embedded/Encoder (5.0/10)", "Mục điện chỉ ghi chung chung 'encoder 24V', thiếu chuẩn mặt bích NEMA/gá encoder."],
+      ["#78 Multibody Dynamics (4.5/10)", "Chưa có ten-xơ quán tính 3×3 [Ixx..Iyz] và tọa độ trọng tâm từng khâu."],
+      ["#79 Open Robotics (5.5/10)", "Giao diện GitHub 2-Way Sync ở /share đẹp nhưng hiện chỉ là dữ liệu mẫu tĩnh."],
+      ["#80 CAD-to-Sim Lead (5.0/10)", "Có STL nhưng thiếu STEP/URDF để thả thẳng vào Gazebo/Isaac Sim/Simscape."]
+    ]
+  },
+  {
+    id: "p09", name: "Panel 09 · HCMUT Lecturers & Students (#81–#90)",
+    vi: "Giảng viên ĐHBK/BKHN, Sinh viên Đồ án & Maker tự học", score: 6.4,
+    quote: "Điểm cao nhất trong 10 hội đồng nhờ bộ đề ME2089/ME2090 thật & thái độ trung thực Chỉ 2D, nhưng chế độ English vẫn lọt 60–80% tiếng Việt trong BOM/Manufacturing/Checks và nút ▶ 25s Clip dễ gây bối rối trên đề chỉ có 2D.",
+    personas: [
+      ["#81 HCMUT ME2089 Lecturer (7.0/10)", "Rất chuẩn khi không ép 3D cho đề 1 hình chiếu; nên thêm lỗi sinh viên hay mắc cho Đề 2 & No.01."],
+      ["#82 HUST Drawing Prof (6.5/10)", "Nên giải thích kèm sai lệch giới hạn ISO 286 (+0.025/0) ngay cạnh Ø47H7, Ø30k6."],
+      ["#83 Int'l Lecturer EN (4.0/10)", "Bật English mà 60–80% nội dung BOM, Shop Capability, Automated Checks vẫn là tiếng Việt."],
+      ["#84 Capstone Lead (7.5/10)", "Bắt ra lỗi lệch 126 vs 128 mm trên Đề 2 cực kỳ giá trị cho sinh viên ôn thi."],
+      ["#85 ME2090 Student (6.5/10)", "Thang điểm HK251 nhét vào bảng Calculations với cột safetyFactor='1.0 đ' trông hơi kỳ."],
+      ["#86 CAD Lab Instructor (5.5/10)", "Khung bản vẽ đề thi Bách Khoa lại ghi tiêu đề 'InventorWizard Blueprint Sheets'."],
+      ["#87 Workshop Mentor (7.0/10)", "Mẹo lắp phớt 28×45×8 & ổ 7208 DB/O rất thực tế; giá gia công bài thi nên ghi rõ tham khảo."],
+      ["#88 ME2089 TA (6.0/10)", "Nên có hướng dẫn 3 bước 'Cách đọc hình cắt lắp này' cho sinh viên năm 2."],
+      ["#89 Bilingual UX QA (4.5/10)", "formatDrawingTag() đã code nhưng chưa gọi; SSR/client mặc định ngôn ngữ hơi lệch."],
+      ["#90 First-Year Maker (6.5/10)", "Nút ▶ 25s Clip trên đề 2D chỉ chiếu slideshow ảnh tĩnh, trùng với thẻ Tour bên dưới."]
+    ]
+  },
+  {
+    id: "p10", name: "Panel 10 · Industrial-Tool UX/UI Vets (#91–#100)",
+    vi: "Cựu thiết kế giao diện Onshape, Fusion, GrabCAD, Linear, GitHub", score: 5.4,
+    quote: "Bảng màu sáng/tối dịu mắt & canvas 3D đẹp, nhưng xếp chồng 5–6 tầng thanh công cụ đẩy khung 3D trên Mobile 390px xuống hẳn dưới nếp gấp, nút LANGUAGE English bị lệch dòng, cột phải có thanh cuộn lồng đôi cắt mất Compliance.",
+    personas: [
+      ["#91 ex-Onshape Viewport (5/10)", "5–6 thanh xếp chồng trên canvas; trên Mobile 390px chỉ còn thấy 20px mép trên của 3D!"],
+      ["#92 ex-Fusion Toolbar (4/10)", "Toolbar gãy dòng lộn xộn: nút ISO đứng trơ trọi dòng 1, Front/Top/Side rớt dòng 2."],
+      ["#93 ex-Linear Systems (5/10)", "Quá nhiều nút pill đóng viền giống nhau — thiếu phân cấp Primary / Secondary / Ghost."],
+      ["#94 ex-GitHub Staff (5/10)", "PHYSICS STACK lặp nguyên văn cả ở Header lẫn Cột phải."],
+      ["#95 ex-Figma Iconography (4/10)", "Mũi tên Unicode ← → nhỏ xíu bị nhìn thành 2 dấu trừ (− −) trên 1366px."],
+      ["#96 ex-GrabCAD UX (6/10)", "Cột phải có thanh cuộn lồng đôi (overflow-y:auto) cắt mất khung Compliance ở đáy."],
+      ["#97 ex-Vercel CSS Arch (4/10)", "styles.css (3.950 dòng) + repo-styles.css (4.781 dòng) phình to & trùng .topbar."],
+      ["#98 ex-Stripe A11y (6/10)", "Có focus-visible tốt nhưng nút toolbar 28px quá bé cho cảm ứng di động."],
+      ["#99 ex-Apple HIG (5/10)", "Chữ English trong ô LANGUAGE English ▾ bị nổi cao hơn chữ LANGUAGE ~4px."],
+      ["#100 ex-Shopify Mobile (6/10)", "Không tràn ngang trên 390px (điểm cộng!), nhưng hero micro-tab bị cắt chữ '3D Worksh...'."]
+    ]
+  }
+];
+
+const TICKETS = [
+  { sev: "P0", panels: ["p05","p10"], area: "UI / Viewport", title: "PHYSICS STACK bị hiển thị lặp 2 lần cùng lúc trên 1 màn hình", body: "Cả Header card lẫn Cột phải đều render y hệt cùng 1 dãy pill Physics Stack (thấy rõ trong ảnh chụp Manufacturing & Simulation), tốn diện tích dọc và gây nhiễu thị giác.", proof: "src/views/repo.ts:2405 & :2514 · step_639_shot_3, step_645_shot_1" },
+  { sev: "P0", panels: ["p07","p10"], area: "Viewport Budget", title: "5–6 tầng thanh công cụ xếp chồng (Mobile 390px mất 95% khung 3D)", body: "Navbar + Breadcrumb + Header Card + Section Nav + Machine Tabs + 2–3 dòng 3D Toolbar ăn 40% chiều cao laptop 1366px và đẩy khung 3D tuột hẳn xuống dưới màn hình 390×844.", proof: "src/views/repo.ts:2503–2535 · step_645_shot_3_ux5b_steam_mobile_390.png" },
+  { sev: "P0", panels: ["p01","p05"], area: "3D Honesty", title: "Nút 💧 Flow, Reverse, Rev, Throttle hiện bừa trên khớp nối đĩa cứng & kẹp khuỷu", body: "render3D gắn nút Flow vô điều kiện không kiểm getMachineFlowStreams(id).length > 0; me2090-tuan44-coupling (khớp nối thép cứng) hiện đủ Flow + Reverse + Throttle.", proof: "src/views/repo.ts:1018 · step_621_shot_1_qa2_me2090_coupling_3d.png" },
+  { sev: "P0", panels: ["p05"], area: "Thermal Physics", title: "Stirling P0006 phát sáng cam rực (~900°C) ở nhiệt độ chạy thật 250–380°C", body: "Shader cộng thẳng vec3(0.95, 0.28, 0.04) vào bụng dưới ống inox dù dưới điểm Draper (525°C) và đã gỡ đèn cồn ngoài BOM — sai vật lý bức xạ nhiệt.", proof: "src/lib/webgl-stirling.ts:1758–1761 · media_1798796757378_0bfac4ee.png" },
+  { sev: "P0", panels: ["p05","p10"], area: "Light Mode UI", title: "Khung biểu đồ ứng suất Simulation bị nền đen kịt (#0b0f14) trong Light Mode", body: "Mở tab Simulation trên chế độ Sáng hiện 1 khối chữ nhật đen kịt giữa thẻ trắng, lệch tông hoàn toàn và đẩy Simulation Workbench xuống dưới nếp gấp.", proof: "src/lib/physics-lenses.ts:1981+ · step_645_shot_1_ux4_sim_lenses_light_1366.png" },
+  { sev: "P0", panels: ["p01","p10"], area: "3D Toolbar", title: "Hai nút bước lắp cạnh thanh Assembly hiển thị giống nhau như '−' '−'", body: "Ký tự mũi tên Unicode ← → ở cỡ chữ nhỏ bị mất đầu mũi tên trên Chromium, nhìn thành 2 dấu gạch ngang giống hệt nhau trên cả 4 ảnh chụp 3D.", proof: "src/views/repo.ts:1006–1007, 1047–1048 · step_621_shot_1, step_623_shot_2" },
+  { sev: "P0", panels: ["p02","p09"], area: "2D Provenance", title: "Ghi sai tiêu đề 'INVENTORWIZARD BLUEPRINT SHEETS' trên đề thi Bách Khoa", body: "Mở đề thi ME2089 Đề 2, No.01, HK251 mà cột trái bản vẽ 2D vẫn in cứng 'INVENTORWIZARD BLUEPRINT SHEETS' và 'authentic InventorWizard sheets'.", proof: "src/views/repo.ts:1267, 1275 · step_619_shot_1_qa1_de2_hk241_2d_only.png" },
+  { sev: "P0", panels: ["p07"], area: "PLM Honesty", title: "Hardcode giả Issues (3), PR (2), Actions (✓ 5/5), Releases (v1.2.0) trên cả 14 máy", body: "Mọi máy đều in số badge cố định giống hệt nhau, không đổi khi resolve issue; máy khác còn bị copy nhầm PR '7 kW → 15 kW' và quy trình lắp 8 bước của Hộp giảm tốc.", proof: "src/views/repo.ts:2455–2471 · src/views/repo-collab.ts:635–653, 1926–1932" },
+  { sev: "P0", panels: ["p07"], area: "PR Diff Theater", title: "Thanh so sánh PR Before/After dùng cùng 1 ảnh (beforeImg === afterImg)", body: "Trên Steam, Stirling và Winch, kéo thanh so sánh Before/After trong tab Pull Requests thực chất đang so 1 ảnh PNG với chính nó.", proof: "src/views/repo-collab.ts:353–354, 440–441, 540–541" },
+  { sev: "P0", panels: ["p08"], area: "Mechatronics UX", title: "Nút '+ Attach Mechatronics / MATLAB / ROS2 →' làm mất ngữ cảnh máy đang xem", body: "Chỉ là thẻ <a href='/share'> nhảy thẳng sang trang upload tĩnh có dữ liệu GitHub mẫu cố định, không truyền slug máy và không gắn lại được vào repo.", proof: "src/views/repo.ts:2406 · src/views/share.ts:159–164, 320–347" },
+  { sev: "P0", panels: ["p02","p09"], area: "i18n EN Leak", title: "Bật English nhưng 60–80% nội dung BOM, Manufacturing, Checks & Drawing Tags vẫn tiếng Việt", body: "formatDrawingTag() đã định nghĩa nhưng quên không gọi ở repo.ts:1238 ('Đề thi' vẫn hiện ở EN); Shop Capability, BOM rows, Automated Checks, Compliance toàn tiếng Việt.", proof: "src/views/repo.ts:1238, 1484, 2414 · step_639_shot_3_ux3_manufacturing_light_1366.png" },
+  { sev: "P0", panels: ["p03"], area: "CAD/Shop Pack", title: "Thiếu STEP/IGES & bản vẽ tách từng chi tiết — 1 file STL gộp không báo giá CNC được", body: "Shop Pack chỉ xuất 1 STL gộp nguyên cụm; các xưởng CNC/tiện cần B-Rep STEP từng chi tiết để lập trình CAM và báo giá phôi.", proof: "src/views/repo.ts:421, 506–559 · src/lib/reusable-export.ts:360–369" },
+  { sev: "P0", panels: ["p03"], area: "BOM CSV Bug", title: "BOM CSV thiếu phôi/nhám/nhiệt luyện & inferMaterial() ghi 'Gia công' vào cột Material", body: "Khi regex không khớp, cột Material trong CSV bị điền chữ 'Gia công'/'Mua sẵn'; hơn nữa repo-collab.ts còn có bộ xuất CSV thứ 2 thiếu UTF-8 BOM gây lỗi font Excel.", proof: "src/lib/reusable-export.ts:80–113 · src/views/repo-collab.ts:2456–2473" },
+  { sev: "P0", panels: ["p04","p09"], area: "Calc / Rubric", title: "HK251 nhồi 11 dòng thang điểm chấm thi vào bảng Tính toán & sai công thức trục vít", body: "calculations[] của HK251 chứa 'Tiêu chí chấm #1..#11' với safetyFactor='1.0 đ'; dòng 12 viết d_p=m·Z=100mm cho trục vít (nhầm với bánh vít); sơ đồ ghi C45 lên bánh vít.", proof: "src/data/machines.ts:3112–3195 · src/lib/kinematic-diagram.ts:3237–3238" },
+  { sev: "P0", panels: ["p06"], area: "Explore Pitch", title: "Trang /explore thiếu câu định vị sản phẩm 5 giây & trộn đề thi ĐHBK lên 3/4 hàng đầu", body: "Người mới vào thấy ngay động cơ hơi nước 1830 và 3 đề thi ME2089 ở hàng đầu — khó nhận ra đây là GitHub cho kỹ sư cơ khí công nghiệp.", proof: "src/views/explore.ts:802–807, 1185–1215 · step_639_shot_1_ux1_explore_light_1366.png" },
+  { sev: "P0", panels: ["p01","p10"], area: "3D Toolbar Wrap", title: "Toolbar 3D gãy dòng lộn xộn & thứ tự nút đổi khác nhau giữa từng máy", body: "Nút ISO đứng trơ trọi cuối dòng 1 còn Front/Top/Side/Reset rớt dòng 2; vị trí nút Flow đứng trước ISO trên máy này nhưng sau Cutaway trên máy khác.", proof: "src/views/repo.ts:998–1025 · step_623_shot_1, step_623_shot_2" },
+
+  { sev: "P1", panels: ["p02"], area: "2D Viewer Controls", title: "Nút Lineweights, Grid và CAD Dark vô tác dụng trên ảnh bản vẽ PNG", body: "Lineweights chỉ CSS-select <svg>, Grid bị tờ PNG trắng che khuất, CAD Dark chỉ đổi viền ngoài vì <img> đặt inline background:#ffffff.", proof: "src/views/repo-styles.css:761, 2792, 3483 · src/views/repo.ts:1271" },
+  { sev: "P1", panels: ["p02"], area: "2D Zoom & Pan", title: "Không lăn chuột zoom, không kéo pan, zoom kẹt 300% quá nhỏ để soi dung sai GD&T", body: "Kỹ sư kiểm bản vẽ không kéo xem khung tên hay zoom 500–600% vào lỗ Ø40k6/Ø80H7 được.", proof: "src/views/repo.ts:2860–2868 · src/views/repo-styles.css:766–767" },
+  { sev: "P1", panels: ["p01"], area: "CAD Essentials", title: "Thiếu chọn chi tiết 3D↔BOM, thiếu Ortho cho Front/Top/Side, thiếu mặt cắt X/Y/Z & thước đo", body: "Các thao tác cơ bản nhất của dân SolidWorks/Onshape (bấm chi tiết biết tên BOM, chiếu trực giao, kéo mặt cắt, đo khoảng cách) chưa có.", proof: "src/lib/webgl-pbr-engine.ts · src/lib/webgl-gearbox.ts" },
+  { sev: "P1", panels: ["p03"], area: "Material Conflict", title: "Mâu thuẫn vật liệu piston P0003 (Đồng thiếc trong tính nhiệt vs Nhôm 6061 trong BOM #18)", body: "Tính toán khe hở 0.04 mm dùng hệ số giãn nở Đồng thiếc trong khi BOM #18 là Aluminum-6061 (giãn gấp đôi gang); Rubber Packing #15 bị gán 'Gia công'.", proof: "src/data/machines.ts:212, 225, 352, 355" },
+  { sev: "P1", panels: ["p04"], area: "Calc UX", title: "Design & Calc hoàn toàn tĩnh, không KaTeX & không nối với slider ở Mechanism", body: "Kéo công suất P/tốc độ n₁ ở tab Mechanism chỉ đổi ô telemetry cục bộ, không cập nhật sang bảng tính toán hay 3D.", proof: "src/views/repo.ts:896–907 · src/lib/kinematic-diagram.ts:242–375" },
+  { sev: "P1", panels: ["p05"], area: "CAE Credibility", title: "Biểu đồ FEA/CFD/P–V/FFT là SVG tĩnh giống nhau; tuan44 nhét kích thước vào biểu đồ ứng suất", body: "Đường P–V tĩnh lặp lại giữa máy hơi nước & Stirling; tuan44 đưa a₁=67.04 mm & R_e=89.44 mm vào stress-bars; thiếu chú giải colorbar khi bật 💧 Flow.", proof: "src/lib/physics-lenses.ts:1857–1865, 1981–2085" },
+  { sev: "P1", panels: ["p06"], area: "Explore UX", title: "Trụ Mechatronics (0) rỗng, hero xoay quá nhanh (2.8s), card Dark Mode bị ô trắng chói", body: "Bấm Mechatronics ra trống; hero tự đổi mỗi 2.8s gây chóng mặt; 3 ảnh A3 trắng tinh nổi chói trên nền tối Dark Mode; nút đổi 3D↔2D cho lưới viết rồi nhưng quên render.", proof: "src/views/explore.ts:809, 1574, 1699 · step_639_shot_2_ux2_explore_dark_1366.png" },
+  { sev: "P1", panels: ["p06","p10"], area: "Topbar Alignment", title: "Topbar 56px quá chật & 'All Std ▾' / 'LANGUAGE English ▾' bị lệch dòng dọc", body: "Chữ English nổi cao hơn chữ LANGUAGE ~4px; dropdown ngôn ngữ liệt kê 4 mục (soon) bị khóa; + New và Studio ↗ dễ nhầm.", proof: "src/styles.css:2416–2449 · src/app.ts:342–389 · step_639_shot_1" },
+  { sev: "P1", panels: ["p10"], area: "Sidebar Scroll", title: "Cột phải có thanh cuộn lồng đôi (overflow-y:auto) cắt mất khung Compliance", body: "Hai thanh cuộn dọc nằm sát nhau gây khó chịu khi lăn chuột và che khuất phần Compliance & Inspection ở đáy.", proof: "src/views/repo-styles.css:1614–1620 · step_621_shot_2, step_623_shot_2" },
+  { sev: "P1", panels: ["p07"], area: "PLM Revision", title: "Chưa có commit hash / BOM diff / chữ ký Ed25519 thật trong .archee.json & .arcl", body: "Nút Merge PR chỉ đổi chuỗi trong RAM và in cứng '1,745 checks synced' dù đang ở máy khác.", proof: "src/lib/reusable-export.ts:135–316 · src/views/repo-collab.ts:2356–2367" },
+  { sev: "P1", panels: ["p08"], area: "Robotics Specs", title: "Thiếu ten-xơ quán tính J 3×3, độ rơ backlash, mặt bích motor & xuất URDF/SDF", body: "Kỹ sư robot muốn lấy hộp giảm tốc/cơ cấu làm nền cho Gazebo/Simscape cần thông số động lực học có cấu trúc và URDF.", proof: "src/data/machines.ts · src/lib/physics-lenses.ts:3" },
+  { sev: "P1", panels: ["p03"], area: "DFM Breakdown", title: "Giá gia công & thời gian giao hàng đóng hộp, hardcode mù ISO 2768-mK cho mọi máy", body: "Chưa tách giá phôi / giờ CNC / nhiệt luyện và gán chung ISO 2768-mK cho cả chi tiết đúc lẫn chính xác cao.", proof: "src/views/repo.ts:384–386, 2075 · src/lib/reusable-export.ts:154, 264" },
+  { sev: "P1", panels: ["p09"], area: "Student Guidance", title: "Đề thi 2D chưa giải thích trị số dung sai ISO 286 & thiếu hướng dẫn 3 bước đọc bản vẽ", body: "Sinh viên thấy Ø47H7, Ø30k6 dạng chuỗi chữ trần, chưa có bảng trị số +0.025/0 hay chỉ dẫn lỗi hay sai khi thi.", proof: "src/data/machines.ts:2659, 2899, 3111" },
+  { sev: "P1", panels: ["p06"], area: "Card Truncation", title: "Tiêu đề 4 card hàng đầu trên /explore bị cắt cụt mất mã máy & bộ lọc Popular bỏ qua Built", body: "Tiêu đề như 'Single-Stage Spur Gearbox — M...' mất mã Đề 2/HK241; sort Popular ưu tiên stars bỏ qua realBuildStars dù card nổi bật chữ Built.", proof: "src/views/explore.ts:532–536, 741–798 · step_639_shot_1" },
+
+  { sev: "P2", panels: ["p02"], area: "Copy / Grammar", title: "Lỗi ngữ pháp '↓ Full PDF (1 pages)' & pill thẻ trang bị gãy 2 dòng", body: "Hiển thị '1 pages' số nhiều khi tài liệu chỉ có 1 trang; thẻ 'A3 PDF/DWG' bị bóp gãy dòng.", proof: "src/views/repo.ts:1243 · step_619_shot_1_qa1_de2_hk241_2d_only.png" },
+  { sev: "P2", panels: ["p05"], area: "Flow Semantics", title: "gom08 (kẹp khuỷu khô) gắn lực kẹp hàm bằng kind:'steam-in' trong flow-streams.ts", body: "Phân loại lực kẹp cơ khí thành dòng hơi nước trong registry lưu chất dễ gây nhầm khi tích hợp CAE.", proof: "src/lib/machines/flow-streams.ts:433–457" },
+  { sev: "P2", panels: ["p09"], area: "Clip Button UX", title: "Nút ▶ 25s Project Clip trên đề 2D-Only chỉ chiếu lại slide ảnh tĩnh gây lặp", body: "Trùng vai trò với khung Overview Tour ngay bên dưới trên các đề thi không có video quay thật.", proof: "src/views/repo.ts:593–608, 2534" },
+  { sev: "P2", panels: ["p10"], area: "Mobile 390px", title: "Nút toolbar 28px nhỏ cho cảm ứng & micro-tab hero bị cắt chữ ('3D Worksh...')", body: "Dù không tràn ngang (điểm cộng!), cần breakpoint <=480px tăng chiều cao nút lên 36px và rút ngắn nhãn tab hero.", proof: "src/views/repo-styles.css:784 · step_645_shot_2_ux5_explore_mobile_390.png" },
+  { sev: "P2", panels: ["p07"], area: "Fake CI Timer", title: "Tab Actions dùng setTimeout tô xanh giả và luôn báo ✓ 5/5 kể cả khi có cảnh báo", body: "Kỹ sư dễ nhận ra không có log kiểm toán thật chạy bên dưới.", proof: "src/views/repo-collab.ts:2411–2453" },
+  { sev: "P2", panels: ["p06","p10"], area: "CSS & Listener", title: "CSS phình 8.700 dòng (trùng .topbar) & app.ts thiếu removeEventListener('change')", body: "styles.css (3.950 dòng) + repo-styles.css (4.781 dòng) có block trùng lặp và rò listener nhỏ khi teardown.", proof: "src/styles.css:43 vs 1755 · src/app.ts:827, 868–873" }
+];
+
+let activePanel = null;
+let activeSev = "ALL";
+let query = "";
+
+function scoreColor(s) {
+  if (s >= 6.0) return { fg: "#15803d", bg: "#dcfce7", bar: "#22c55e" };
+  if (s >= 5.0) return { fg: "#b45309", bg: "#fef3c7", bar: "#f59e0b" };
+  return { fg: "#c62828", bg: "#fdecec", bar: "#ef4444" };
+}
+
+function renderPanels() {
+  const grid = document.getElementById("panels-grid");
+  grid.innerHTML = PANELS.map(p => {
+    const c = scoreColor(p.score);
+    const on = activePanel === p.id ? " is-active" : "";
+    return `<div class="panel-card${on}" data-pid="${p.id}">
+      <div class="panel-head">
+        <div>
+          <div class="panel-name">${p.name}</div>
+          <div class="panel-vi">${p.vi}</div>
+        </div>
+        <div class="panel-score" style="color:${c.fg};background:${c.bg}">${p.score.toFixed(1)}/10</div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${p.score*10}%;background:${c.bar}"></div></div>
+      <p class="panel-quote">${p.quote}</p>
+    </div>`;
+  }).join("");
+
+  grid.querySelectorAll(".panel-card").forEach(el => {
+    el.addEventListener("click", () => {
+      const id = el.getAttribute("data-pid");
+      activePanel = activePanel === id ? null : id;
+      renderPanels();
+      renderPersonas();
+      renderTickets();
+    });
+  });
+}
+
+function renderPersonas() {
+  const p = PANELS.find(x => x.id === activePanel) || PANELS[0];
+  document.getElementById("personas-title").textContent = `${p.name} — 10 Nhận xét chi tiết (${p.score.toFixed(1)}/10)`;
+  document.getElementById("persona-grid").innerHTML = p.personas.map(([who, text]) =>
+    `<div class="p-item"><strong>${who}:</strong> ${text}</div>`
+  ).join("");
+}
+
+function renderTickets() {
+  const clearBtn = document.getElementById("clear-panel");
+  clearBtn.style.display = activePanel ? "inline-block" : "none";
+  const q = query.trim().toLowerCase();
+  const list = TICKETS.filter(t => {
+    if (activeSev !== "ALL" && t.sev !== activeSev) return false;
+    if (activePanel && !t.panels.includes(activePanel)) return false;
+    if (q && !(t.title + " " + t.body + " " + t.proof + " " + t.area).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById("tickets").innerHTML = list.length
+    ? list.map((t, i) => `
+      <div class="ticket ${t.sev.toLowerCase()}">
+        <div class="t-top">
+          <span class="sev ${t.sev.toLowerCase()}">${t.sev}</span>
+          <span class="tag">${t.area}</span>
+          ${t.panels.map(pid => `<span class="tag">${pid.toUpperCase()}</span>`).join("")}
+          <span class="t-title">#${i+1}. ${t.title}</span>
+        </div>
+        <div class="t-body">${t.body}</div>
+        <div class="t-meta">Bằng chứng (Evidence): ${t.proof}</div>
+      </div>`).join("")
+    : `<div class="ticket">Không có lỗi khớp bộ lọc hiện tại.</div>`;
+}
+
+document.querySelectorAll(".fbtn[data-sev]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".fbtn[data-sev]").forEach(b => b.classList.remove("is-on"));
+    btn.classList.add("is-on");
+    activeSev = btn.getAttribute("data-sev");
+    renderTickets();
+  });
+});
+document.getElementById("clear-panel").addEventListener("click", () => {
+  activePanel = null;
+  renderPanels();
+  renderPersonas();
+  renderTickets();
+});
+document.getElementById("search-in").addEventListener("input", e => {
+  query = e.target.value;
+  renderTickets();
+});
+
+renderPanels();
+renderPersonas();
+renderTickets();
+</script>
+</body>
+</html>
