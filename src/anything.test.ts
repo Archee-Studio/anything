@@ -212,11 +212,11 @@ describe("Ed25519 QR Seal verification and view", () => {
 
     const html = renderSealVerificationHtml(state);
     expect(html).toContain('data-seal-status="verified"');
-    expect(html).toContain("VERIFIED · Ed25519");
-    expect(html).toContain("CURRENT · rev 2");
+    expect(html).toContain("ĐÃ XÁC MINH · Ed25519");
+    expect(html).toContain("HIỆN HÀNH · phiên bản 2");
     expect(html).toContain("sha256:3c7d9e1a");
     expect(html).toContain('width="160" height="160"');
-    expect(html).toContain("Print Title-Block QR");
+    expect(html).toContain("In mã QR khung tên");
 
     const qrMatrix = encodeQrMatrix("https://anything.archee.studio/s/seal-planet-4to1-01");
     expect(qrMatrix.size).toBe(29);

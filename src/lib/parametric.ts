@@ -106,13 +106,13 @@ export function computeParametricMetrics(rawParams: ParametricParams): Parametri
     checks.push({
       code: "ARC_FIT_004",
       severity: "error",
-      message: `Bore ${params.boreMm.toFixed(1)} mm exceeds root diameter ${rootDiameterMm.toFixed(1)} mm.`,
+      message: `Lỗ trục ${params.boreMm.toFixed(1)} mm vượt quá đường kính vòng chân răng ${rootDiameterMm.toFixed(1)} mm.`,
     });
   } else {
     checks.push({
       code: "ARC_FIT_004",
       severity: "pass",
-      message: `Bore clearance verified (${params.boreMm.toFixed(1)} mm < ${rootDiameterMm.toFixed(1)} mm root).`,
+      message: `Đã kiểm tra khoảng hở lỗ trục (${params.boreMm.toFixed(1)} mm < ${rootDiameterMm.toFixed(1)} mm vòng chân).`,
     });
   }
 
@@ -120,13 +120,13 @@ export function computeParametricMetrics(rawParams: ParametricParams): Parametri
     checks.push({
       code: "ARC_DFM_001",
       severity: "error",
-      message: `Root wall ${wallThicknessMm.toFixed(2)} mm is below 2.00 mm minimum DFM floor.`,
+      message: `Chiều dày thành chân răng ${wallThicknessMm.toFixed(2)} mm thấp hơn ngưỡng DFM tối thiểu 2.00 mm.`,
     });
   } else {
     checks.push({
       code: "ARC_DFM_001",
       severity: "pass",
-      message: `Root wall ${wallThicknessMm.toFixed(2)} mm >= 2.00 mm minimum.`,
+      message: `Chiều dày thành chân răng ${wallThicknessMm.toFixed(2)} mm >= 2.00 mm tối thiểu.`,
     });
   }
 
@@ -134,13 +134,13 @@ export function computeParametricMetrics(rawParams: ParametricParams): Parametri
     checks.push({
       code: "ARC_DIM_011",
       severity: "warn",
-      message: `z = ${params.teeth} (< 17) at 20 deg pressure angle requires profile shift to avoid undercut.`,
+      message: `z = ${params.teeth} (< 17) với góc ăn khớp 20° cần dịch chỉnh biên dạng để tránh cắt chân răng.`,
     });
   } else {
     checks.push({
       code: "ARC_DIM_011",
       severity: "pass",
-      message: `Involute undercut-free tooth count (z = ${params.teeth}, contact ratio ${contactRatio.toFixed(2)}).`,
+      message: `Số răng thân khai không cắt chân (z = ${params.teeth}, hệ số trùng khớp ${contactRatio.toFixed(2)}).`,
     });
   }
 
@@ -172,12 +172,12 @@ export function renderDraftingCanvas(
   metrics: ParametricMetrics,
   dark: boolean,
 ): void {
-  const bg = dark ? "#0a142d" : "#ffffff";
-  const grid = dark ? "#182650" : "#eef0f4";
-  const ink = dark ? "#eef0f4" : "#131b26";
-  const muted = dark ? "#8e99aa" : "#5a6675";
-  const cobalt = dark ? "#8ba1ff" : "#1b39d0";
-  const fillGear = dark ? "rgba(139, 161, 255, 0.12)" : "rgba(27, 57, 208, 0.06)";
+  const bg = dark ? "#0e1214" : "#ffffff";
+  const grid = dark ? "#1d262b" : "#eef0f4";
+  const ink = dark ? "#e6ecef" : "#131b26";
+  const muted = dark ? "#8f9ea8" : "#5a6675";
+  const cobalt = dark ? "#e5a93c" : "#1b39d0";
+  const fillGear = dark ? "rgba(52, 211, 153, 0.10)" : "rgba(27, 57, 208, 0.06)";
   const danger = dark ? "#f87171" : "#b91c1c";
 
   ctx.clearRect(0, 0, width, height);
@@ -267,13 +267,13 @@ export function renderDraftingCanvas(
   ctx.fillText(`PCD \u00d8${metrics.pitchDiameterMm.toFixed(1)} mm`, 14, 22);
   ctx.fillStyle = ink;
   ctx.fillText(
-    `OD \u00d8${metrics.outerDiameterMm.toFixed(1)} · BORE \u00d8${params.boreMm.toFixed(1)} · T ${params.thicknessMm.toFixed(1)} mm`,
+    `OD \u00d8${metrics.outerDiameterMm.toFixed(1)} · LỖ \u00d8${params.boreMm.toFixed(1)} · T ${params.thicknessMm.toFixed(1)} mm`,
     14,
     38,
   );
   ctx.fillStyle = metrics.valid ? muted : danger;
   ctx.fillText(
-    `m=${params.module.toFixed(2)} z=${params.teeth} · wall ${metrics.wallThicknessMm.toFixed(1)} mm · ${metrics.massGrams.toFixed(1)} g`,
+    `m=${params.module.toFixed(2)} z=${params.teeth} · thành ${metrics.wallThicknessMm.toFixed(1)} mm · ${metrics.massGrams.toFixed(1)} g`,
     14,
     height - 14,
   );

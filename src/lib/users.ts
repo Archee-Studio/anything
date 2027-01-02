@@ -1,4 +1,5 @@
 import type { ExploreEntry } from "../views/explore";
+import { escapeHtml } from "./html";
 
 export interface CreatorProfile {
   handle: string;
@@ -6,6 +7,7 @@ export interface CreatorProfile {
   bio: string;
   location: string;
   role: string;
+  avatarUrl?: string;
   repos: ExploreEntry[];
   totalStars: number;
   totalInstalls: number;
@@ -13,32 +15,46 @@ export interface CreatorProfile {
   arcCount: number;
 }
 
+const AVATAR_PALETTE: readonly string[] = [
+  "#0969da",
+  "#1a7f37",
+  "#8250df",
+  "#bf8700",
+  "#cf222e",
+  "#0a7b83",
+  "#6e40c9",
+  "#9a6700",
+];
+
 const KNOWN_CREATORS: Readonly<
-  Record<string, { displayName: string; bio: string; location: string; role: string }>
+  Record<
+    string,
+    { displayName: string; bio: string; location: string; role: string; avatarUrl?: string }
+  >
 > = {
   archee: {
     displayName: "Archee Canon",
-    bio: "Verified ISO/DIN/TCVN mechanical components and reference assemblies maintained by Archee Studio.",
-    location: "Ho Chi Minh City",
-    role: "Official Registry",
+    bio: "Chi tiết cơ khí ISO/DIN/TCVN đã xác minh do Archee Studio duy trì.",
+    location: "TP. Hồ Chí Minh",
+    role: "Kho chính thức",
   },
   nhankun: {
     displayName: "Nhan Luong",
-    bio: "Open-source CAD tooling, parametric gears, and browser-first mechanical inspection workflows.",
-    location: "Ho Chi Minh City",
+    bio: "CAD mã nguồn mở, bánh răng tham số và kiểm tra cơ khí trên trình duyệt.",
+    location: "TP. Hồ Chí Minh",
     role: "Maintainer",
   },
   biennguy: {
     displayName: "Bien Nguyen",
-    bio: "Standard fastener, bearing, and shaft-hub catalogs modeled strictly to ISO & TCVN.",
-    location: "Vietnam",
-    role: "Standards Contributor",
+    bio: "Danh mục chi tiết ghép, ổ lăn và mối ghép chuẩn ISO & TCVN.",
+    location: "Việt Nam",
+    role: "Contributor",
   },
   anhtri24: {
     displayName: "Tri Nguyen",
-    bio: "2D engineering drawing sheets, GD&T annotations, and interactive CAD rendering pipelines.",
-    location: "Vietnam",
-    role: "Drafting Contributor",
+    bio: "Bản vẽ kỹ thuật 2D, GD&T và dựng hình CAD tương tác.",
+    location: "Việt Nam",
+    role: "Contributor",
   },
 };
 
@@ -83,9 +99,10 @@ export function buildCreatorDirectory(entries: readonly ExploreEntry[]): Creator
     profiles.push({
       handle,
       displayName: meta?.displayName ?? `@${handle}`,
-      bio: meta?.bio ?? "Mechanical engineer publishing open .arcl designs on Archee Anything.",
+      bio: meta?.bio ?? "Kỹ sư cơ khí chia sẻ thiết kế .arcl mở trên Archee Anything.",
       location: meta?.location ?? "Global",
-      role: meta?.role ?? "Community Engineer",
+      role: meta?.role ?? "Community",
+      avatarUrl: meta?.avatarUrl,
       repos,
       totalStars,
       totalInstalls,
@@ -109,4 +126,36 @@ export function findCreatorByHandle(
 export function initialsForHandle(handle: string): string {
   const clean = handle.replaceAll(/[^a-zA-Z0-9]/g, "");
   return (clean.slice(0, 2) || "AR").toUpperCase();
+}
+
+export function avatarColorForHandle(handle: string): string {
+  const clean = handle.trim().toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < clean.length; i += 1) {
+    hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
+  }
+  return AVATAR_PALETTE[hash % AVATAR_PALETTE.length]!;
+}
+
+export function resolveAvatarUrl(handle: string, explicit?: string): string | undefined {
+  if (explicit && explicit.trim().length > 0) return explicit.trim();
+  return KNOWN_CREATORS[handle.trim().toLowerCase()]?.avatarUrl;
+}
+
+export function renderAvatarHtml(
+  handle: string,
+  size: "xs" | "sm" | "md" | "lg" = "sm",
+  avatarUrl?: string,
+): string {
+  const cleanHandle = handle.replace(/^@/, "");
+  const initials = escapeHtml(initialsForHandle(cleanHandle));
+  const bg = avatarColorForHandle(cleanHandle);
+  const url = resolveAvatarUrl(cleanHandle, avatarUrl);
+  const safeHandle = escapeHtml(cleanHandle);
+  const sizeCls = size === "md" ? "avatar-circle" : `avatar-circle ${size}`;
+  if (url) {
+    const safeUrl = escapeHtml(url);
+    return `<span class="${sizeCls} has-img" style="--avatar-bg:${bg}" title="@${safeHandle}"><img src="${safeUrl}" alt="@${safeHandle}" loading="lazy" decoding="async" /><span class="avatar-fallback" aria-hidden="true">${initials}</span></span>`;
+  }
+  return `<span class="${sizeCls}" style="--avatar-bg:${bg}" title="@${safeHandle}" aria-hidden="true">${initials}</span>`;
 }
