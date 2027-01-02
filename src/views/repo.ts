@@ -82,7 +82,6 @@ import {
   bindCollabWorkspace,
   bindCommentsSection,
   getCollabCounts,
-  renderActionsWorkspace,
   renderCommentsSection,
   renderIssuesWorkspace,
   renderPullRequestsWorkspace,
@@ -216,7 +215,6 @@ const VALID_COLLAB_SECTIONS = new Set<CollabSection>([
   "machine",
   "issues",
   "pulls",
-  "actions",
   "releases",
 ]);
 
@@ -234,13 +232,12 @@ function renderCollabSectionHtml(
 ): string {
   switch (section) {
     case "machine":
+    case "actions":
       return "";
     case "issues":
       return renderIssuesWorkspace(profile);
     case "pulls":
       return renderPullRequestsWorkspace(profile);
-    case "actions":
-      return renderActionsWorkspace(profile);
     case "releases":
       return renderReleasesWorkspace(profile, 'data-action="download-bundle"');
     default:
@@ -2599,11 +2596,6 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       label: "Pull Requests",
       iconHtml: ghIcon("prOpen", 14),
       badgeHtml: `<span class="repo-section-count">${collabCounts.prs}</span>`,
-    },
-    {
-      id: "actions",
-      label: "Actions",
-      badgeHtml: `<span class="repo-section-count repo-section-count--pass"><span class="repo-section-dot" aria-hidden="true"></span>✓ ${collabCounts.checksPass}/${collabCounts.checksTotal}</span>`,
     },
     {
       id: "releases",

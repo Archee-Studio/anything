@@ -163,6 +163,7 @@ describe("real machine media rendering", () => {
     expect(html).toContain("avatar-circle");
     expect(html).toContain("gh-icon--open");
     expect(html).toContain("repo-section-count--open");
+    expect(html).not.toContain('data-rv-section="actions"');
     expect(html).toContain("data-awb-browser");
     expect(html).toContain('data-awb-file-view="arcl" hidden');
     expect(html).toContain("data-awb-open-file=\"arcl\"");
