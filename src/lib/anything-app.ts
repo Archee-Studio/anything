@@ -1,39 +1,40 @@
-import { CATALOG_PARTS, findPartBySlug } from "./lib/catalog";
+import { CATALOG_PARTS, findPartBySlug } from "./catalog";
 import {
   getCommonsRepo,
   listAllCommonsRepos,
   mapRepositoryCardToCatalogPart,
   type AnythingRepositoryCard,
   type AnythingRepositoryView,
-} from "./lib/commons-api";
-import { applyConfiguratorQuery, encodeConfiguratorUrl } from "./lib/configurator-link";
-import { generateBomCsv, generateDxf, generateStep, triggerFileDownload } from "./lib/exporters";
-import { createFeedbackDrawer, renderFeedbackPage } from "./lib/feedback";
-import { escapeHtml } from "./lib/html";
-import { readWorkspaceRole, writeWorkspaceRole } from "./lib/workspace-roles";
-import { findMachineProfile, type MachineProfile } from "./data/machines";
-import { createOnboardingTour, hasSeenTour } from "./lib/onboarding-tour";
-import { computeParametricMetrics } from "./lib/parametric";
-import { parseRoute, repoTabPath } from "./lib/routes";
-import { readUiLang, setUiLang } from "./lib/real-media";
-import { openUniversalIntakeDrawer } from "./lib/universal-intake";
-import { SEAL_RECORDS } from "./lib/seal";
-import { initialCadParamTweakState } from "./lib/tweak-physics";
-import { buildCreatorDirectory, findCreatorByHandle } from "./lib/users";
-import type { AppRoute, CatalogPart, ParametricParams, ProfileTab, RepoTab } from "./types";
+} from "./commons-api";
+import { applyConfiguratorQuery, encodeConfiguratorUrl } from "./configurator-link";
+import { getApiBase } from "./env";
+import { generateBomCsv, generateDxf, generateStep, triggerFileDownload } from "./exporters";
+import { createFeedbackDrawer, renderFeedbackPage } from "./feedback";
+import { escapeHtml } from "./html";
+import { readWorkspaceRole, writeWorkspaceRole } from "./workspace-roles";
+import { findMachineProfile, type MachineProfile } from "../data/machines";
+import { createOnboardingTour, hasSeenTour } from "./onboarding-tour";
+import { computeParametricMetrics } from "./parametric";
+import { parseRoute, repoTabPath } from "./routes";
+import { readUiLang, setUiLang } from "./real-media";
+import { openUniversalIntakeDrawer } from "./universal-intake";
+import { SEAL_RECORDS } from "./seal";
+import { initialCadParamTweakState } from "./tweak-physics";
+import { buildCreatorDirectory, findCreatorByHandle } from "./users";
+import type { AppRoute, CatalogPart, ParametricParams, ProfileTab, RepoTab } from "../types";
 import {
   buildMergedExploreEntries,
   initialExploreState,
   renderExploreView,
   type ExploreState,
-} from "./views/explore";
-import { renderCatalogView, type CatalogWorkbenchContext } from "./views/catalog";
-import { renderProfileView } from "./views/profile";
-import { disposeRepoView, renderRepoView, type RepoViewContext } from "./views/repo";
-import { renderSealVerificationHtml, renderSealView } from "./views/seal";
-import { renderShareView } from "./views/share";
-import { renderSyncView } from "./views/sync";
-import { renderUsersView } from "./views/users";
+} from "../views/explore";
+import { renderCatalogView, type CatalogWorkbenchContext } from "../views/catalog";
+import { renderProfileView } from "../views/profile";
+import { disposeRepoView, renderRepoView, type RepoViewContext } from "../views/repo";
+import { renderSealVerificationHtml, renderSealView } from "../views/seal";
+import { renderShareView } from "../views/share";
+import { renderSyncView } from "../views/sync";
+import { renderUsersView } from "../views/users";
 
 export { parseRoute, renderSealVerificationHtml };
 
@@ -174,9 +175,7 @@ export function mountAnythingApp(root: HTMLElement): () => void {
     },
   };
 
-  const apiBase =
-    (typeof import.meta.env?.VITE_API_BASE === "string" && import.meta.env.VITE_API_BASE) ||
-    (import.meta.env.DEV ? "https://api.tryarchee.tech" : "https://api.archee.studio");
+  const apiBase = getApiBase();
 
   const syncRouteState = (nextRoute: AppRoute): void => {
     route = nextRoute;

@@ -1,4 +1,3 @@
-import "../views/feedback.css";
 import { escapeHtml } from "./html";
 import { readUiLang, type UiLang } from "./real-media";
 

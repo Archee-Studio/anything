@@ -1,4 +1,3 @@
-import "./repo-styles.css";
 import {
   MACHINE_TAB_LABELS,
   renderMachineBlueprintSvg,

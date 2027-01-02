@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { parseRoute } from "../app";
+import { parseRoute } from "../lib/anything-app";
 import type { GitHubConnection, GitHubSyncPreview } from "../lib/github-sync";
 import { isImeEnter, renderConnectionRows, renderPreviewHtml, renderSyncView } from "./sync";
 

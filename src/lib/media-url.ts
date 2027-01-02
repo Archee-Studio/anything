@@ -1,9 +1,7 @@
+import { getMediaBase } from "./env";
+
 export function getMediaBaseUrl(): string {
-  const raw =
-    typeof import.meta !== "undefined" && import.meta.env
-      ? (import.meta.env.VITE_MEDIA_BASE_URL as string | undefined)
-      : undefined;
-  return (raw ?? "").trim().replace(/\/+$/, "");
+  return getMediaBase();
 }
 
 export function hasExternalMedia(): boolean {

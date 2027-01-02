@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { parseRoute, renderSealVerificationHtml } from "./app";
+import { parseRoute, renderSealVerificationHtml } from "./lib/anything-app";
 import { CATALOG_PARTS, categoryCounts, filterCatalog, findPartBySlug } from "./lib/catalog";
 import { buildStudioDeepLink, generateBomCsv, generateDxf, generateStep } from "./lib/exporters";
 import { buildPartJsonLd, buildSealJsonLd, escapeJsonLd } from "./lib/jsonld";
