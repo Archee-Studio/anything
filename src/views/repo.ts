@@ -1,6 +1,5 @@
 import "./repo-styles.css";
 import {
-  MACHINE_TAB_LABELS,
   renderMachineBlueprintSvg,
   resolveMachineProfileForRepo,
   type MachineProfile,
@@ -37,7 +36,6 @@ import {
   WORKSPACE_ROLES,
   getRoleQuickBannerHtml,
   readWorkspaceRole,
-  renderRoleSwitcherHtml,
   writeWorkspaceRole,
   type WorkspaceRoleId,
 } from "../lib/workspace-roles";
@@ -181,27 +179,50 @@ function statusPill(status: "pass" | "warn", lang: "vi" | "en" = readUiLang()): 
     : '<span class="rv-status rv-status--warn">! Cần xem</span>';
 }
 
-const MACHINE_TAB_LABELS_EN: Record<MachineTabId, string> = {
-  overview: "Overview",
-  code: "Code (.arcl)",
-  principle: "Mechanism",
-  calc: "Design & Calc",
-  "2d": "2D Drawings",
+const MACHINE_TAB_LABELS_VI: Record<MachineTabId, string> = {
+  overview: "Tổng quan",
+  code: ".arcl",
+  principle: "Nguyên lý",
+  calc: "Tính toán",
+  "2d": "2D",
   "3d": "3D",
-  sim: "Simulation",
-  electrical: "Electrical & Signals",
-  control: "Controls & Code",
-  ai: "AI & ML",
-  chem: "Materials & Heat",
-  manufacturing: "Manufacturing",
-  video: "Video Review",
+  sim: "Mô phỏng",
+  electrical: "Điện",
+  control: "Điều khiển",
+  ai: "AI",
+  chem: "Vật liệu",
+  manufacturing: "Chế tạo",
+  video: "Video",
 };
 
-function tabLabel(tab: MachineTabId, lang: "vi" | "en", hasFlow = false): string {
-  if (tab === "3d" && hasFlow) {
-    return lang === "en" ? "3D & Flow" : "3D & Dòng chảy";
-  }
-  return lang === "en" ? MACHINE_TAB_LABELS_EN[tab] : MACHINE_TAB_LABELS[tab];
+const MACHINE_TAB_LABELS_EN: Record<MachineTabId, string> = {
+  overview: "Overview",
+  code: ".arcl",
+  principle: "Mechanism",
+  calc: "Calc",
+  "2d": "2D",
+  "3d": "3D",
+  sim: "Simulation",
+  electrical: "Electrical",
+  control: "Control",
+  ai: "AI",
+  chem: "Materials",
+  manufacturing: "DFM",
+  video: "Video",
+};
+
+function tabLabel(tab: MachineTabId, lang: "vi" | "en", _hasFlow = false): string {
+  return lang === "en" ? MACHINE_TAB_LABELS_EN[tab] : MACHINE_TAB_LABELS_VI[tab];
+}
+
+function renderRoleSelectHtml(activeRole: WorkspaceRoleId, lang: "vi" | "en"): string {
+  const isEn = lang === "en";
+  const options = WORKSPACE_ROLES.map((r) => {
+    const label = isEn ? r.shortEn : r.shortVi;
+    const selected = r.id === activeRole ? " selected" : "";
+    return `<option value="${h(r.id)}"${selected}>${h(label)}</option>`;
+  }).join("");
+  return `<select class="rv-role-select" data-archee-role-select aria-label="${isEn ? "Workspace role view" : "Góc nhìn vai trò"}">${options}</select>`;
 }
 
 function machineHasFlowStreams(slug: string): boolean {
@@ -1026,32 +1047,32 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
     const label = isEn
       ? `Toggle spatial review pins (${count} open)`
       : `Bật/tắt ghim kỹ thuật (${count} chưa xử lý)`;
-    return `<button type="button" class="rv-pill rv-pin-toggle" ${attr} aria-pressed="false" title="${h(label)}">📍 Pins (<span data-rv-pins-count="${target}">${count}</span>)</button>`;
+    return `<button type="button" class="rv-pill rv-pin-toggle" ${attr} aria-pressed="false" title="${h(label)}">Pins (<span data-rv-pins-count="${target}">${count}</span>)</button>`;
   };
   if (mode === "3d" && procSpec) {
     const totalSteps = Math.max(1, procSpec.steps.length);
     const lastStep = procSpec.steps[totalSteps - 1];
     const sliderMax = totalSteps * 10;
     const revBtnHtml = procSpec.hasReverse
-      ? `<button type="button" class="rv-pill" data-rv-proc-rev aria-pressed="false">${isEn ? "⇄ Reverse" : "⇄ Đảo chiều"}</button>`
+      ? `<button type="button" class="rv-pill" data-rv-proc-rev aria-pressed="false">${isEn ? "Reverse" : "Đảo chiều"}</button>`
       : "";
     const isRigidCoupling = procSpec.id === "me2090-tuan44-coupling" || profile.slug === "me2090-tuan44-coupling";
     const throttleControlsHtml = isRigidCoupling
       ? ""
-      : `<button type="button" class="rv-pill" data-rv-proc-rev-blip title="Blip throttle like a motorcycle / Vù ga">${isEn ? "⚡ Rev" : "⚡ Vù ga"}</button>
+      : `<button type="button" class="rv-pill" data-rv-proc-rev-blip title="Blip throttle like a motorcycle / Vù ga">${isEn ? "Rev" : "Vù ga"}</button>
         <label class="rv-pill" style="display:inline-flex;align-items:center;gap:5px" title="${isEn ? "Throttle / Tay ga" : "Auto Ga / Throttle"}">
-          <span>${isEn ? "Throttle" : "Auto Ga"}</span>
+          <span>${isEn ? "Throttle" : "Ga"}</span>
           <input type="range" min="0" max="100" value="70" data-rv-proc-throttle aria-label="${isEn ? "Throttle" : "Auto Ga"}" style="width:72px;accent-color:var(--primary)" />
         </label>
         <button type="button" class="rv-pill rv-pill--accent" data-rv-proc-throttle-auto aria-pressed="true" title="${isEn ? "Auto motorcycle rev cycle / Tự động vù ga" : "Tự động vù ga / Auto rev cycle"}">Auto</button>`;
     const hasProcFlow = getMachineFlowStreams(procSpec.id).length > 0;
     const flowDefaultOn = hasProcFlow && getDefaultFlowVisible(procSpec.id);
     const flowBtnHtml = hasProcFlow
-      ? `<button type="button" class="rv-pill${flowDefaultOn ? " rv-pill--accent" : ""}" data-rv-proc-flow aria-pressed="${String(flowDefaultOn)}" title="${isEn ? "Toggle 3D fluid / steam / air / oil flow streamlines" : "Bật/tắt dòng chảy 3D"}">${isEn ? "💧 Flow" : "💧 Dòng chảy"}</button>`
+      ? `<button type="button" class="rv-pill${flowDefaultOn ? " rv-pill--accent" : ""}" data-rv-proc-flow aria-pressed="${String(flowDefaultOn)}" title="${isEn ? "Toggle 3D fluid / steam / air / oil flow streamlines" : "Bật/tắt dòng chảy 3D"}">${isEn ? "Flow" : "Dòng chảy"}</button>`
       : "";
     return `<div class="rv-cad" data-rv-cad="3d">
       <div class="rv-cad-tools">
-        <button type="button" class="rv-pill rv-pill--accent" data-rv-proc-play>${isEn ? `▶ Play 1→${totalSteps}` : `▶ Chạy lắp 1→${totalSteps}`}</button>
+        <button type="button" class="rv-pill rv-pill--accent" data-rv-proc-play>${isEn ? `Play 1–${totalSteps}` : `Lắp 1–${totalSteps}`}</button>
         <label class="rv-pill" style="display:inline-flex;align-items:center;gap:5px">
           <span>${isEn ? "Assembly" : "Lắp"}</span>
           <input type="range" min="10" max="${sliderMax}" value="${sliderMax}" data-rv-proc-explode style="width:86px;accent-color:var(--primary)" />
@@ -1060,10 +1081,10 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
         <button type="button" class="rv-pill" data-rv-proc-prev aria-label="${isEn ? "Disassemble 1 step" : "Tháo 1 bước"}" style="display:inline-flex;align-items:center;justify-content:center">${CHEVRON_LEFT_SVG}</button>
         <button type="button" class="rv-pill" data-rv-proc-next aria-label="${isEn ? "Assemble 1 step" : "Lắp 1 bước"}" style="display:inline-flex;align-items:center;justify-content:center">${CHEVRON_RIGHT_SVG}</button>
         <span class="rv-cad-sep" aria-hidden="true"></span>
-        <button type="button" class="rv-pill rv-pill--accent" data-rv-proc-run aria-pressed="true">${isEn ? "❚❚ Pause" : "❚❚ Dừng"}</button>
+        <button type="button" class="rv-pill rv-pill--accent" data-rv-proc-run aria-pressed="true">${isEn ? "Pause" : "Dừng"}</button>
         ${throttleControlsHtml}
         ${revBtnHtml}
-        <button type="button" class="rv-pill" data-rv-proc-cut aria-pressed="false">${isEn ? "✂ Cutaway" : "✂ Mặt cắt"}</button>
+        <button type="button" class="rv-pill" data-rv-proc-cut aria-pressed="false">${isEn ? "Cutaway" : "Mặt cắt"}</button>
         ${flowBtnHtml}
         <span class="rv-cad-sep" aria-hidden="true"></span>
         <button type="button" class="rv-pill" data-rv-proc-preset="iso" aria-pressed="true">ISO</button>
@@ -1090,7 +1111,7 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
   if (mode === "3d" && media?.proceduralWebgl === "steam-p0003") {
     return `<div class="rv-cad" data-rv-cad="3d">
       <div class="rv-cad-tools">
-        <button type="button" class="rv-pill rv-pill--accent" data-rv-steam-play>${isEn ? "▶ Play 1→7" : "▶ Chạy lắp 1→7"}</button>
+        <button type="button" class="rv-pill rv-pill--accent" data-rv-steam-play>${isEn ? "Play 1–7" : "Lắp 1–7"}</button>
         <label class="rv-pill" style="display:inline-flex;align-items:center;gap:5px">
           <span>${isEn ? "Assembly" : "Lắp"}</span>
           <input type="range" min="10" max="70" value="70" data-rv-steam-explode style="width:86px;accent-color:var(--primary)" />
@@ -1099,15 +1120,15 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
         <button type="button" class="rv-pill" data-rv-steam-prev aria-label="${isEn ? "Disassemble 1 step" : "Tháo 1 bước"}" style="display:inline-flex;align-items:center;justify-content:center">${CHEVRON_LEFT_SVG}</button>
         <button type="button" class="rv-pill" data-rv-steam-next aria-label="${isEn ? "Assemble 1 step" : "Lắp 1 bước"}" style="display:inline-flex;align-items:center;justify-content:center">${CHEVRON_RIGHT_SVG}</button>
         <span class="rv-cad-sep" aria-hidden="true"></span>
-        <button type="button" class="rv-pill" data-rv-steam-run aria-pressed="false">${isEn ? "▶ Run Steam" : "▶ Chạy hơi"}</button>
-        <button type="button" class="rv-pill" data-rv-steam-rev-blip title="Blip throttle like a motorcycle / Vù ga">${isEn ? "⚡ Rev" : "⚡ Vù ga"}</button>
+        <button type="button" class="rv-pill" data-rv-steam-run aria-pressed="false">${isEn ? "Run" : "Chạy"}</button>
+        <button type="button" class="rv-pill" data-rv-steam-rev-blip title="Blip throttle like a motorcycle / Vù ga">${isEn ? "Rev" : "Vù ga"}</button>
         <label class="rv-pill" style="display:inline-flex;align-items:center;gap:5px" title="${isEn ? "Throttle / Tay ga" : "Auto Ga / Throttle"}">
-          <span>${isEn ? "Throttle" : "Auto Ga"}</span>
+          <span>${isEn ? "Throttle" : "Ga"}</span>
           <input type="range" min="0" max="100" value="70" data-rv-steam-throttle aria-label="${isEn ? "Throttle" : "Auto Ga"}" style="width:72px;accent-color:var(--primary)" />
         </label>
         <button type="button" class="rv-pill rv-pill--accent" data-rv-steam-throttle-auto aria-pressed="true" title="${isEn ? "Auto motorcycle rev cycle / Tự động vù ga" : "Tự động vù ga / Auto rev cycle"}">Auto</button>
-        <button type="button" class="rv-pill" data-rv-steam-rev aria-pressed="false">${isEn ? "⇄ Reverse" : "⇄ Đảo chiều"}</button>
-        <button type="button" class="rv-pill" data-rv-steam-cut aria-pressed="false">${isEn ? "✂ Cutaway" : "✂ Mặt cắt"}</button>
+        <button type="button" class="rv-pill" data-rv-steam-rev aria-pressed="false">${isEn ? "Reverse" : "Đảo chiều"}</button>
+        <button type="button" class="rv-pill" data-rv-steam-cut aria-pressed="false">${isEn ? "Cutaway" : "Mặt cắt"}</button>
         <span class="rv-cad-sep" aria-hidden="true"></span>
         <button type="button" class="rv-pill" data-rv-steam-preset="iso" aria-pressed="true">ISO</button>
         <button type="button" class="rv-pill" data-rv-steam-preset="front" aria-pressed="false">${isEn ? "Front" : "Mặt đứng"}</button>
@@ -1144,7 +1165,7 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
   if (mode === "3d" && media?.proceduralWebgl === "stirling-p0006") {
     return `<div class="rv-cad" data-rv-cad="3d">
       <div class="rv-cad-tools">
-        <button type="button" class="rv-pill rv-pill--accent" data-rv-stir-play>${isEn ? "▶ Play 1→7" : "▶ Chạy lắp 1→7"}</button>
+        <button type="button" class="rv-pill rv-pill--accent" data-rv-stir-play>${isEn ? "Play 1–7" : "Lắp 1–7"}</button>
         <label class="rv-pill" style="display:inline-flex;align-items:center;gap:5px">
           <span>${isEn ? "Assembly" : "Lắp"}</span>
           <input type="range" min="10" max="70" value="70" data-rv-stir-explode style="width:86px;accent-color:var(--primary)" />
@@ -1153,15 +1174,15 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
         <button type="button" class="rv-pill" data-rv-stir-prev aria-label="${isEn ? "Disassemble 1 step" : "Tháo 1 bước"}" style="display:inline-flex;align-items:center;justify-content:center">${CHEVRON_LEFT_SVG}</button>
         <button type="button" class="rv-pill" data-rv-stir-next aria-label="${isEn ? "Assemble 1 step" : "Lắp 1 bước"}" style="display:inline-flex;align-items:center;justify-content:center">${CHEVRON_RIGHT_SVG}</button>
         <span class="rv-cad-sep" aria-hidden="true"></span>
-        <button type="button" class="rv-pill" data-rv-stir-run aria-pressed="false">${isEn ? "▶ Run Engine" : "▶ Chạy động cơ"}</button>
-        <button type="button" class="rv-pill" data-rv-stir-rev-blip title="Blip throttle like a motorcycle / Vù ga">${isEn ? "⚡ Rev" : "⚡ Vù ga"}</button>
+        <button type="button" class="rv-pill" data-rv-stir-run aria-pressed="false">${isEn ? "Run" : "Chạy"}</button>
+        <button type="button" class="rv-pill" data-rv-stir-rev-blip title="Blip throttle like a motorcycle / Vù ga">${isEn ? "Rev" : "Vù ga"}</button>
         <label class="rv-pill" style="display:inline-flex;align-items:center;gap:5px" title="${isEn ? "Throttle / Tay ga" : "Auto Ga / Throttle"}">
-          <span>${isEn ? "Throttle" : "Auto Ga"}</span>
+          <span>${isEn ? "Throttle" : "Ga"}</span>
           <input type="range" min="0" max="100" value="70" data-rv-stir-throttle aria-label="${isEn ? "Throttle" : "Auto Ga"}" style="width:72px;accent-color:var(--primary)" />
         </label>
         <button type="button" class="rv-pill rv-pill--accent" data-rv-stir-throttle-auto aria-pressed="true" title="${isEn ? "Auto motorcycle rev cycle / Tự động vù ga" : "Tự động vù ga / Auto rev cycle"}">Auto</button>
-        <button type="button" class="rv-pill" data-rv-stir-cut aria-pressed="false">${isEn ? "✂ Cutaway" : "✂ Mặt cắt"}</button>
-        <button type="button" class="rv-pill" data-rv-stirling-thermal aria-pressed="false" title="${isEn ? "Toggle thermal temperature map (320 K → 620 K)" : "Bật/tắt bản đồ nhiệt (320 K → 620 K)"}">${isEn ? "🌡 Thermal" : "🌡 Nhiệt"}</button>
+        <button type="button" class="rv-pill" data-rv-stir-cut aria-pressed="false">${isEn ? "Cutaway" : "Mặt cắt"}</button>
+        <button type="button" class="rv-pill" data-rv-stirling-thermal aria-pressed="false" title="${isEn ? "Toggle thermal temperature map (320 K → 620 K)" : "Bật/tắt bản đồ nhiệt (320 K → 620 K)"}">${isEn ? "Thermal" : "Nhiệt"}</button>
         <span class="rv-cad-sep" aria-hidden="true"></span>
         <button type="button" class="rv-pill" data-rv-stir-preset="iso" aria-pressed="true">ISO</button>
         <button type="button" class="rv-pill" data-rv-stir-preset="front" aria-pressed="false">${isEn ? "Front" : "Mặt đứng"}</button>
@@ -1201,7 +1222,7 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
   if (mode === "3d" && media?.proceduralWebgl === "winch-de3") {
     return `<div class="rv-cad" data-rv-cad="3d">
       <div class="rv-cad-tools">
-        <button type="button" class="rv-pill rv-pill--accent" data-rv-winch-play>${isEn ? "▶ Play 1→7" : "▶ Chạy lắp 1→7"}</button>
+        <button type="button" class="rv-pill rv-pill--accent" data-rv-winch-play>${isEn ? "Play 1–7" : "Lắp 1–7"}</button>
         <label class="rv-pill" style="display:inline-flex;align-items:center;gap:5px">
           <span>${isEn ? "Assembly" : "Lắp"}</span>
           <input type="range" min="10" max="70" value="70" data-rv-winch-explode style="width:86px;accent-color:var(--primary)" />
@@ -1210,14 +1231,14 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
         <button type="button" class="rv-pill" data-rv-winch-prev aria-label="${isEn ? "Disassemble 1 step" : "Tháo 1 bước"}" style="display:inline-flex;align-items:center;justify-content:center">${CHEVRON_LEFT_SVG}</button>
         <button type="button" class="rv-pill" data-rv-winch-next aria-label="${isEn ? "Assemble 1 step" : "Lắp 1 bước"}" style="display:inline-flex;align-items:center;justify-content:center">${CHEVRON_RIGHT_SVG}</button>
         <span class="rv-cad-sep" aria-hidden="true"></span>
-        <button type="button" class="rv-pill" data-rv-winch-spin aria-pressed="false">${isEn ? "▶ Spin / Hoist" : "▶ Quay / Nâng cáp"}</button>
-        <button type="button" class="rv-pill" data-rv-winch-rev-blip title="Blip throttle like a motorcycle / Vù ga">${isEn ? "⚡ Rev" : "⚡ Vù ga"}</button>
+        <button type="button" class="rv-pill" data-rv-winch-spin aria-pressed="false">${isEn ? "Run" : "Chạy"}</button>
+        <button type="button" class="rv-pill" data-rv-winch-rev-blip title="Blip throttle like a motorcycle / Vù ga">${isEn ? "Rev" : "Vù ga"}</button>
         <label class="rv-pill" style="display:inline-flex;align-items:center;gap:5px" title="${isEn ? "Throttle / Tay ga" : "Auto Ga / Throttle"}">
-          <span>${isEn ? "Throttle" : "Auto Ga"}</span>
+          <span>${isEn ? "Throttle" : "Ga"}</span>
           <input type="range" min="0" max="100" value="70" data-rv-winch-throttle aria-label="${isEn ? "Throttle" : "Auto Ga"}" style="width:72px;accent-color:var(--primary)" />
         </label>
         <button type="button" class="rv-pill rv-pill--accent" data-rv-winch-throttle-auto aria-pressed="true" title="${isEn ? "Auto motorcycle rev cycle / Tự động vù ga" : "Tự động vù ga / Auto rev cycle"}">Auto</button>
-        <button type="button" class="rv-pill" data-rv-winch-cut aria-pressed="false">${isEn ? "✂ Half Section" : "✂ Mặt cắt 1/2"}</button>
+        <button type="button" class="rv-pill" data-rv-winch-cut aria-pressed="false">${isEn ? "Cutaway" : "Mặt cắt"}</button>
         <button type="button" class="rv-pill rv-pill--accent" data-rv-winch-rope aria-pressed="true">${isEn ? "Wire Rope" : "Dây cáp"}</button>
         <span class="rv-cad-sep" aria-hidden="true"></span>
         <button type="button" class="rv-pill" data-rv-winch-preset="iso" aria-pressed="true">ISO</button>
@@ -1252,7 +1273,7 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
   if (mode === "3d" && media?.webgl) {
     return `<div class="rv-cad" data-rv-cad="3d">
       <div class="rv-cad-tools">
-        <button type="button" class="rv-pill rv-pill--accent" data-rv-asm-play>${isEn ? "▶ Play 1→8" : "▶ Chạy lắp 1→8"}</button>
+        <button type="button" class="rv-pill rv-pill--accent" data-rv-asm-play>${isEn ? "Play 1–8" : "Lắp 1–8"}</button>
         <label class="rv-pill" style="display:inline-flex;align-items:center;gap:6px">
           <span>${isEn ? "Assembly Sequence" : "Trình tự lắp"}</span>
           <input type="range" min="10" max="80" value="80" data-rv-explode style="width:110px;accent-color:var(--primary)" />
@@ -1309,24 +1330,24 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
       })
       .join("");
     const fullPdfBtn = fullPdf
-      ? `<a class="rv-pill rv-pill--dl-pdf" download="${h(fullPdf.filename)}" href="${h(fullPdf.url)}">↓ Full PDF (${fullPdf.pages === 1 ? "1 page" : `${fullPdf.pages} pages`})</a>`
-      : `<a class="rv-pill rv-pill--dl-pdf" download="${h(firstSheet.pdfName)}" href="${h(firstSheet.pdfUrl)}">↓ PDF</a>`;
+      ? `<a class="rv-pill rv-pill--dl-pdf" download="${h(fullPdf.filename)}" href="${h(fullPdf.url)}">PDF (${fullPdf.pages}p)</a>`
+      : `<a class="rv-pill rv-pill--dl-pdf" download="${h(firstSheet.pdfName)}" href="${h(firstSheet.pdfUrl)}">PDF</a>`;
     const dwgBtn = media.winch2d?.assemblyDwg
-      ? `<a class="rv-pill rv-pill--dl-dxf" download="${h(profile.slug)}.dwg" href="${h(media.winch2d.assemblyDwg)}">↓ DWG</a>`
+      ? `<a class="rv-pill rv-pill--dl-dxf" download="${h(profile.slug)}.dwg" href="${h(media.winch2d.assemblyDwg)}">DWG</a>`
       : "";
     return `<div class="rv-cad rv-cad--package rv-cad--paper" data-rv-cad="2d">
       <div class="rv-cad-tools">
-        <button type="button" class="rv-pill" data-rv-action="zoom-out" aria-label="${isEn ? "Zoom out" : "Thu nhỏ"}">Zoom −</button>
+        <button type="button" class="rv-pill" data-rv-action="zoom-out" aria-label="${isEn ? "Zoom out" : "Thu nhỏ"}">−</button>
         <span class="rv-pill rv-zoom-label" data-rv-zoom-label aria-live="polite" style="font-variant-numeric:tabular-nums">100%</span>
-        <button type="button" class="rv-pill" data-rv-action="zoom-in" aria-label="${isEn ? "Zoom in" : "Phóng to"}">Zoom +</button>
-        <button type="button" class="rv-pill" data-rv-action="zoom-reset" aria-label="${isEn ? "Fit drawing to 100%" : "Đưa bản vẽ về 100%"}">${isEn ? "Fit" : "Fit 100%"}</button>
+        <button type="button" class="rv-pill" data-rv-action="zoom-in" aria-label="${isEn ? "Zoom in" : "Phóng to"}">+</button>
+        <button type="button" class="rv-pill" data-rv-action="zoom-reset" aria-label="${isEn ? "Fit drawing to 100%" : "Đưa bản vẽ về 100%"}">Fit</button>
         <span class="rv-cad-sep" aria-hidden="true"></span>
         <button type="button" class="rv-pill" data-rv-2d-paper aria-pressed="true" title="Switch between white drafting paper and dark AutoCAD background">Paper</button>
         ${renderPinToggleBtn("2d")}
         <div class="rv-dl-group" data-rv-dl-actions>
           ${fullPdfBtn}
           ${dwgBtn}
-          <button type="button" class="rv-pill rv-pill--dl-pdf" data-rv-print-pdf>${isEn ? "Print / PDF" : "Print / Save PDF"}</button>
+          <button type="button" class="rv-pill rv-pill--dl-pdf" data-rv-print-pdf>${isEn ? "Print" : "In PDF"}</button>
         </div>
       </div>
       <div class="rv-cad-package-body">
@@ -1368,9 +1389,9 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
         <button type="button" class="rv-pill" data-rv-action="toggle-grid" aria-pressed="true">Grid</button>
         ${renderPinToggleBtn("2d")}
         <div class="rv-dl-group" data-rv-dl-actions>
-          <a class="rv-pill rv-pill--dl-pdf" download="tang-toi-keo-A3.pdf" href="${h(assemblyPdf)}">↓ PDF</a>
-          <a class="rv-pill rv-pill--dl-dxf" download="tang-toi-keo-A3.dwg" href="${h(assemblyDwg)}">↓ DWG</a>
-          <button type="button" class="rv-pill rv-pill--dl-pdf" data-rv-print-pdf>${isEn ? "Print / PDF" : "Print / Save PDF"}</button>
+          <a class="rv-pill rv-pill--dl-pdf" download="tang-toi-keo-A3.pdf" href="${h(assemblyPdf)}">PDF</a>
+          <a class="rv-pill rv-pill--dl-dxf" download="tang-toi-keo-A3.dwg" href="${h(assemblyDwg)}">DWG</a>
+          <button type="button" class="rv-pill rv-pill--dl-pdf" data-rv-print-pdf>${isEn ? "Print" : "In PDF"}</button>
         </div>
       </div>
       <div class="rv-cad-package-body">
@@ -1426,9 +1447,9 @@ function renderCad(profile: MachineProfile, mode: "2d" | "3d", params: Parametri
         <button type="button" class="rv-pill" data-rv-action="toggle-grid" aria-pressed="true">Grid</button>
         ${renderPinToggleBtn("2d")}
         <div class="rv-dl-group" data-rv-dl-actions>
-          <a class="rv-pill rv-pill--dl-svg" download="hop-giam-toc-7kw.svg" href="${h(media.alt2d.urlA)}">↓ SVG</a>
-          <a class="rv-pill rv-pill--dl-dxf" download="hop-giam-toc-A0.dxf" href="${assemblyDxf}">↓ DXF</a>
-          <button type="button" class="rv-pill rv-pill--dl-pdf" data-rv-print-pdf>${isEn ? "Print / PDF" : "Print / Save PDF"}</button>
+          <a class="rv-pill rv-pill--dl-svg" download="hop-giam-toc-7kw.svg" href="${h(media.alt2d.urlA)}">SVG</a>
+          <a class="rv-pill rv-pill--dl-dxf" download="hop-giam-toc-A0.dxf" href="${assemblyDxf}">DXF</a>
+          <button type="button" class="rv-pill rv-pill--dl-pdf" data-rv-print-pdf>${isEn ? "Print" : "In PDF"}</button>
         </div>
       </div>
       <div class="rv-cad-package-body">
@@ -2479,28 +2500,29 @@ function renderRail(profile: MachineProfile, lang: "vi" | "en"): string {
     : "";
   const kgPillsHtml = renderKnowledgePillsHtml(profile.slug, lang);
   const kgBlockHtml = kgPillsHtml
-    ? `<div class="rv-rail-kg"><span class="rv-rail-kg-title">${isEn ? "KNOWLEDGE GRAPH" : "ĐỒ THỊ TRI THỨC"}</span>${kgPillsHtml}</div>`
+    ? `<div class="rv-rail-kg"><span class="rv-rail-kg-title">${isEn ? "RELATED" : "LIÊN QUAN"}</span>${kgPillsHtml}</div>`
     : "";
   const checksPass = profile.githubActions.filter((a) => a.status === "pass").length;
   const checksTotal = profile.githubActions.length;
   const lawTag = profile.law.required ? (isEn ? " · Inspection" : " · Kiểm định") : "";
   return `<aside class="rv-rail" aria-label="${isEn ? "Quick overview" : "Tổng quan nhanh"}">
-    <section class="rv-railcard rv-railcard--sources">
-      <div data-rv-unified-sources-host>${renderUnifiedSourcesMiniStripHtml(profile.slug, lang)}</div>
-    </section>
-    <section class="rv-railcard rv-railcard--specs"><h3>${isEn ? "Key Specs" : "Thông số chính"}</h3>${specTable([
+    <section class="rv-railcard rv-railcard--specs"><h3>${isEn ? "KEY SPECS" : "THÔNG SỐ CHÍNH"}</h3>${specTable([
       [isEn ? "Envelope" : "Kích thước bao", profile.envelope],
       [isEn ? "Mass" : "Khối lượng", `${profile.massKg} kg`],
       [isEn ? "Est. Cost" : "Chi phí ước tính", formatCostM(profile.estCostM, lang)],
       [isEn ? "Type" : "Hệ máy", formatMachineType(profile.machineType, lang)],
     ])}</section>
-    <section class="rv-railcard rv-railcard--stack phys-stack-rail"><h3>${isEn ? "Physics & Knowledge Graph" : "Vật lý & Tri thức"}</h3>
+    <section class="rv-railcard rv-railcard--sources">
+      <h3 class="rv-rail-kicker">${isEn ? "SOURCES" : "NGUỒN"}</h3>
+      <div data-rv-unified-sources-host>${renderUnifiedSourcesMiniStripHtml(profile.slug, lang)}</div>
+      <button type="button" class="rv-rail-attach-link phys-attach-btn" data-rv-action="open-attach">${isEn ? "MATLAB / URDF →" : "MATLAB / URDF →"}${attachBadgeHtml}</button>
+    </section>
+    <section class="rv-railcard rv-railcard--stack phys-stack-rail">
       <div class="rv-rail-stack-bar">${renderPhysicsStackBarHtml(profile.slug, lang)}</div>
       ${kgBlockHtml}
-      <button type="button" class="rv-rail-attach-link phys-attach-btn" data-rv-action="open-attach">+ ${isEn ? "Attach MATLAB / ROS2&nbsp;→" : "Gắn MATLAB / ROS2&nbsp;→"}${attachBadgeHtml}</button>
     </section>
     <details class="rv-rail-details">
-      <summary>✓ ${isEn ? "Verified Checks &amp; Compliance" : "Kiểm định &amp; Tự kiểm"} <span class="rv-rail-summary-meta">${checksPass}/${checksTotal}${lawTag}</span> <span class="rv-rail-caret" aria-hidden="true">▾</span></summary>
+      <summary>${isEn ? "Checks &amp; Compliance" : "Kiểm định &amp; Tự kiểm"} <span class="rv-rail-summary-meta">${isEn ? `Checks · ${checksPass}/${checksTotal} passed` : `${checksPass}/${checksTotal} đạt`}${lawTag}</span> <span class="rv-rail-caret" aria-hidden="true">▾</span></summary>
       <div class="rv-rail-details-body">
         <div class="rv-rail-subblock">
           <h4>${isEn ? "Automated Checks (Actions)" : "Actions tự kiểm"}</h4>
@@ -2515,7 +2537,7 @@ function renderRail(profile: MachineProfile, lang: "vi" | "en"): string {
       </div>
     </details>
     <details class="rv-rail-details">
-      <summary>${isEn ? "Real Builds &amp; Ask Archee" : "Làm thật &amp; Hỏi Archee"} <span class="rv-real">★ ${h(profile.realBuildStars)}</span> <span class="rv-rail-caret" aria-hidden="true">▾</span></summary>
+      <summary>${isEn ? "Real Builds &amp; Ask Archee" : "Làm thật &amp; Hỏi Archee"} <span class="rv-real">${h(profile.realBuildStars)}</span> <span class="rv-rail-caret" aria-hidden="true">▾</span></summary>
       <div class="rv-rail-details-body">
         ${builds ? `<ul class="rv-builds">${builds}</ul>` : `<p class="rv-muted">${isEn ? "No verified builds submitted yet." : "Chưa có báo cáo làm thật."}</p>`}
         <section class="rv-qa">
@@ -2589,8 +2611,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
   const tabButtons = profile.tabs
     .map((tab) => {
       const label = tabLabel(tab, lang, hasFlow);
-      const icon = tab === "video" ? "▶ " : "";
-      return `<button type="button" role="tab" class="rv-tab rv-tab--${tab}${tab === activeTab ? " is-active" : ""}" data-rv-tab="${tab}" aria-selected="${tab === activeTab}">${icon}${h(label)}</button>`;
+      return `<button type="button" role="tab" class="rv-tab rv-tab--${tab}${tab === activeTab ? " is-active" : ""}" data-rv-tab="${tab}" aria-selected="${tab === activeTab}">${h(label)}</button>`;
     })
     .join("");
   const panes = profile.tabs
@@ -2610,28 +2631,30 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
     ? (canExportStep(profile.slug) ? (isEn ? "Interactive 3D assembly with STEP AP214 export" : "Mô hình 3D tương tác, hỗ trợ xuất STEP AP214") : (isEn ? "Interactive 3D assembly" : "Mô hình 3D tương tác"))
     : (isEn ? "This drawing has only 1 projection / broken section view (no guessed 3D geometry)." : "Bản vẽ gốc chỉ có 1 hình chiếu / hình cắt cục bộ (không tự đoán khối 3D).");
   const builtMetaLabel = profile.realBuildStars > 0
-    ? `✓ ${isEn ? "Built" : "Đã làm thật"}`
-    : (isEn ? "○ Digital" : "○ Thiết kế số");
+    ? (isEn ? `${profile.realBuildStars} built` : `${profile.realBuildStars} đã làm`)
+    : (isEn ? "Digital" : "Thiết kế số");
 
-  main.innerHTML = `<div class="rv-root">
+  main.innerHTML = `<div class="rv-root" data-active-tab="${activeTab}">
     <div class="repo-crumb"><a href="/explore" data-nav="explore">${lang === "en" ? "← Explore" : "← Khám phá"}</a><span>/</span><span>@${h(repo.owner)}</span><span>/</span><strong>${h(repo.slug)}</strong></div>
     <section class="repo-header rv-header"><div class="rv-header-main">
       <h1>${h(displayTitle)}</h1><p class="repo-desc">${h(displaySummary)}</p>
       <div class="rv-meta-whisper" aria-label="${isEn ? "Project metadata" : "Thông tin dự án"}">
         <span class="rv-meta-item${!has3dCap ? " rv-pill-2d-only" : ""}" title="${h(modeMetaTitle)}">${h(modeMetaLabel)}</span>
         <span class="rv-meta-sep" aria-hidden="true">·</span>
-        <span class="rv-meta-item rv-meta-item--built" title="${profile.realBuildStars > 0 ? (lang === "en" ? "Verified physical builds completed" : "Đã gia công & lắp chạy thật") : (lang === "en" ? "Digital design only" : "Mới ở mức thiết kế số")}">${h(builtMetaLabel)}</span>
+        <span class="rv-meta-item" title="${profile.realBuildStars > 0 ? (lang === "en" ? "Verified physical builds completed" : "Đã gia công & lắp chạy thật") : (lang === "en" ? "Digital design only" : "Mới ở mức thiết kế số")}">${h(builtMetaLabel)}</span>
         <span class="rv-meta-sep" aria-hidden="true">·</span>
-        <span class="rv-meta-item rv-seal-pill" data-rv-seal-pill title="${h(sealTooltip)}">🔒 Seal ${h(sealDigest.shortHash)}</span>
+        <span class="rv-meta-item rv-seal-pill" data-rv-seal-pill title="${h(sealTooltip)}">Seal ${h(sealDigest.shortHash)}</span>
         <span class="rv-meta-sep" aria-hidden="true">·</span>
         <span class="rv-meta-item">${h(repo.license)}</span>
-        ${profile.law.required ? `<span class="rv-meta-sep" aria-hidden="true">·</span><span class="rv-meta-item rv-pill-law" title="${h(profile.law.lawRef)}">⚠ ${lang === "en" ? "Inspection" : "Kiểm định"}</span>` : ""}
+        ${profile.law.required ? `<span class="rv-meta-sep" aria-hidden="true">·</span><span class="rv-meta-item rv-pill-law" title="${h(profile.law.lawRef)}">${lang === "en" ? "Inspection" : "Kiểm định"}</span>` : ""}
       </div></div>
       <div class="repo-header-actions">
-        ${renderRoleSwitcherHtml(activeRole, lang)}
-        <button type="button" class="btn btn-sm rv-btn-unify" data-rv-action="open-intake" title="${isEn ? "Unify scattered links (GrabCAD, GitHub, YouTube, Paper, MATLAB) into this project" : "Gom các link lẻ tẻ trên internet (GrabCAD, GitHub, YouTube, Paper, MATLAB) vào dự án này"}">+ ${isEn ? "Unify Link" : "Gom link"}</button>
-        <button type="button" class="btn btn-sm" data-action="fork" title="${lang === "en" ? "Copy this machine into your workspace to modify parameters and regenerate drawings" : "Lấy bản thiết kế này về dự án của bạn để đổi kích thước, công suất và xuất lại bản vẽ"}">⑂ ${lang === "en" ? "Copy &amp; Customize" : "Lấy về sửa tiếp"}</button>
-        <button type="button" class="btn btn-sm" data-rv-action="release" aria-expanded="false" title="${headerMedia ? (lang === "en" ? `Open Reuse & Export Pack: ${profile.tabs.includes("3d") ? "3D STL, " : ""}BOM CSV, .arcl source, .archee.json, and 2D PDF/DWG` : `Mở Gói tái sử dụng & xuất tệp: ${profile.tabs.includes("3d") ? "3D STL, " : ""}BOM CSV, mã .arcl, .archee.json & bản vẽ 2D`) : (lang === "en" ? "Open Reuse & Export Pack: BOM CSV, project manifest & shop quote" : "Mở Gói tái sử dụng & xuất tệp: BOM CSV, manifest dự án & báo giá xưởng")}">↓ ${lang === "en" ? "Pack" : "Gói tệp"}</button>
+        ${renderRoleSelectHtml(activeRole, lang)}
+        <button type="button" class="btn btn-sm rv-btn-unify" data-rv-action="open-intake" title="${isEn ? "Unify scattered links (GrabCAD, GitHub, YouTube, Paper, MATLAB) into this project" : "Gom các link lẻ tẻ trên internet (GrabCAD, GitHub, YouTube, Paper, MATLAB) vào dự án này"}">+ ${isEn ? "Link" : "Link"}</button>
+        <div class="rv-action-pair" role="group" aria-label="${isEn ? "Use or Export" : "Dùng hoặc Xuất"}">
+          <button type="button" class="btn btn-sm rv-pair-primary" data-action="fork" title="${lang === "en" ? "Copy this machine into your workspace to modify parameters and regenerate drawings" : "Lấy bản thiết kế này về dự án của bạn để đổi kích thước, công suất và xuất lại bản vẽ"}">${lang === "en" ? "Copy &amp; Customize" : "Lấy về sửa"}</button>
+          <button type="button" class="btn btn-sm rv-pair-secondary" data-rv-action="release" aria-expanded="false" title="${headerMedia ? (lang === "en" ? `Open Reuse & Export Pack: ${profile.tabs.includes("3d") ? "3D STL, " : ""}BOM CSV, .arcl source, .archee.json, and 2D PDF/DWG` : `Mở Gói tái sử dụng & xuất tệp: ${profile.tabs.includes("3d") ? "3D STL, " : ""}BOM CSV, mã .arcl, .archee.json & bản vẽ 2D`) : (lang === "en" ? "Open Reuse & Export Pack: BOM CSV, project manifest & shop quote" : "Mở Gói tái sử dụng & xuất tệp: BOM CSV, manifest dự án & báo giá xưởng")}">${lang === "en" ? "Pack" : "Gói tệp"}</button>
+        </div>
       </div></section>
     <div data-rv-role-banner-host class="rv-role-banner-host" hidden>${getRoleQuickBannerHtml(activeRole, profile, lang)}</div>
     <div data-role="fork-feedback" role="status" aria-live="polite"></div>
@@ -2819,6 +2842,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
     if (!profile.tabs.includes(tab)) return;
     if (activeSection !== "machine") setSection("machine");
     activeTab = tab;
+    q<HTMLElement>(".rv-root")?.setAttribute("data-active-tab", tab);
     for (const button of qa<HTMLButtonElement>("[data-rv-tab]")) {
       const on = button.dataset.rvTab === tab;
       button.classList.toggle("is-active", on);
@@ -3092,7 +3116,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
 
     if (targetTab === "3d") {
       const asmPlay = q<HTMLButtonElement>("[data-rv-asm-play]");
-      if (asmPlay && asmPlay.textContent?.includes("▶")) {
+      if (asmPlay && !/Pause|Dừng/i.test(asmPlay.textContent ?? "")) {
         asmPlay.click();
       }
     }
@@ -3598,12 +3622,30 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       toggle3dPlay();
     }
   };
+  const onChange = (event: Event): void => {
+    const select = event.target instanceof HTMLSelectElement ? event.target : null;
+    if (!select || !select.matches("[data-archee-role-select]")) return;
+    const nextRole = select.value as WorkspaceRoleId;
+    activeRole = nextRole;
+    writeWorkspaceRole(nextRole);
+    const bannerHost = q<HTMLElement>("[data-rv-role-banner-host]");
+    if (bannerHost) {
+      bannerHost.innerHTML = getRoleQuickBannerHtml(nextRole, profile, lang);
+      bannerHost.hidden = false;
+    }
+    const roleMeta = WORKSPACE_ROLES.find((r) => r.id === nextRole);
+    if (roleMeta && profile.tabs.includes(roleMeta.preferredTab)) {
+      setTab(roleMeta.preferredTab);
+    }
+  };
   main.addEventListener("click", onClick);
+  main.addEventListener("change", onChange);
   main.addEventListener("submit", onSubmit);
   const keyTarget: EventTarget = typeof document !== "undefined" ? document : main;
   keyTarget.addEventListener("keydown", onKeyDown as EventListener);
   viewCleanups.add(() => {
     main.removeEventListener("click", onClick);
+    main.removeEventListener("change", onChange);
     main.removeEventListener("submit", onSubmit);
     keyTarget.removeEventListener("keydown", onKeyDown as EventListener);
   });
@@ -3661,7 +3703,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
         clearInterval(asmTimer);
         asmTimer = null;
       }
-      if (playBtn) playBtn.textContent = isEn ? "▶ Play 1→8" : "▶ Chạy lắp 1→8";
+      if (playBtn) playBtn.textContent = isEn ? "Play 1–8" : "Lắp 1–8";
     };
 
     const applyProgress = (prog: number): void => {
@@ -3689,7 +3731,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       }
       let cur = handle.getAssemblyProgress() >= 7.95 ? 1.0 : handle.getAssemblyProgress();
       applyProgress(cur);
-      if (playBtn) playBtn.textContent = isEn ? "❚❚ Pause" : "❚❚ Dừng";
+      if (playBtn) playBtn.textContent = isEn ? "Pause" : "Dừng";
       asmTimer = setInterval(() => {
         cur += 0.08;
         if (cur >= 8.0) {
@@ -3783,7 +3825,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
         clearInterval(asmTimer);
         asmTimer = null;
       }
-      if (playBtn) playBtn.textContent = isEn ? "▶ Play 1→7" : "▶ Chạy lắp 1→7";
+      if (playBtn) playBtn.textContent = isEn ? "Play 1–7" : "Lắp 1–7";
     };
 
     const applyProgress = (prog: number): void => {
@@ -3817,7 +3859,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       }
       let cur = handle.getAssemblyProgress() >= 6.95 ? 1.0 : handle.getAssemblyProgress();
       applyProgress(cur);
-      if (playBtn) playBtn.textContent = isEn ? "❚❚ Pause" : "❚❚ Dừng";
+      if (playBtn) playBtn.textContent = isEn ? "Pause" : "Dừng";
       asmTimer = setInterval(() => {
         cur += 0.08;
         if (cur >= 7.0) {
@@ -3844,11 +3886,11 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       if (spinBtn) {
         spinBtn.textContent = spinning
           ? isEn
-            ? "❚❚ Stop Spin"
-            : "❚❚ Dừng quay"
+            ? "Pause"
+            : "Dừng"
           : isEn
-            ? "▶ Spin / Hoist"
-            : "▶ Quay / Nâng cáp";
+            ? "Run"
+            : "Chạy";
       }
     };
     const onRevBlip = (): void => {
@@ -3908,7 +3950,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       handle.setShowRope(true);
       spinBtn?.setAttribute("aria-pressed", "false");
       spinBtn?.classList.remove("rv-pill--accent");
-      if (spinBtn) spinBtn.textContent = isEn ? "▶ Spin / Hoist" : "▶ Quay / Nâng cáp";
+      if (spinBtn) spinBtn.textContent = isEn ? "Run" : "Chạy";
       if (throttleInput) throttleInput.value = "70";
       throttleAutoBtn?.setAttribute("aria-pressed", "true");
       throttleAutoBtn?.classList.add("rv-pill--accent");
@@ -4090,7 +4132,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
         clearInterval(asmTimer);
         asmTimer = null;
       }
-      if (playBtn) playBtn.textContent = isEn ? `▶ Play 1→${totalSteps}` : `▶ Chạy lắp 1→${totalSteps}`;
+      if (playBtn) playBtn.textContent = isEn ? `Play 1–${totalSteps}` : `Lắp 1–${totalSteps}`;
     };
 
     const applyProgress = (prog: number): void => {
@@ -4124,7 +4166,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       }
       let cur = handle.getAssemblyProgress() >= totalSteps - 0.05 ? 1.0 : handle.getAssemblyProgress();
       applyProgress(cur);
-      if (playBtn) playBtn.textContent = isEn ? "❚❚ Pause" : "❚❚ Dừng";
+      if (playBtn) playBtn.textContent = isEn ? "Pause" : "Dừng";
       asmTimer = setInterval(() => {
         cur += 0.08;
         if (cur >= totalSteps) {
@@ -4150,8 +4192,8 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       runBtn?.classList.toggle("rv-pill--accent", running);
       if (runBtn) {
         runBtn.textContent = running
-          ? isEn ? "❚❚ Pause" : "❚❚ Dừng"
-          : isEn ? "▶ Run" : "▶ Chạy";
+          ? isEn ? "Pause" : "Dừng"
+          : isEn ? "Run" : "Chạy";
       }
     };
     const onRevBlip = (): void => {
@@ -4223,7 +4265,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       flowBtn?.classList.toggle("rv-pill--accent", flowOn);
       runBtn?.setAttribute("aria-pressed", "true");
       runBtn?.classList.add("rv-pill--accent");
-      if (runBtn) runBtn.textContent = isEn ? "❚❚ Pause" : "❚❚ Dừng";
+      if (runBtn) runBtn.textContent = isEn ? "Pause" : "Dừng";
       if (throttleInput) throttleInput.value = "70";
       throttleAutoBtn?.setAttribute("aria-pressed", "true");
       throttleAutoBtn?.classList.add("rv-pill--accent");
@@ -4302,7 +4344,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
         clearInterval(asmTimer);
         asmTimer = null;
       }
-      if (playBtn) playBtn.textContent = isEn ? "▶ Play 1→7" : "▶ Chạy lắp 1→7";
+      if (playBtn) playBtn.textContent = isEn ? "Play 1–7" : "Lắp 1–7";
     };
 
     const applyProgress = (prog: number): void => {
@@ -4336,7 +4378,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       }
       let cur = handle.getAssemblyProgress() >= 6.95 ? 1.0 : handle.getAssemblyProgress();
       applyProgress(cur);
-      if (playBtn) playBtn.textContent = isEn ? "❚❚ Pause" : "❚❚ Dừng";
+      if (playBtn) playBtn.textContent = isEn ? "Pause" : "Dừng";
       asmTimer = setInterval(() => {
         cur += 0.08;
         if (cur >= 7.0) {
@@ -4362,8 +4404,8 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       runBtn?.classList.toggle("rv-pill--accent", running);
       if (runBtn) {
         runBtn.textContent = running
-          ? isEn ? "❚❚ Stop Steam" : "❚❚ Dừng hơi"
-          : isEn ? "▶ Run Steam" : "▶ Chạy hơi";
+          ? isEn ? "Pause" : "Dừng"
+          : isEn ? "Run" : "Chạy";
       }
     };
     const onRevBlip = (): void => {
@@ -4423,7 +4465,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       handle.setCutaway(false);
       runBtn?.setAttribute("aria-pressed", "false");
       runBtn?.classList.remove("rv-pill--accent");
-      if (runBtn) runBtn.textContent = isEn ? "▶ Run Steam" : "▶ Chạy hơi";
+      if (runBtn) runBtn.textContent = isEn ? "Run" : "Chạy";
       if (throttleInput) throttleInput.value = "70";
       throttleAutoBtn?.setAttribute("aria-pressed", "true");
       throttleAutoBtn?.classList.add("rv-pill--accent");
@@ -4511,7 +4553,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
         clearInterval(asmTimer);
         asmTimer = null;
       }
-      if (playBtn) playBtn.textContent = isEn ? "▶ Play 1→7" : "▶ Chạy lắp 1→7";
+      if (playBtn) playBtn.textContent = isEn ? "Play 1–7" : "Lắp 1–7";
     };
 
     const applyProgress = (prog: number): void => {
@@ -4545,7 +4587,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       }
       let cur = handle.getAssemblyProgress() >= 6.95 ? 1.0 : handle.getAssemblyProgress();
       applyProgress(cur);
-      if (playBtn) playBtn.textContent = isEn ? "❚❚ Pause" : "❚❚ Dừng";
+      if (playBtn) playBtn.textContent = isEn ? "Pause" : "Dừng";
       asmTimer = setInterval(() => {
         cur += 0.08;
         if (cur >= 7.0) {
@@ -4571,8 +4613,8 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       runBtn?.classList.toggle("rv-pill--accent", running);
       if (runBtn) {
         runBtn.textContent = running
-          ? isEn ? "❚❚ Stop Engine" : "❚❚ Dừng máy"
-          : isEn ? "▶ Run Engine" : "▶ Chạy động cơ";
+          ? isEn ? "Pause" : "Dừng"
+          : isEn ? "Run" : "Chạy";
       }
     };
     const onRevBlip = (): void => {
@@ -4628,7 +4670,7 @@ export function renderRepoView(main: HTMLElement, ctx: RepoViewContext): void {
       setThermalUi(false);
       runBtn?.setAttribute("aria-pressed", "false");
       runBtn?.classList.remove("rv-pill--accent");
-      if (runBtn) runBtn.textContent = isEn ? "▶ Run Engine" : "▶ Chạy động cơ";
+      if (runBtn) runBtn.textContent = isEn ? "Run" : "Chạy";
       if (throttleInput) throttleInput.value = "70";
       throttleAutoBtn?.setAttribute("aria-pressed", "true");
       throttleAutoBtn?.classList.add("rv-pill--accent");

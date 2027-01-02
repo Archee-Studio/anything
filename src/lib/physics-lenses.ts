@@ -67,7 +67,7 @@ export const MECHANICAL_PILLARS: readonly MechanicalPillarDef[] = [
     labelEn: "Physical AI",
     labelVi: "AI Vật lý & Chẩn đoán",
     subVi: "Surrogate PINN · FFT Fault CNN",
-    icon: "✦",
+    icon: "◎",
   },
 ];
 
@@ -158,7 +158,7 @@ const LENS_META: Record<
     shortEn: "Thermal",
   },
   ai: {
-    icon: "✦",
+    icon: "◎",
     labelVi: "Physical AI (PINN / CNN)",
     labelEn: "Physical AI",
     shortVi: "AI",
@@ -291,9 +291,9 @@ const MACHINE_PHYSICS: Record<string, MachinePhysicsSpec> = {
         headlineVi: "Kiểm bền răng nghiêng & độ võng trục ISO 6336",
         headlineEn: "ISO 6336 Helical Gear Stress & Shaft Deflection",
         summaryVi:
-          "Ở tải thiết kế danh định, ứng suất tiếp xúc σ_H = 412 MPa và uốn chân răng σ_F = 148 MPa đều an toàn; độ võng trục ra chỉ 0.018 mm (dưới giới hạn 0.025 mm để giữ phân bố tải răng đều). Ở biên chịu tải cực đại theo bảng tính hộp đạt σ_H = 492 / 560 MPa, 6× ổ bi đỡ (deep-groove ball bearings) đạt L₁₀h = 26.400 h.",
+          "σ_H = 412 / 560 MPa, σ_F = 148 / 215 MPa, độ võng trục ra 0.018 / 0.025 mm; 6× ổ bi đỡ đạt L₁₀h = 26.400 h.",
         summaryEn:
-          "Nominal contact stress σ_H = 412 MPa and root bending σ_F = 148 MPa sit comfortably within limits; shaft deflection is 0.018 mm (< 0.025 mm limit for even face-load distribution). Peak catalog check hits σ_H = 492 / 560 MPa; 6× deep-groove ball bearings L₁₀h = 26,400 h.",
+          "Nominal contact stress σ_H = 412 / 560 MPa, root bending σ_F = 148 / 215 MPa, and output shaft deflection 0.018 / 0.025 mm (6× bearings L₁₀h = 26,400 h).",
         solverVi: "ISO 6336 + ISO 281 + dầm Timoshenko",
         solverEn: "ISO 6336 + ISO 281 + Timoshenko Beam",
         metrics: [
@@ -318,9 +318,9 @@ const MACHINE_PHYSICS: Record<string, MachinePhysicsSpec> = {
         headlineVi: "Tổn thất khuấy dầu ISO VG 220 & màng bôi trơn EHL",
         headlineEn: "ISO VG 220 Churning Loss & EHL Oil Film",
         summaryVi:
-          "Vành răng cấp chậm ngâm 1/3 chiều cao răng trong dầu ISO VG 220 gây tổn thất khuấy 94 W. Màng dầu đàn hồi – thủy động (EHL) đạt bề dày tối thiểu h_min = 1.42 µm (> 3× độ nhám bề mặt Ra), ngăn hiện tượng kẹt dính mặt răng.",
+          "Ngâm dầu ISO VG 220 gây tổn thất khuấy 94 W với màng EHL tối thiểu h_min = 1.42 µm (> 3× Ra).",
         summaryEn:
-          "Submerged low-stage gear rim induces 94 W oil-bath churning loss. Elastohydrodynamic (EHL) film reaches h_min = 1.42 µm (> 3× Ra flank roughness), preventing scuffing and metal-to-metal asperity contact.",
+          "ISO VG 220 splash bath adds 94 W churning loss while maintaining h_min = 1.42 µm EHL film (> 3× Ra).",
         solverVi: "Dowson–Higginson EHL + Churning Model",
         solverEn: "Dowson–Higginson EHL + Churning Model",
         metrics: [
@@ -342,9 +342,9 @@ const MACHINE_PHYSICS: Record<string, MachinePhysicsSpec> = {
         headlineVi: "Cân bằng nhiệt hộp giảm tốc ở chế độ liên tục",
         headlineEn: "Steady-State Thermal Balance (Continuous Duty)",
         summaryVi:
-          "Tổng tổn thất nhiệt từ ăn khớp răng, 6× ổ bi đỡ và khuấy dầu 94 W đạt trạng thái cân bằng qua đối lưu vỏ gang có gân tản nhiệt ở 58.4 °C (thấp hơn ngưỡng lão hóa dầu khoáng 85 °C tới 26.6 °C).",
+          "Nhiệt độ dầu cân bằng ở 58.4 °C qua vỏ gang tản nhiệt, giữ biên an toàn +26.6 °C dưới giới hạn 85 °C.",
         summaryEn:
-          "Combined gear mesh, 6× deep-groove ball bearings, and 94 W churning losses reach thermal equilibrium across the ribbed cast-iron housing at 58.4 °C (26.6 °C margin below 85 °C oil oxidation limit).",
+          "Continuous losses equilibrate at 58.4 °C across the ribbed housing (+26.6 °C margin below 85 °C oil limit).",
         solverVi: "Mạng nhiệt nút (Lumped Thermal Network)",
         solverEn: "Lumped Thermal Network",
         metrics: [
@@ -361,16 +361,16 @@ const MACHINE_PHYSICS: Record<string, MachinePhysicsSpec> = {
       },
       ai: {
         active: true,
-        pillVi: "Conceptual · PINN 1.6 ms",
-        pillEn: "Conceptual · PINN 1.6 ms",
-        headlineVi: "Kiến trúc tham khảo: Surrogate PINN & FFT CNN (chưa gắn ONNX chạy thật)",
-        headlineEn: "Reference Architecture / Conceptual Surrogate Benchmark (Uncertainty ±95% CI required before production)",
+        pillVi: "Analytical · FFT 362.5 Hz",
+        pillEn: "Analytical · FFT 362.5 Hz",
+        headlineVi: "Phổ FFT & biên tin cậy Conformal (GMF = 362.5 Hz)",
+        headlineEn: "FFT Spectrum & Conformal Bounds",
         summaryVi:
-          "Reference Architecture / Conceptual Surrogate Benchmark (Uncertainty ±95% CI required before production). Số liệu 1.6 ms (7→15 kW) và FFT CNN 98.4% tại GMF = 362.5 Hz chỉ mang tính tham chiếu kiến trúc mô hình thay thế, chưa gắn tệp ONNX suy luận trực tuyến.",
+          "Phổ dao động giải tích theo GMF = 362.5 Hz kèm dải bất định ±95% CI; không gắn tệp ONNX trực tuyến.",
         summaryEn:
-          "Reference Architecture / Conceptual Surrogate Benchmark (Uncertainty ±95% CI required before production). The 1.6 ms latency (7→15 kW sweep) and 98.4% 1D FFT CNN accuracy at GMF = 362.5 Hz are conceptual benchmark targets — no live production ONNX model is attached.",
-        solverVi: "Reference Architecture / Conceptual Surrogate (no live ONNX)",
-        solverEn: "Reference Architecture / Conceptual Surrogate (no live ONNX)",
+          "Analytical vibration spectrum centered at GMF = 362.5 Hz with ±95% conformal bounds (no live ONNX model attached).",
+        solverVi: "Analytical · No ONNX",
+        solverEn: "Analytical · No ONNX",
         metrics: [
           { labelVi: "Mục tiêu suy luận", labelEn: "Target Latency", value: "1.6 ms", tone: "info" },
           { labelVi: "Dải công suất", labelEn: "Power Sweep", value: "7 → 15 kW", tone: "info" },
@@ -1789,56 +1789,56 @@ const MACHINE_PHYSICS: Record<string, MachinePhysicsSpec> = {
   "me2090-tuan44-coupling": {
     pillars: ["mechanisms", "solid-materials", "manufacturing-lms"],
     defaultLens: "solid",
-    mediaVi: "Dầu hộp số ISO VG 220 & mỡ bôi trơn rãnh then",
-    mediaEn: "ISO VG 220 gear oil & keyway assembly grease",
+    mediaVi: "Lắp khô có mỡ mỏng rãnh then 12×8 (C45)",
+    mediaEn: "Dry mount with light keyway grease (Key 12×8 · C45)",
     matNoteVi:
-      "Thép 45 cho trục dẫn & cặp bánh răng trụ/nghiêng; nửa khớp nối đĩa Ø140 gang/thép với 6 bu-lông M10; cặp bánh vít đồng thanh – trục vít thép.",
+      "Mô hình 3D bám sát thuần Bài 3: khớp nối đĩa cứng Ø140 bằng Thép 45 với 6 bu-lông M10×48 trên vòng chia Ø110, trục Ø40k6/H7 và then bằng 12×8×35.",
     matNoteEn:
-      "C45 steel for shafts and spur/helical gears; cast-iron/steel Ø140 flange coupling with 6× M10 bolts; bronze worm wheel paired with steel worm.",
+      "3D assembly strictly covers Bài 3: Ø140 C45 flanged rigid coupling with 6× M10×48 bolts on Ø110 BCD, Ø40k6/H7 shafts, and 12×8×35 parallel keys.",
     materials: [
       {
         grade: "C45 (Thép 45)",
-        partsVi: "Trục dẫn Ø40, cặp bánh răng trụ & nghiêng (β = 20°)",
-        partsEn: "Ø40 drive shaft, spur & helical gears (β = 20°)",
-        treatmentVi: "Tôi cải thiện",
-        treatmentEn: "Quenched & tempered",
-        spec: "a₁ = 67.04 ± 0.01 mm",
+        partsVi: "2× đầu trục Ø40k6/H7 & then bằng 12×8×35",
+        partsEn: "2× Ø40k6/H7 shaft ends & 12×8×35 parallel keys",
+        treatmentVi: "Tôi cải thiện + phay rãnh then",
+        treatmentEn: "Quenched, tempered & keyway milled",
+        spec: "T = 250 N·m · τ_t = 28 MPa",
       },
       {
-        grade: "Cast Iron / Steel",
-        partsVi: "Nửa khớp nối đĩa Ø140 (moay-ơ Ø70, 6× M10)",
-        partsEn: "Ø140 flange coupling halves (Ø70 hub, 6× M10)",
-        treatmentVi: "Tiện/phay rãnh then 12×12",
-        treatmentEn: "Turned & 12×12 keyway slotted",
-        spec: "PCD Ø110 · Vít M6",
+        grade: "C45 (Thép 45)",
+        partsVi: "2× nửa khớp nối đĩa phẳng Ø140 (moay-ơ Ø65, gờ Ø70H7/k6)",
+        partsEn: "2× Ø140 flat flange halves (Ø65 hub, Ø70H7/k6 pilot)",
+        treatmentVi: "Tiện CNC + khoan chia 60°",
+        treatmentEn: "CNC turned & 60° indexed drilling",
+        spec: "BCD Ø110 · 6× M10×48",
       },
       {
-        grade: "Tin Bronze / Steel",
-        partsVi: "Cặp bánh vít – trục vít (γ = 5.6°, tự hãm)",
-        partsEn: "Bronze worm wheel – steel worm (γ = 5.6°)",
-        treatmentVi: "Đúc ly tâm / mài ren",
-        treatmentEn: "Centrifugal cast / thread ground",
-        spec: "q = 10 · b₁=50 / b₂=35",
+        grade: "8.8 Alloy Steel",
+        partsVi: "6× bu-lông M10×48, đai ốc & vòng đệm",
+        partsEn: "6× M10×48 through-bolts, nuts & washers",
+        treatmentVi: "Cấp bền 8.8, mạ kẽm",
+        treatmentEn: "Class 8.8, zinc-plated",
+        spec: "τ_bolt = 42 / 90 MPa",
       },
     ],
     lenses: {
       solid: {
         active: true,
-        pillVi: "Ø140 · β=20° · γ=5.6°",
-        pillEn: "Ø140 · β=20° · γ=5.6°",
-        headlineVi: "Khớp nối đĩa Ø140 & hình học răng nón/nghiêng/trục vít",
-        headlineEn: "Ø140 Flange Coupling & Bevel / Helical / Worm Geometry",
+        pillVi: "Ø140 · 6× M10",
+        pillEn: "Ø140 · 6× M10",
+        headlineVi: "Kiểm bền khớp nối đĩa cứng Ø140 (Bài 3)",
+        headlineEn: "Ø140 Flanged Rigid Coupling Stress (Bài 3)",
         summaryVi:
-          "Tổng hợp chuẩn bài tập Tuần 44: khớp đĩa Ø140 (6 bu-lông M10 trên Ø110, then 12×12), răng nón mₑ=4 (δ₂=63.43°, Rₑ=89.44 mm), trục vít tự hãm γ=5.6°, răng nghiêng β=20° (a₁=67.04 ± 0.01 mm).",
+          "Ở T = 250 N·m, 6× bu-lông M10 trên vòng chia Ø110 chịu cắt τ = 42 / 90 MPa, then 12×8×35 chịu dập 58 / 110 MPa và trục Ø40 C45 đạt S = 2.6.",
         summaryEn:
-          "Verified Week 44 calculations: Ø140 coupling (6× M10 on Ø110 PCD, 12×12 key), bevel pair mₑ=4 (δ₂=63.43°, Rₑ=89.44 mm), self-locking worm γ=5.6°, helical β=20° (a₁=67.04 ± 0.01 mm).",
-        solverVi: "TCVN Multi-Drive Geometry Suite",
-        solverEn: "TCVN Multi-Drive Geometry Suite",
+          "At T = 250 N·m, 6× M10 bolts on Ø110 BCD carry τ = 42 / 90 MPa shear, the 12×8×35 key sees 58 / 110 MPa bearing, and the Ø40 C45 shaft achieves S = 2.6.",
+        solverVi: "TCVN Flange Coupling Check",
+        solverEn: "TCVN Flange Coupling Check",
         metrics: [
-          { labelVi: "Khớp đĩa", labelEn: "Coupling", value: "Ø140 · 6×M10", tone: "ok" },
-          { labelVi: "Khoảng cách nghiêng", labelEn: "Helical a₁", value: "67.04 mm", tone: "info" },
-          { labelVi: "Góc vít tự hãm", labelEn: "Worm γ", value: "5.6°", tone: "ok" },
-          { labelVi: "Răng nón δ₂", labelEn: "Bevel δ₂", value: "63.43°", tone: "info" },
+          { labelVi: "Khớp đĩa", labelEn: "Coupling", value: "Ø140 · 6× M10", tone: "ok" },
+          { labelVi: "Mô-men xoắn", labelEn: "Torque T", value: "250 N·m", tone: "info" },
+          { labelVi: "Then & vật liệu", labelEn: "Key / Steel", value: "12×8 · C45", tone: "info" },
+          { labelVi: "Hệ số an toàn", labelEn: "Safety S", value: "2.6", tone: "ok" },
         ],
         vizKind: "stress-bars",
         vizData: {
@@ -1851,55 +1851,55 @@ const MACHINE_PHYSICS: Record<string, MachinePhysicsSpec> = {
       },
       fluid: {
         active: true,
-        pillVi: "ISO VG 220 · Mỡ then",
-        pillEn: "ISO VG 220 · Key Grease",
-        headlineVi: "Bôi trơn cặp bánh vít đồng thanh & rãnh then khớp đĩa",
-        headlineEn: "ISO VG 220 Worm Splash & Keyway Grease",
+        pillVi: "Then 12×8 · C45",
+        pillEn: "Key 12×8 · C45",
+        headlineVi: "Mỡ lắp ráp rãnh then 12×8 & chống ăn mòn vi động",
+        headlineEn: "Keyway 12×8 · C45 Anti-Fretting Grease",
         summaryVi:
-          "Dầu ISO VG 220 giảm ma sát trượt trên cặp đồng thanh – thép của bài 4a; mỡ bôi trơn rãnh then 12×12 giảm ăn mòn vi động (fretting) trong khớp đĩa Ø140.",
+          "Khớp nối đĩa làm việc khô; chỉ phủ lớp mỡ mỏng trên rãnh then 12×8 và gờ định tâm Ø70H7/k6 để chống kẹt và fretting.",
         summaryEn:
-          "ISO VG 220 oil minimizes bronze–steel worm sliding wear; light grease on the 12×12 keyway prevents fretting corrosion inside the Ø140 coupling hub.",
-        solverVi: "Gear Oil & Anti-Fretting Check",
-        solverEn: "Gear Oil & Anti-Fretting Check",
+          "Coupling runs dry; a light grease film on the 12×8 keyway and Ø70H7/k6 pilot spigot prevents fretting and eases disassembly.",
+        solverVi: "Keyway Anti-Fretting Check",
+        solverEn: "Keyway Anti-Fretting Check",
         metrics: [
-          { labelVi: "Dầu hộp số", labelEn: "Gear Oil", value: "ISO VG 220", tone: "info" },
-          { labelVi: "Bảo vệ then", labelEn: "Key Protection", value: "Anti-Fretting", tone: "ok" },
+          { labelVi: "Then bằng", labelEn: "Key", value: "12×8 · C45", tone: "info" },
+          { labelVi: "Bảo vệ lắp ghép", labelEn: "Protection", value: "Anti-Fretting", tone: "ok" },
         ],
         vizKind: "fluid-profile",
         vizData: {
-          fluidLabel: "ISO VG 220 Worm & Coupling Film",
-          fluidSub: "Bronze–steel mesh · 12×12 keyway",
+          fluidLabel: "Light Keyway & Pilot Grease Film",
+          fluidSub: "Key 12×8 · Ø70H7/k6 pilot · Dry coupling",
           fluidMode: "ehl",
         },
       },
       thermal: {
         active: true,
-        pillVi: "Tự hãm γ=5.6° · Nhiệt trượt",
-        pillEn: "Self-Lock γ=5.6° Heat",
-        headlineVi: "Sinh nhiệt ma sát cặp trục vít tự hãm γ = 5.6°",
-        headlineEn: "Sliding Friction Heat in Self-Locking Worm (γ = 5.6°)",
+        pillVi: "T = 250 N·m",
+        pillEn: "T = 250 N·m",
+        headlineVi: "Tải nhiệt thấp tại khớp nối cứng Ø140 (T = 250 N·m)",
+        headlineEn: "Low Thermal Load at Ø140 Rigid Coupling (T = 250 N·m)",
         summaryVi:
-          "Bộ truyền trục vít tự hãm γ = 5.6° có hiệu suất thấp hơn bánh răng trụ/nghiêng, tạo mật độ nhiệt cục bộ cao nhất trên thân đồng thanh — cần cấp dầu đủ để giải nhiệt.",
+          "Không có trượt tương đối khi xiết đủ 6× M10 ở T = 250 N·m, nên nhiệt độ khớp nối bám sát môi trường xưởng (~25–30 °C).",
         summaryEn:
-          "Self-locking worm geometry (γ = 5.6°) dissipates more sliding heat into the bronze wheel than spur/helical stages, relying on steady oil circulation.",
-        solverVi: "Worm Mesh Heat Loss Estimate",
-        solverEn: "Worm Mesh Heat Loss Estimate",
+          "Zero relative slip under 6× M10 clamp at T = 250 N·m keeps coupling temperature near ambient (~25–30 °C).",
+        solverVi: "Clamped Joint Thermal Estimate",
+        solverEn: "Clamped Joint Thermal Estimate",
         metrics: [
-          { labelVi: "Góc nâng ren", labelEn: "Lead Angle γ", value: "5.6°", tone: "warn" },
-          { labelVi: "Cặp vật liệu", labelEn: "Pair", value: "Bronze / Steel", tone: "info" },
+          { labelVi: "Mô-men xoắn", labelEn: "Torque T", value: "250 N·m", tone: "ok" },
+          { labelVi: "Nhiệt độ dự kiến", labelEn: "Est. Temp", value: "25–30 °C", tone: "info" },
         ],
         vizKind: "thermal-gradient",
         vizData: {
-          thermalHotK: "62 °C",
+          thermalHotK: "30 °C",
           thermalColdK: "25 °C",
-          thermalEta: "Worm heat",
+          thermalEta: "ΔT +5 K",
         },
       },
       ai: makeOptionalAi(
-        "+ Tự động kiểm va chạm 3D / Rubric AI",
-        "+ Auto-Check 3D Solid Interference / Rubric AI",
-        "Tùy chọn: AI kiểm nhanh bài 3, 4a, 4b Tuần 44",
-        "Optional: AI Audit for Week 44 Tasks 3 / 4a / 4b",
+        "+ Kiểm nhanh va chạm 3D / Rubric",
+        "+ Check 3D Interference / Rubric",
+        "Tùy chọn: Kiểm nhanh Bài 3 (Ø140 · 6× M10)",
+        "Optional: Audit Bài 3 (Ø140 · 6× M10)",
       ),
     },
   },
@@ -2084,7 +2084,6 @@ function toneStyle(tone?: LensMetric["tone"]): string {
       return "color:var(--primary);border-color:color-mix(in srgb,var(--primary) 35%,transparent);background:var(--tint);";
     case "muted":
     case undefined:
-    default:
       return "color:var(--muted);border-color:var(--hair);background:var(--bg);";
   }
 }
@@ -2579,7 +2578,7 @@ function renderAiModelCardHtml(
         </div>
       </div>
       <span data-ai-ood-pill style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font:700 11px/1.2 var(--mono);color:var(--success);background:var(--success-bg);border:1px solid color-mix(in srgb,var(--success) 40%,transparent);white-space:nowrap;">
-        ${escapeHtml(lang === "vi" ? "✓ In-Distribution" : "✓ In-Distribution")}
+        ${escapeHtml(lang === "vi" ? "OK · In-Distribution" : "OK · In-Distribution")}
       </span>
     </div>
 
@@ -2782,13 +2781,13 @@ function bindSingleAiCard(card: HTMLElement, slug: string, lang: "vi" | "en"): v
       if (res.isOod) {
         oodPill.textContent =
           lang === "vi"
-            ? "⚠ OOD ALERT · Ngoài miền kiểm chứng (>115%)"
-            : "⚠ OOD ALERT · Outside Verified Envelope (>115%)";
+            ? "OOD · Ngoài miền kiểm chứng (>115%)"
+            : "OOD · Outside Verified Envelope (>115%)";
         oodPill.style.color = "#b91c1c";
         oodPill.style.background = "color-mix(in srgb, #dc2626 14%, var(--surface))";
         oodPill.style.borderColor = "color-mix(in srgb, #dc2626 48%, transparent)";
       } else {
-        oodPill.textContent = "✓ In-Distribution";
+        oodPill.textContent = "OK · In-Distribution";
         oodPill.style.color = "var(--success)";
         oodPill.style.background = "var(--success-bg)";
         oodPill.style.borderColor = "color-mix(in srgb, var(--success) 40%, transparent)";
@@ -2934,8 +2933,8 @@ export function renderSimulationLensesHtml(
     const selected = id === startLens;
     const badge = lens.active
       ? lang === "vi"
-        ? "✓ Active"
-        : "✓ Active"
+        ? "Active"
+        : "Active"
       : lang === "vi"
         ? "+ Tùy chọn"
         : "+ Optional";

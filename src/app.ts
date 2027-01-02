@@ -358,8 +358,6 @@ export function mountAnythingApp(root: HTMLElement): () => void {
   const render = (): void => {
     const isExplore = route.kind === "explore" || route.kind === "repo";
     const isUsers = route.kind === "users" || route.kind === "profile";
-    const isShare = route.kind === "share";
-    const isSync = route.kind === "sync";
 
     const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
     const lang = readUiLang();
@@ -367,57 +365,47 @@ export function mountAnythingApp(root: HTMLElement): () => void {
     const tourUnseen = !hasSeenTour();
     root.innerHTML = `
       <header class="topbar">
-        <a class="brand" href="/" data-nav="explore">
-          <span class="brand-mark">Archee Anything</span>
-          <span class="v2-badge" title="Archee Anything v3 · Unified Open Engineering Hub">v3</span>
-        </a>
-        <nav class="nav-links" aria-label="${en ? "Primary navigation" : "Điều hướng chính"}">
-          <a class="nav-link${isExplore ? " active" : ""}" href="/explore" data-nav="explore">${en ? "Explore" : "Khám phá"}</a>
-          <a class="nav-link${isUsers ? " active" : ""}" href="/users" data-nav="users">${en ? "Engineers" : "Kỹ sư"}</a>
-          <a class="nav-link${isShare ? " active" : ""}" href="/share" data-nav="share">${en ? "+ New" : "+ Tạo mới"}</a>
-          <a class="nav-link${isSync ? " active" : ""}" href="/sync" data-nav="sync">Sync</a>
-          <button type="button" class="topbar-unify-btn" data-app-action="open-intake" title="${en ? "Paste scattered GitHub, GrabCAD, YouTube, ArXiv, MATLAB, SKF, or Drive links into one hub" : "Dán link GitHub, GrabCAD, YouTube, ArXiv, MATLAB, SKF hoặc Drive vào một nơi"}">+ ${en ? "Unify" : "Gom link"}</button>
-        </nav>
-        <div class="topbar-search-group">
-          <label class="topbar-search" aria-label="${en ? "Search machines, parts, standards" : "Tra máy, chi tiết, tiêu chuẩn"}">
-            <svg class="topbar-search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"></circle>
-              <path d="M10.75 10.75L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-            </svg>
-            <input type="search" class="topbar-search-input" data-role="topbar-search"
-              placeholder="${en ? "Search…" : "Tìm kiếm…"}"
-              value="${escapeHtml(exploreState.query)}"
-              aria-label="${en ? "Search designs in any language" : "Tìm thiết kế đa ngôn ngữ"}" />
-            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
-          </label>
-          <select class="topbar-std-select" data-role="topbar-standard" aria-label="${en ? "Filter by engineering standard" : "Lọc theo tiêu chuẩn kỹ thuật"}" title="${en ? "Filter designs by standard (TCVN, ISO, DIN, ASME, JIS, IEC)" : "Chọn tiêu chuẩn kỹ thuật (TCVN, ISO, DIN, ASME, JIS, IEC)"}">
-            <option value="all"${(exploreState.standard ?? "all") === "all" ? " selected" : ""}>${en ? "All Std" : "Mọi TC"}</option>
-            <option value="tcvn"${exploreState.standard === "tcvn" ? " selected" : ""}>TCVN</option>
-            <option value="iso"${exploreState.standard === "iso" ? " selected" : ""}>ISO</option>
-            <option value="din"${exploreState.standard === "din" ? " selected" : ""}>DIN</option>
-            <option value="asme"${exploreState.standard === "asme" ? " selected" : ""}>ASME</option>
-            <option value="jis"${exploreState.standard === "jis" ? " selected" : ""}>JIS</option>
-            <option value="iec"${exploreState.standard === "iec" ? " selected" : ""}>IEC</option>
-          </select>
+        <div class="topbar-left">
+          <a class="brand" href="/" data-nav="explore">
+            <span class="brand-mark">Archee Anything</span>
+            <span class="v2-badge" title="Archee Anything v3">v3</span>
+          </a>
+          <nav class="nav-links" aria-label="${en ? "Primary navigation" : "Điều hướng chính"}">
+            <a class="nav-link${isExplore ? " active" : ""}" href="/explore" data-nav="explore">${en ? "Explore" : "Khám phá"}</a>
+            <a class="nav-link${isUsers ? " active" : ""}" href="/users" data-nav="users">${en ? "Engineers" : "Kỹ sư"}</a>
+          </nav>
         </div>
+        <label class="topbar-search" aria-label="${en ? "Search machines, parts, standards" : "Tra máy, chi tiết, tiêu chuẩn"}">
+          <svg class="topbar-search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"></circle>
+            <path d="M10.75 10.75L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+          </svg>
+          <input type="search" class="topbar-search-input" data-role="topbar-search"
+            placeholder="${en ? "Search…" : "Tìm kiếm…"}"
+            value="${escapeHtml(exploreState.query)}"
+            aria-label="${en ? "Search designs in any language" : "Tìm thiết kế đa ngôn ngữ"}" />
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+        </label>
         <div class="topbar-tools">
-          <a class="nav-link" href="https://studio.archee.studio" target="_blank" rel="noopener noreferrer" title="${en ? "Open Archee Studio parametric CAD workspace in a new tab" : "Mở không gian CAD tham số Archee Studio trong tab mới"}">Studio ↗</a>
-          <button type="button" class="theme-toggle tour-trigger-btn" data-action="open-tour" aria-label="${en ? "Quick Tour" : "Hướng dẫn nhanh"}" title="${en ? "Quick Tour" : "Hướng dẫn nhanh"}">?${tourUnseen ? '<span class="tour-dot" aria-hidden="true"></span>' : ""}</button>
-          <button type="button" class="topbar-feedback-btn" data-action="open-feedback" aria-label="${en ? "Send feedback or request a feature" : "Gửi góp ý hoặc đề xuất tính năng"}" title="${en ? "Send feedback or request a feature" : "Gửi góp ý hoặc đề xuất tính năng"}">💬 <span>${en ? "Feedback" : "Góp ý"}</span></button>
-          <label class="topbar-lang-wrap" title="${en ? "Language (default: English · shortcut L)" : "Ngôn ngữ giao diện (mặc định: Tiếng Anh · phím tắt L)"}">
-            <span class="topbar-lang-label" aria-hidden="true">${en ? "Language" : "Ngôn ngữ"}</span>
-            <select class="topbar-lang-select" data-role="topbar-lang" aria-label="${en ? "Language" : "Ngôn ngữ"}">
-              <option value="en"${en ? " selected" : ""}>English</option>
-              <option value="vi"${!en ? " selected" : ""}>Tiếng Việt</option>
-            </select>
-          </label>
+          <button type="button" class="topbar-import-btn" data-app-action="open-intake" title="${en ? "Import GitHub, GrabCAD, YouTube, ArXiv, MATLAB, SKF, or Drive links" : "Nhập link GitHub, GrabCAD, YouTube, ArXiv, MATLAB, SKF hoặc Drive"}">+ ${en ? "Import" : "Nhập"}</button>
+          <select class="topbar-lang-select topbar-lang-compact" data-role="topbar-lang" aria-label="${en ? "Language" : "Ngôn ngữ"}" title="${en ? "Language (shortcut L)" : "Ngôn ngữ (phím tắt L)"}">
+            <option value="en"${en ? " selected" : ""}>EN</option>
+            <option value="vi"${!en ? " selected" : ""}>VI</option>
+          </select>
           <button type="button" class="theme-toggle theme-icon-btn" data-action="toggle-theme" aria-label="${en ? "Toggle dark/light theme (shortcut T)" : "Đổi giao diện tối/sáng (phím tắt T)"}" title="${en ? "Toggle dark / light theme (T)" : "Đổi giao diện tối / sáng (T)"}">${theme === "light" ? "☾" : "☀"}</button>
         </div>
       </header>
       <main class="page-wrap" data-role="main"></main>
       <footer class="app-footer">
-        <span class="app-footer-meta">Archee Anything <strong class="v2-footer-tag">v3</strong> · ${en ? "Preview build" : "Bản xem trước"}</span>
-        <a class="v2-blueprint-link" href="/audit-hub.html" target="_blank" rel="noopener noreferrer" title="${en ? "Open Session Audit Reports Corner (v3 · 9.54/10)" : "Mở Góc Biên bản & Kiểm toán v3 (9.54/10)"}">${en ? "Audit Hub · v3 (9.54/10) ↗" : "Biên bản & Kiểm toán v3 (9.54/10) ↗"}</a>
+        <span class="app-footer-meta">Archee Anything <span class="v2-footer-tag">v3</span></span>
+        <nav class="app-footer-links" aria-label="${en ? "Secondary links" : "Liên kết phụ"}">
+          <a class="footer-link" href="/share" data-nav="share">${en ? "Share / New" : "Chia sẻ / Tạo mới"}</a>
+          <a class="footer-link" href="/sync" data-nav="sync">GitHub Sync</a>
+          <a class="footer-link" href="https://studio.archee.studio" target="_blank" rel="noopener noreferrer" title="${en ? "Open Archee Studio parametric CAD workspace" : "Mở Archee Studio trong tab mới"}">Studio ↗</a>
+          <button type="button" class="footer-link footer-link-btn" data-action="open-tour">${en ? "Quick Tour" : "Hướng dẫn"}${tourUnseen ? '<span class="tour-dot" aria-hidden="true"></span>' : ""}</button>
+          <button type="button" class="footer-link footer-link-btn" data-action="open-feedback">${en ? "Feedback" : "Góp ý"}</button>
+          <a class="footer-link" href="/audit-hub.html" target="_blank" rel="noopener noreferrer" title="${en ? "Open Session Audit Reports Corner" : "Mở Góc Biên bản & Kiểm toán"}">Audit Hub ↗</a>
+        </nav>
       </footer>
     `;
 

@@ -16,14 +16,7 @@ import { formatCostM, getRealMachineMedia, readUiLang } from "../lib/real-media"
 import { assignFallbackOwner } from "../lib/users";
 import { getProceduralMachineSpec } from "../lib/machines";
 import { openKnowledgeGraphDrawer } from "../lib/knowledge-graph";
-import { openUniversalIntakeDrawer } from "../lib/universal-intake";
 import { canExportStep } from "../lib/step-brep-export";
-import {
-  readWorkspaceRole,
-  renderRoleSwitcherHtml,
-  writeWorkspaceRole,
-  type WorkspaceRoleId,
-} from "../lib/workspace-roles";
 import { mountProceduralPbrViewer } from "../lib/webgl-pbr-engine";
 import { mountSteamWebGLViewer } from "../lib/webgl-steam";
 import { mountStirlingWebGLViewer } from "../lib/webgl-stirling";
@@ -684,7 +677,7 @@ function lawPill(entry: ExploreEntry): string {
   const title = en
     ? "Vietnam Occupational Safety Law 84/2015/QH13 & Circular 36/2019"
     : entry.profile.law.lawRef;
-  return `<span class="law-pill" title="${escapeHtml(title)}">⚠ ${en ? "TT 36 inspection" : "Cần kiểm định TT 36"}</span>`;
+  return `<span class="law-pill" title="${escapeHtml(title)}">${en ? "TT 36 inspection" : "Kiểm định TT 36"}</span>`;
 }
 
 function machineLabel(entry: ExploreEntry): string {
@@ -759,7 +752,7 @@ function renderCardHtml(entry: ExploreEntry, mode: "3d" | "2d"): string {
   const topBadge = lawPill(entry);
   const stepReady = !only2d && canExportStep(entry.slug);
   const cornerPillHtml = only2d
-    ? `<span class="repo-corner-pill is-2d-only" title="${escapeHtml(en ? "Single-projection 2D blueprint — no guessed 3D model" : "Bản vẽ 2D 1 hình chiếu — không tự đoán mô hình 3D")}">${en ? "2D-Only" : "Chỉ 2D"}</span>`
+    ? `<span class="repo-corner-pill is-2d-only" title="${escapeHtml(en ? "Single-projection 2D blueprint — no guessed 3D model" : "Bản vẽ 2D 1 hình chiếu — không tự đoán mô hình 3D")}">2D</span>`
     : stepReady
       ? `<span class="repo-corner-pill is-step-ready" title="${escapeHtml(en ? "Certified multi-view 3D geometry with STEP AP214 export" : "Hình học 3D đa hình chiếu đã kiểm chứng, hỗ trợ xuất STEP AP214")}">3D · STEP</span>`
       : "";
@@ -773,9 +766,9 @@ function renderCardHtml(entry: ExploreEntry, mode: "3d" | "2d"): string {
     metaParts.push(`<span>${escapeHtml(entry.envelope)}</span>`);
   }
   if (p) {
-    metaParts.push(`<span class="card-built">★ ${p.realBuildStars} ${en ? "built" : "làm thật"}</span>`);
+    metaParts.push(`<span class="card-built">${p.realBuildStars} ${en ? "built" : "làm thật"}</span>`);
   } else {
-    metaParts.push(`<span>☆ ${entry.stars}</span>`);
+    metaParts.push(`<span>${entry.stars} ${en ? "stars" : "sao"}</span>`);
   }
   const cardTargetHref = only2d ? `${href}?tab=2d` : href;
   return `
@@ -1257,8 +1250,8 @@ function renderFlagshipHeroInnerHtml(
       ? `<div class="flagship-thumb hero-stage-frame is-live"${thumbFrameStyle} data-hero-stage-frame="true">${thumbVisualHtml}<a class="hero-stage-open-hit" href="${stage.href}" data-nav="repo-href" data-href="${stage.href}" aria-label="${escapeHtml(machineTitle)}"></a></div>`
       : `<a class="flagship-thumb hero-stage-frame"${thumbFrameStyle} href="${stage.href}" data-nav="repo-href" data-href="${stage.href}" data-hero-stage-frame="true" aria-label="${escapeHtml(machineTitle)}">${thumbVisualHtml}</a>`;
   const eyebrowText = en
-    ? "MACHINES AS VERIFIED TEXT (.ARCL) · EDIT 7 → 15 KW, RECOMPILE GEOMETRY & CHECKS"
-    : "DỰNG CƠ KHÍ TỪ TEXT (.ARCL) · SỬA 7 → 15 KW, TỰ TÍNH HÌNH HỌC & KIỂM BỀN";
+    ? "Mechanical designs as text (.arcl)"
+    : "Thiết kế cơ khí từ text (.arcl)";
   return `
     <div class="flagship-left">
       <div class="flagship-copy">
@@ -1273,16 +1266,15 @@ function renderFlagshipHeroInnerHtml(
         <h1 class="flagship-title">${escapeHtml(machineTitle)}</h1>
         <p class="flagship-spec-strip">${escapeHtml(specStrip)}</p>
         <div class="flagship-launchers" role="group" aria-label="${en ? "Direct workspace launchers" : "Lối tắt vào thẳng không gian làm việc"}">
-          <a class="btn btn-primary flagship-open-btn" href="${href}" data-nav="repo" data-owner="${escapeHtml(slide.owner)}" data-slug="${escapeHtml(slide.slug)}">${en ? "Open Machine →" : "Mở máy →"}</a>
-          <a class="flagship-unify-link" href="${href}?tab=code" data-nav="repo-href" data-href="${href}?tab=code">${slide.slug === "hop-giam-toc-2-cap" ? (en ? "Edit .arcl (7→15 kW) ↗" : "Sửa .arcl (7→15 kW) ↗") : (en ? "Edit .arcl ↗" : "Sửa .arcl ↗")}</a>
-          <button type="button" class="flagship-unify-link" data-explore-open-intake="${escapeHtml(slide.slug)}" data-explore-open-intake-title="${escapeHtml(machineTitle)}" title="${en ? "Attach scattered GitHub, GrabCAD, YouTube, ArXiv, MATLAB, or Drive links to this machine" : "Gắn link GitHub, GrabCAD, YouTube, ArXiv, MATLAB hoặc Drive vào máy này"}">+ ${en ? "Unify Link" : "Gom link"}</button>
-          <div class="flagship-text-links">
-            ${textLinks
-              .map(
-                (l) => `<a class="flagship-text-link" href="${l.target}" data-nav="repo-href" data-href="${l.target}">${escapeHtml(l.label)}</a>`,
-              )
-              .join('<span class="meta-dot">·</span>')}
-          </div>
+          <a class="btn btn-primary flagship-open-btn" href="${href}" data-nav="repo" data-owner="${escapeHtml(slide.owner)}" data-slug="${escapeHtml(slide.slug)}">${en ? "Open" : "Mở"}</a>
+          <a class="flagship-unify-link" href="${href}?tab=code" data-nav="repo-href" data-href="${href}?tab=code">${slide.slug === "hop-giam-toc-2-cap" ? (en ? "Edit .arcl (7→15 kW)" : "Sửa .arcl (7→15 kW)") : (en ? "Edit .arcl" : "Sửa .arcl")}</a>
+        </div>
+        <div class="flagship-text-links">
+          ${textLinks
+            .map(
+              (l) => `<a class="flagship-text-link" href="${l.target}" data-nav="repo-href" data-href="${l.target}">${escapeHtml(l.label)}</a>`,
+            )
+            .join('<span class="meta-dot">·</span>')}
         </div>
       </div>
       <div class="flagship-media-col">
@@ -1547,13 +1539,13 @@ function renderRowHtml(entry: ExploreEntry): string {
   const tabs = p ? `${p.tabs.length} ${en ? "tabs" : "tab"}` : escapeHtml(entry.sourceFormat.toUpperCase());
   const size = p ? `${escapeHtml(p.envelope)} · ${p.massKg} kg · ${escapeHtml(formatCostM(p.estCostM, en ? "en" : "vi"))}` : escapeHtml(entry.envelope || "—");
   const build = p
-    ? `${p.videos.length > 0 ? "▶ " : ""}${en ? "Manufacturability" : "Khả thi chế tạo"}${p.law.required ? ` <span class="law-pill" title="${escapeHtml(en ? "Vietnam Occupational Safety Law 84/2015/QH13 & Circular 36/2019" : p.law.lawRef)}">⚠ TT 36</span>` : ` <span class="ok-pill">${en ? "No inspection required" : "Không bắt buộc kiểm định"}</span>`}`
+    ? `${en ? "Manufacturability" : "Khả thi chế tạo"}${p.law.required ? ` <span class="law-pill" title="${escapeHtml(en ? "Vietnam Occupational Safety Law 84/2015/QH13 & Circular 36/2019" : p.law.lawRef)}">TT 36</span>` : ` <span class="ok-pill">${en ? "No inspection required" : "Không bắt buộc kiểm định"}</span>`}`
     : `<span class="tier-badge tier-${entry.verificationTier}">${escapeHtml(tierLabel(entry.verificationTier, en))}</span>`;
   return `<tr class="explore-row" data-row-href="${href}" tabindex="0">
     <td><a class="row-title" href="${href}" data-nav="repo" data-owner="${owner}" data-slug="${slug}">${escapeHtml(title)}</a>
       <span class="row-sub">@${owner} · ${escapeHtml(entry.license)}</span></td>
     <td>${escapeHtml(machineLabel(entry))}<span class="row-sub">${tabs}</span></td>
-    <td class="num">${p ? `<span class="real-star-pill">★ ${p.realBuildStars}</span> ` : ""}☆ ${entry.stars}<span class="row-sub">↓ ${entry.installs}</span></td>
+    <td class="num">${p ? `${p.realBuildStars} ${en ? "built" : "làm thật"}` : `${entry.stars}`}<span class="row-sub">${entry.installs} ↓</span></td>
     <td class="mono">${size}</td>
     <td>${build}</td>
   </tr>`;
@@ -1567,23 +1559,16 @@ function renderPillarBarHtml(entries: readonly ExploreEntry[], state: ExploreSta
     const on = active === pillar.id;
     const label = en ? pillar.labelEn : pillar.labelVi;
     const tooltip = en ? pillar.labelVi : pillar.subVi;
-    const style = on
-      ? "background:var(--tint);border-color:var(--primary);color:var(--primary);"
-      : "background:var(--surface);border-color:var(--hair);color:var(--fg);";
-    const countStyle = on
-      ? "color:var(--primary);opacity:0.9;"
-      : "color:var(--muted);";
     const isEmptyMechatronics = pillar.id === "mechatronics" && count === 0;
     const countHtml = isEmptyMechatronics
-      ? `<span class="pillar-pill-count" style="font:600 11px/1 var(--mono);${countStyle}">· ${en ? "Attach" : "Gắn thêm"}</span>`
-      : `<span class="pillar-pill-count" style="font:600 11px/1 var(--mono);${countStyle}">(${count})</span>`;
-    return `<button type="button" class="pillar-pill${on ? " on" : ""}" aria-pressed="${on}" data-filter="pillar" data-value="${escapeHtml(pillar.id)}" title="${escapeHtml(tooltip)}" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid;font:500 12.5px/1.25 var(--sans);cursor:pointer;white-space:nowrap;transition:border-color 120ms,background 120ms;${style}">
-      ${pillar.icon ? `<span aria-hidden="true">${escapeHtml(pillar.icon)}</span>` : ""}
+      ? `<span class="pillar-pill-count">${en ? "+" : "+"}</span>`
+      : `<span class="pillar-pill-count">${count}</span>`;
+    return `<button type="button" class="pillar-pill${on ? " on" : ""}" aria-pressed="${on}" data-filter="pillar" data-value="${escapeHtml(pillar.id)}" title="${escapeHtml(tooltip)}">
       <span>${escapeHtml(label)}</span>
       ${countHtml}
     </button>`;
   }).join("");
-  return `<nav class="pillar-strip" aria-label="${en ? "6 Mechanical Engineering Pillars" : "6 Trụ cột Kỹ thuật Cơ khí"}" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px">${pills}</nav>`;
+  return `<nav class="pillar-strip" aria-label="${en ? "6 Mechanical Engineering Pillars" : "6 Trụ cột Kỹ thuật Cơ khí"}">${pills}</nav>`;
 }
 
 export function renderResultsHtml(entries: readonly ExploreEntry[], state: ExploreState): string {
@@ -1591,7 +1576,6 @@ export function renderResultsHtml(entries: readonly ExploreEntry[], state: Explo
   if (entries.length === 0) {
     if (state.pillar === "mechatronics") {
       return `<div class="empty-state pillar-callout" data-role="mechatronics-callout" style="grid-column:1 / -1;border:1px dashed var(--hair);background:var(--surface);border-radius:var(--radius-md);padding:28px 24px;text-align:center">
-        <div style="font-size:24px;margin-bottom:6px" aria-hidden="true">🤖</div>
         <h2 style="margin:0 0 6px;font-size:16px">${en ? "Mechatronics, MATLAB & Robotics slot ready" : "Chưa có dự án Cơ điện tử / Robot thuần trong kho"}</h2>
         <p style="margin:0 auto 14px;max-width:520px;color:var(--muted);font-size:13px">${en ? "The current 14 verified machines are pure mechanical systems. Connect an AGV, ROS 2 arm, STM32 firmware, or MATLAB/Simulink repository to populate this pillar." : "14 cỗ máy đã kiểm toán hiện tại là cơ khí thuần. Kết nối kho GitHub Robot, AGV, ROS 2, STM32 hoặc MATLAB/Simulink để bổ sung vào trụ cột này."}</p>
         <a class="btn btn-primary" href="/share" data-nav="share">${en ? "Connect a GitHub Robot / AGV / MATLAB Repo →" : "Kết nối GitHub Robot / AGV / MATLAB →"}</a>
@@ -1603,7 +1587,7 @@ export function renderResultsHtml(entries: readonly ExploreEntry[], state: Explo
     </div>`;
   }
   if (state.view === "list") {
-    return `<table class="explore-table"><thead><tr><th>${en ? "Machine" : "Cỗ máy"}</th><th>${en ? "Type & Tabs" : "Loại &amp; Tab"}</th><th>${en ? "★ Built / Stars" : "★ Làm thật / Sao"}</th><th>${en ? "Envelope & Cost" : "Kích thước &amp; Chi phí"}</th><th>${en ? "Manufacturing & Compliance" : "Chế tạo &amp; Luật"}</th></tr></thead><tbody>${entries.map(renderRowHtml).join("")}</tbody></table>`;
+    return `<table class="explore-table"><thead><tr><th>${en ? "Machine" : "Cỗ máy"}</th><th>${en ? "Type & Tabs" : "Loại &amp; Tab"}</th><th>${en ? "Built / Stars" : "Làm thật / Sao"}</th><th>${en ? "Envelope & Cost" : "Kích thước &amp; Chi phí"}</th><th>${en ? "Manufacturing & Compliance" : "Chế tạo &amp; Luật"}</th></tr></thead><tbody>${entries.map(renderRowHtml).join("")}</tbody></table>`;
   }
   return entries.map((e) => renderCardHtml(e, state.previewMode)).join("");
 }
@@ -1633,30 +1617,6 @@ function setFiltersOpen(open: boolean): void {
   }
 }
 
-const VALID_ROLES = new Set<WorkspaceRoleId>(["cad", "cnc", "cae", "student"]);
-
-function renderExploreV2BarHtml(
-  activeRole: WorkspaceRoleId,
-  lang: "vi" | "en",
-): string {
-  const en = lang === "en";
-  return `
-    <div class="explore-v2-bar" role="region" aria-label="${en ? "Workspace role and quick tools" : "Vai trò làm việc và công cụ nhanh"}">
-      <div class="explore-v2-role">${renderRoleSwitcherHtml(activeRole, lang)}</div>
-      <div class="explore-v2-actions">
-        <button type="button" class="explore-util-pill" data-explore-kg-entity="mat:c45" title="${en ? "Explore shared materials, standards & parts across machines" : "Khám phá vật liệu, tiêu chuẩn & chi tiết dùng chung giữa các máy"}">
-          <span class="explore-util-icon" aria-hidden="true">◎</span>
-          <span>${en ? "Knowledge Graph" : "Đồ thị tri thức"}</span>
-        </button>
-        <button type="button" class="explore-util-pill is-accent" data-explore-open-intake="" data-explore-open-intake-title="" title="${en ? "Paste scattered GitHub, GrabCAD, YouTube, ArXiv, MATLAB, SKF, or Drive links into one hub" : "Gom link GitHub, GrabCAD, YouTube, ArXiv, MATLAB, SKF hoặc Drive về một nơi"}">
-          <span aria-hidden="true">+</span>
-          <span>${en ? "Unify Scattered Links" : "Gom link rời rạc"}</span>
-        </button>
-      </div>
-    </div>
-  `;
-}
-
 export function renderExploreView(
   main: HTMLElement,
   entries: readonly ExploreEntry[],
@@ -1670,10 +1630,8 @@ export function renderExploreView(
     heroSlideIndex = 0;
     heroStageIndex = 0;
   }
-  const realCount = entries.filter(isRealAssetEntry).length;
   const en = readUiLang() === "en";
   const lang: "vi" | "en" = en ? "en" : "vi";
-  const activeRole = readWorkspaceRole();
   const filtersOpen = readFiltersOpen();
   const activeChips: { label: string; clear: Partial<ExploreState> }[] = [];
   if (state.realOnly) activeChips.push({ label: en ? "Real assets" : "Dữ liệu thật", clear: { realOnly: false } });
@@ -1722,7 +1680,7 @@ export function renderExploreView(
     (state.format !== "all" ? 1 : 0) +
     (state.tag !== "all" ? 1 : 0);
   const activeBarHtml = activeChips.length > 0
-    ? `<div class="active-filters" role="region" aria-label="${en ? "Active filters" : "Bộ lọc đang bật"}" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px">
+    ? `<div class="active-filters" role="region" aria-label="${en ? "Active filters" : "Bộ lọc đang bật"}">
         ${activeChips.map((c, idx) => `<button type="button" class="seg" data-clear-chip="${idx}" aria-label="${en ? `Remove filter ${escapeHtml(c.label)}` : `Bỏ lọc ${escapeHtml(c.label)}`}">${escapeHtml(c.label)} ×</button>`).join("")}
         <button type="button" class="seg on" data-action="clear-all-filters" aria-label="${en ? "Clear all filters" : "Xóa tất cả bộ lọc"}">${en ? "Clear all" : "Xóa lọc"}</button>
       </div>`
@@ -1731,29 +1689,46 @@ export function renderExploreView(
     const on = current === value;
     return `<button type="button" class="seg${on ? " on" : ""}" aria-pressed="${on}" data-toggle="${name}" data-value="${value}">${label}</button>`;
   };
+  const stdSelectHtml = `<select class="explore-std-select" data-role="explore-standard" aria-label="${en ? "Filter by engineering standard" : "Lọc theo tiêu chuẩn kỹ thuật"}" title="${en ? "Standard (TCVN, ISO, DIN, ASME, JIS, IEC)" : "Tiêu chuẩn kỹ thuật"}">
+    <option value="all"${activeStandard === "all" ? " selected" : ""}>${en ? "All Std" : "Mọi TC"}</option>
+    <option value="tcvn"${activeStandard === "tcvn" ? " selected" : ""}>TCVN</option>
+    <option value="iso"${activeStandard === "iso" ? " selected" : ""}>ISO</option>
+    <option value="din"${activeStandard === "din" ? " selected" : ""}>DIN</option>
+    <option value="asme"${activeStandard === "asme" ? " selected" : ""}>ASME</option>
+    <option value="jis"${activeStandard === "jis" ? " selected" : ""}>JIS</option>
+    <option value="iec"${activeStandard === "iec" ? " selected" : ""}>IEC</option>
+  </select>`;
 
   main.innerHTML = `
-    ${renderExploreV2BarHtml(activeRole, lang)}
     ${renderFlagshipHeroHtml(heroSlides, heroSlideIndex, heroStageIndex, heroTailoredLabel, en)}
 
-    <section class="explore-utility" aria-label="${en ? "Explore toolbar" : "Thanh công cụ khám phá"}">
-      <button type="button" class="seg filter-drawer-btn${filtersOpen || sidebarFilterCount > 0 ? " on" : ""}" aria-expanded="${filtersOpen}" data-action="toggle-filters" aria-label="${en ? "Toggle filters sidebar" : "Bật tắt cột bộ lọc"}">
-        <span aria-hidden="true">☰</span> ${en ? "Filters" : "Bộ lọc"}${sidebarFilterCount > 0 ? ` · ${sidebarFilterCount}` : ""}
-      </button>
-      <h2 class="explore-title">${en ? "Open Registry" : "Kho thiết kế"} <span class="explore-count-muted" data-role="explore-count">${countLabel(filtered.length, entries.length)}</span></h2>
-      <div class="explore-utility-actions">
-        <button type="button" class="seg${state.realOnly ? " on" : ""}" aria-pressed="${state.realOnly}" data-toggle="realOnly" data-value="${!state.realOnly}" aria-label="${en ? `Show only verified real-media machines (${realCount})` : `Chỉ hiển thị máy có dữ liệu thật (${realCount})`}">★ ${en ? "Real" : "Thật"}</button>
+    <section class="explore-filter-row" aria-label="${en ? "Filters and view controls" : "Bộ lọc và hiển thị"}">
+      ${renderPillarBarHtml(entries, state, en)}
+      <div class="explore-filter-controls">
+        ${stdSelectHtml}
         <div class="seg-toggle" role="group" aria-label="${en ? "Thumbnail preview" : "Xem trước ảnh"}">${seg("preview", "3d", "3D", state.previewMode)}${seg("preview", "2d", "2D", state.previewMode)}</div>
-        <div class="seg-toggle" role="group" aria-label="${en ? "Sort" : "Sắp xếp"}">${seg("sort", "popular", en ? "Popular" : "Phổ biến", state.sort)}${seg("sort", "new", en ? "Newest" : "Mới nhất", state.sort)}</div>
-        <div class="seg-toggle" role="group" aria-label="${en ? "Layout" : "Kiểu hiển thị"}">${seg("view", "grid", en ? "Grid" : "Lưới", state.view)}${seg("view", "list", en ? "Table" : "Bảng", state.view)}</div>
+        <button type="button" class="explore-graph-btn" data-explore-kg-entity="mat:c45" title="${en ? "Open Knowledge Graph" : "Mở Đồ thị tri thức"}">${en ? "Graph" : "Đồ thị"}</button>
+        <button type="button" class="explore-graph-btn${filtersOpen || sidebarFilterCount > 0 ? " on" : ""}" aria-expanded="${filtersOpen}" data-action="toggle-filters" aria-label="${en ? "Toggle filters sidebar" : "Bật tắt cột bộ lọc"}">${en ? "Filters" : "Lọc"}${sidebarFilterCount > 0 ? ` (${sidebarFilterCount})` : ""}</button>
       </div>
     </section>
 
     <div class="explore-layout${filtersOpen ? "" : " filters-collapsed"}">
-      <aside class="facets" aria-label="${en ? "Filters" : "Bộ lọc"}"${filtersOpen ? "" : " hidden"}>${renderSidebarHtml(entries, state)}</aside>
+      <aside class="facets" aria-label="${en ? "Filters" : "Bộ lọc"}"${filtersOpen ? "" : " hidden"}>
+        <div class="facet-group" role="group" aria-label="${en ? "Display options" : "Hiển thị"}">
+          <h2>${en ? "Display" : "Hiển thị"}</h2>
+          <div class="facet-inline-controls">
+            <div class="seg-toggle" role="group" aria-label="${en ? "Sort" : "Sắp xếp"}">${seg("sort", "popular", en ? "Popular" : "Phổ biến", state.sort)}${seg("sort", "new", en ? "Newest" : "Mới nhất", state.sort)}</div>
+            <div class="seg-toggle" role="group" aria-label="${en ? "Layout" : "Kiểu hiển thị"}">${seg("view", "grid", en ? "Grid" : "Lưới", state.view)}${seg("view", "list", en ? "Table" : "Bảng", state.view)}</div>
+          </div>
+          <button type="button" class="facet${state.realOnly ? " on" : ""}" aria-pressed="${state.realOnly}" data-toggle="realOnly" data-value="${!state.realOnly}"><span>${en ? "Real media only" : "Chỉ dữ liệu thật"}</span><span class="facet-count">${entries.filter(isRealAssetEntry).length}</span></button>
+        </div>
+        ${renderSidebarHtml(entries, state)}
+      </aside>
       <div>
-        ${renderPillarBarHtml(entries, state, en)}
-        ${activeBarHtml}
+        <div class="explore-meta-line">
+          <span class="explore-count-muted" data-role="explore-count">${countLabel(filtered.length, entries.length)} ${en ? "designs" : "thiết kế"}</span>
+          ${activeBarHtml}
+        </div>
         <section class="repo-grid${state.view === "list" ? " as-table" : ""}" data-role="repo-grid" aria-label="${en ? "Design registry" : "Danh sách thiết kế"}">
           ${renderResultsHtml(filtered, state)}
         </section>
@@ -1770,6 +1745,12 @@ export function renderExploreView(
   main.querySelector<HTMLButtonElement>('[data-action="toggle-filters"]')?.addEventListener("click", () => {
     setFiltersOpen(!filtersOpen);
     renderExploreView(main, entries, current, onStateChange);
+  });
+  main.querySelector<HTMLSelectElement>('[data-role="explore-standard"]')?.addEventListener("change", (ev) => {
+    const sel = ev.target;
+    if (sel instanceof HTMLSelectElement) {
+      apply({ ...current, standard: sel.value });
+    }
   });
   for (const button of main.querySelectorAll<HTMLButtonElement>("button[data-filter]")) {
     button.addEventListener("click", () => {
@@ -1805,18 +1786,6 @@ export function renderExploreView(
   main.querySelector<HTMLButtonElement>('[data-action="clear-all-filters"]')?.addEventListener("click", () => {
     apply({ ...initialExploreState(""), sort: current.sort, view: current.view, previewMode: current.previewMode });
   });
-  for (const btn of main.querySelectorAll<HTMLButtonElement>("[data-archee-role-btn]")) {
-    btn.addEventListener("click", () => {
-      const role = btn.getAttribute("data-archee-role-btn") as WorkspaceRoleId | null;
-      if (!role || !VALID_ROLES.has(role)) return;
-      writeWorkspaceRole(role);
-      for (const peer of main.querySelectorAll<HTMLButtonElement>("[data-archee-role-btn]")) {
-        const isOn = peer.getAttribute("data-archee-role-btn") === role;
-        peer.classList.toggle("is-active", isOn);
-        peer.setAttribute("aria-pressed", isOn ? "true" : "false");
-      }
-    });
-  }
   for (const chip of main.querySelectorAll<HTMLButtonElement>("[data-explore-kg-entity]")) {
     chip.addEventListener("click", () => {
       const entityId = chip.getAttribute("data-explore-kg-entity");
@@ -1824,22 +1793,6 @@ export function renderExploreView(
       openKnowledgeGraphDrawer(entityId, "", lang, (href) => {
         window.history.pushState({}, "", href);
         window.dispatchEvent(new PopStateEvent("popstate"));
-      });
-    });
-  }
-  if (main.dataset.intakeDelegated !== "1") {
-    main.dataset.intakeDelegated = "1";
-    main.addEventListener("click", (ev) => {
-      const t = ev.target;
-      if (!(t instanceof Element)) return;
-      const btn = t.closest<HTMLElement>("[data-explore-open-intake]");
-      if (!btn) return;
-      const intakeSlug = btn.getAttribute("data-explore-open-intake") || undefined;
-      const intakeTitle = btn.getAttribute("data-explore-open-intake-title") || undefined;
-      openUniversalIntakeDrawer({
-        slug: intakeSlug,
-        machineTitle: intakeTitle,
-        lang: readUiLang(),
       });
     });
   }

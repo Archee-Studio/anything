@@ -76,9 +76,9 @@ describe("repository details", () => {
   test("renders only the machine's own tabs, including feasibility and video review", () => {
     const html = render(makeRepo());
     expect(html).toContain('data-rv-tab="manufacturing"');
-    expect(html).toContain("Khả thi chế tạo");
+    expect(html).toContain("Chế tạo");
     expect(html).toContain('data-rv-tab="video"');
-    expect(html).toContain("Video review");
+    expect(html).toContain("Video");
     expect(html).toContain("Hỏi Archee về cỗ máy này...");
 
     const machine = SHOWCASE_MACHINES.find((m) => !m.tabs.includes("chem"));
@@ -188,11 +188,11 @@ describe("real machine media rendering", () => {
 
   test("v2 Wave-A renders Role Switcher, banner, Knowledge Graph pills, and Merkle Seal pill", () => {
     const html = renderShowcase("hop-giam-toc-2-cap", "3d");
-    expect(html).toContain("data-archee-role-btn=");
+    expect(html).toContain("data-archee-role-select");
     expect(html).toContain("data-role-banner=");
     expect(html).toContain("data-kg-entity=");
     expect(html).toContain("data-rv-seal-pill");
-    expect(html).toContain("🔒 Seal ");
+    expect(html).toContain("Seal ");
   });
 
   test("v2 Wave-A shows STEP AP214 button on procedural 3D and hides it on 2D-only exams", () => {

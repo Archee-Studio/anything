@@ -127,9 +127,9 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "steam-engine-p0003",
-    title: "Động cơ hơi nước đứng có cơ cấu đảo chiều (InventorWizard P0003 · 1830)",
+    title: "Động cơ hơi nước đứng P0003",
     summary:
-      "Bộ hồ sơ CAD 44 trang (A1 tổng lắp + 43 tờ chi tiết A3) gồm 60 chi tiết thật: thân đế & bánh đà 6 lỗ vành thép sáng/bụng sơn đỏ (Ø82 danh định / Ø93 tỷ lệ) gang đúc, xi-lanh & hộp van sơn xanh máy, đầu chữ thập & gối đỡ đồng thau vàng, piston & van trượt đồng thiếc, đảo chiều Stephenson đồng đỏ, bệ gỗ sồi. / 44-sheet CAD dossier (60 real parts): Cast Iron frame & 6-hole crimson-web flywheel, Machinery Green cylinder/chest, Soft Brass bearing caps with oil-drip holes, inline M5 steam lubrication (no cylinder-top oil cup).",
+      "Gang/đồng · đảo chiều Stephenson · Ø82/93 mm · 60 chi tiết · 44 tờ CAD",
     license: "CERN-OHL-S-2.0",
     verificationTier: "built",
     sourceFormat: "ipt",
@@ -440,9 +440,9 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "stirling-engine-p0006",
-    title: "Động cơ nhiệt Stirling nằm ngang — 90° Gamma (InventorWizard)",
+    title: "Động cơ Stirling ngang 90° Gamma",
     summary:
-      "Bộ hồ sơ CAD 27 trang (A2 tổng lắp mặt cắt A-A/B-B + 26 tờ chi tiết A3) gồm 37 chi tiết chuẩn InventorWizard: xi-lanh trao đổi nhiệt thép không gỉ 7 cánh tản nhiệt, piston dịch chuyển đồng đỏ, đầu chữ thập đồng thau, xi-lanh công tác thép đặt đứng và bánh đà vành thép – may-ơ đỏ.",
+      "Inox 7 cánh tản nhiệt · piston đồng · 37 chi tiết · 27 tờ CAD A2/A3",
     license: "CERN-OHL-S-2.0",
     verificationTier: "built",
     sourceFormat: "ipt",
@@ -720,9 +720,9 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "tang-toi-keo-de3",
-    title: "Tang tời kéo cáp (ME2089 · Dựng trọn bộ từ 1 bản vẽ 2D)",
+    title: "Tang tời kéo cáp ME2089",
     summary:
-      "Dự án cơ khí hoàn chỉnh dựng từ đúng 1 bản vẽ lắp 2D A3 (ME2089 Đề 3): 8 chi tiết thật (Thân & Nắp GX15-32, Trục & Tang C45, Then 5×5×20 TCVN 2261, 2× Ổ bi 6003-Z, Bạc cách CT3, 4× Vít M5×20), mô hình 3D PBR thực tế, kiểm bền, bản vẽ chi tiết và video thực tế.",
+      "Thân GX15-32 · tang C45 Ø100/140 · 2× 6003-Z · then 5×5×20 · TCVN",
     license: "CERN-OHL-S-2.0",
     verificationTier: "built",
     sourceFormat: "dwg",
@@ -981,9 +981,9 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "hop-giam-toc-2-cap",
-    title: "Hộp giảm tốc bánh răng trụ răng nghiêng 2 cấp đồng trục",
+    title: "Hộp giảm tốc 2 cấp đồng trục",
     summary:
-      "Thiết kế chuẩn đồ án Chi tiết máy ME2089: động cơ 7 kW @ 1450 rpm, tỉ số truyền u = 12.6 (a_w = 135 mm), đầy đủ kiểm nghiệm tiếp xúc/uốn ISO 6336, bản vẽ lắp A0 và 2 phương án chế tạo vỏ.",
+      "Răng nghiêng 2 cấp · 7–15 kW · u = 12.6 · a_w = 135 mm · ISO 6336",
     license: "MIT",
     verificationTier: "built",
     sourceFormat: "arc",
@@ -1164,8 +1164,8 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "twin-steam-engine-p0001",
-    title: "Động cơ hơi nước hai xi-lanh đứng có cơ cấu đảo chiều (GOM P0001)",
-    summary: "Hồ sơ CAD 56 trang (A1 tỉ lệ 1:2 + 55× A3) gồm 59 dòng BOM thật (22.687 kg): 2 xi-lanh thép đúc đối xứng, trục khuỷu inox, gối đỡ & đầu chữ thập đồng thau vàng, cơ cấu đảo chiều Stephenson hai cam lệch tâm bằng đồng đỏ, bệ gỗ sồi.",
+    title: "Động cơ hơi nước đứng đôi P0001",
+    summary: "2 xi-lanh thép đúc · đảo chiều Stephenson · 22.7 kg · 59 BOM · 56 tờ",
     license: "CERN-OHL-S-2.0",
     verificationTier: "built",
     sourceFormat: "ipt",
@@ -1471,8 +1471,8 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "factory-twin-steam-p0002",
-    title: "Động cơ hơi nước đôi nằm ngang cho nhà máy (GOM P0002 · 10/10)",
-    summary: "Hồ sơ CAD 48 trang (A2 tổng lắp + 47× A3) gồm 30 dòng BOM thật (9.906 kg): bố trí hai xi-lanh nằm ngang đối xứng hai bên bánh đà thép không gỉ 1.497 kg, ống hơi đồng đỏ M6×0.5 và cơ cấu trục lắc cam lệch tâm.",
+    title: "Động cơ hơi nước đôi ngang P0002",
+    summary: "2 xi-lanh ngang đối xứng · bánh đà inox 1.5 kg · 30 BOM · 48 tờ",
     license: "CERN-OHL-S-2.0",
     verificationTier: "built",
     sourceFormat: "ipt",
@@ -1713,8 +1713,8 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "beam-engine-pump-p0004",
-    title: "Động cơ hơi nước đòn gánh ngang & Bơm ly tâm (GOM P0004)",
-    summary: "Hồ sơ CAD 44 trang (A1 tổng lắp + 43× A3) gồm 51 dòng BOM thật (10.645 kg): động cơ hơi nước kiểu đòn gánh ngang (walking beam) kéo bơm ly tâm thông qua bộ truyền puly – dây đai thang.",
+    title: "Động cơ đòn gánh & bơm ly tâm P0004",
+    summary: "Hơi nước walking beam · đai thang V-belt · 10.6 kg · 51 BOM · 44 tờ",
     license: "CERN-OHL-S-2.0",
     verificationTier: "built",
     sourceFormat: "ipt",
@@ -1975,8 +1975,8 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "vertical-stirling-p0005",
-    title: "Động cơ Stirling đứng có chụp thủy tinh đôi (GOM P0005)",
-    summary: "Hồ sơ CAD 32 trang (A2 tỉ lệ 1:1 + 31× A3) gồm 39 dòng BOM thật: cấu hình Stirling đứng dùng chụp thủy tinh đôi (Inner + Outer Heater Dome) để quan sát trực tiếp piston dịch chuyển, đế thép không gỉ và trụ gỗ sồi.",
+    title: "Động cơ Stirling đứng P0005",
+    summary: "Chụp thủy tinh đôi · đế inox & gỗ sồi · 39 BOM · 32 tờ CAD A2/A3",
     license: "CERN-OHL-S-2.0",
     verificationTier: "built",
     sourceFormat: "ipt",
@@ -2198,8 +2198,8 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "radial-pneumatic-p0007",
-    title: "Động cơ khí nén 6 xi-lanh hình sao (Radial · GOM P0007)",
-    summary: "Hồ sơ CAD 24 trang (A2 tỉ lệ 1:2 + 23× A3) gồm 27 dòng BOM thật (11.85 kg): 6 xi-lanh nhôm Aluminum-6061 bố trí hình sao đều 60°, các-te nhôm gia công CNC, 3× ổ bi SKF 6001 và van phân phối khí nén quay.",
+    title: "Động cơ khí nén hình sao 6 xi-lanh",
+    summary: "Nhôm 6061 · 6 xi-lanh 60° · 3× SKF 6001 · 11.9 kg · 27 BOM · 24 tờ",
     license: "CERN-OHL-S-2.0",
     verificationTier: "built",
     sourceFormat: "ipt",
@@ -2436,8 +2436,8 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "toggle-clamp-p0008",
-    title: "Đồ gá kẹp cơ khí bằng tay 0–75 mm (Toggle Clamp · GOM P0008)",
-    summary: "Hồ sơ CAD 11 trang (A3 tỉ lệ 1:1 + 10 tờ chi tiết) gồm 14 dòng BOM thật (0.528 kg): cơ cấu đòn bẩy 4 khâu qua điểm chết tự hãm (over-center toggle) dùng cho đồ gá hàn, khoan, phay với hành trình kẹp 0–75 mm.",
+    title: "Đồ gá kẹp nhanh Toggle Clamp P0008",
+    summary: "Cơ cấu 4 khâu tự hãm · kẹp 0–75 mm · 0.53 kg · 14 BOM · 11 tờ A3",
     license: "CERN-OHL-S-2.0",
     verificationTier: "built",
     sourceFormat: "ipt",
@@ -2631,8 +2631,8 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "de2-hk241-gearbox",
-    title: "Hộp giảm tốc một cấp (Đề cuối kỳ ME2089 HK241 — Đề 2)",
-    summary: "Đáp án chính thức A3 PDF/DWG + đề thi gốc ngày 17/12/2024 (HCMUT ME2089): 15 dòng BOM thật, cặp bánh răng trụ thẳng m=2 (Z₁=20 liền trục, Z₂=60), tỉ số truyền u=3.0, khoảng cách trục A=80 +0.1/0 mm. Chỉ giữ chế độ 2D vì đề gốc chỉ có 1 hình cắt dọc (không tự đoán 3D). / Official A3 PDF/DWG + exam sheet (17/12/2024): 15 real BOM items, spur gear pair m=2 (Z₁=20, Z₂=60), u=3.0, A=80 +0.1/0 mm. Intentionally 2D-only: source sheet gives a single section view (no guessed 3D).",
+    title: "Hộp giảm tốc 1 cấp ME2089 HK241",
+    summary: "Bánh răng trụ m=2 · Z₁=20, Z₂=60 · u=3.0 · A=80 mm · 15 BOM · 2D",
     license: "CC-BY-4.0",
     verificationTier: "built",
     sourceFormat: "dwg",
@@ -2867,8 +2867,8 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "me2089-no01-bearing",
-    title: "Cụm trục – ổ bi 206 – bánh răng (Đề No.01 ME2089 HK242)",
-    summary: "Đáp án chính thức A3 PDF/DWG + đề thi gốc ngày 17/05/2025 (HCMUT ME2089): 12 dòng BOM thật, ổ bi đỡ 206 (30×62×16), phớt 28×45×8, bánh răng m=4, Z=25 (b=30), then bằng 6×6×22 và mặt cắt A-A tỉ lệ 2:1. Chỉ giữ chế độ 2D vì đề gốc chỉ có 1 hình cắt dọc cục bộ (không tự đoán 3D). / Official A3 PDF/DWG + exam sheet (17/05/2025): 12 real BOM items, 206 bearing, 28×45×8 seal, gear m=4 Z=25 (b=30), 6×6×22 key & Section A-A (2:1). Intentionally 2D-only: source sheet gives a single section view (no guessed 3D).",
+    title: "Cụm trục ổ bi 206 ME2089 HK242",
+    summary: "Ổ bi 206 · phớt 28×45×8 · m=4, Z=25 · then 6×6×22 · 12 BOM · 2D",
     license: "CC-BY-4.0",
     verificationTier: "built",
     sourceFormat: "dwg",
@@ -3077,8 +3077,8 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "hk251-worm-shaft",
-    title: "Cụm trục vít – ổ 208 & 7208 (Đáp án HK.251 — Thầy Khánh Đạt)",
-    summary: "Đáp án chính thức VN & EN của Thầy Thân Trọng Khánh Đạt (HCMUT ME2089 HK.251 · 11-11): 10 dòng BOM thật, trục vít m=4 Z=25 nhịp ổ 146 mm, 2× ổ đũa côn 7208 lắp chữ O (DB) bên trái + 1× ổ bi đỡ 208 bên phải, đai ốc & vòng đệm hãm M35, phớt 28-45-8, ren ngoài M14 và trọn bộ THANG CHẤM 11 MỤC (10.0 điểm). Chỉ giữ chế độ 2D vì bản vẽ đáp án chỉ có 1 hình cắt dọc (không tự đoán 3D). / Official VN & EN answer key (ME2089 HK.251): 10 BOM items, worm shaft (m=4, Z=25 VN / q=16 EN), 146 mm span, 2× Bearing 7208 back-to-back (DB/O) on left fixed support + 1× Bearing 208 on right floating support, M35 locknut & lock washer, 28-45-8 oil seal, M14 thread, 11-item rubric (10.0 pts). Intentionally 2D-only: source sheet gives a single section view (no guessed 3D).",
+    title: "Cụm trục vít ổ 208 & 7208 HK251",
+    summary: "Trục vít m=4, Z=25 · nhịp 146 mm · 2×7208 + 208 · M35 · 10 BOM · 2D",
     license: "CC-BY-4.0",
     verificationTier: "built",
     sourceFormat: "pdf",
@@ -3349,8 +3349,8 @@ export const SHOWCASE_MACHINES: readonly MachineProfile[] = [
   {
     owner: "archee",
     slug: "me2090-tuan44-coupling",
-    title: "Khớp nối đĩa Ø140 & Bộ truyền bánh răng/trục vít (Tuần 44 — Thầy Thịnh)",
-    summary: "Bài tập lắp & chi tiết ME2090 Tuần 44 của Thầy Nguyễn Vũ Thịnh (HCMUT): 16 dòng BOM thật. Mô hình 3D chỉ dựng thuần Bài 3 — Khớp nối đĩa cứng Ø140 (có đủ đa hình chiếu + hình chiếu trục đo \"MÔ HÌNH THAM KHẢO\" trên tuan44-lap.png; không bịa gối đỡ ngoài, không ghép bánh răng Bài 4b lên trục 3D). Các ghi chú Bài 4 (bánh răng nón, trục vít & bánh răng trụ a₁=67.04, a₂=102.00) chỉ gắn với tờ bản vẽ 2D gốc. / ME2090 Week 44 assignment (16 BOM rows). The 3D model renders ONLY the fully determined Bài 3 Ø140 Flanged Rigid Coupling (full multi-view + 3D isometric reference on tuan44-lap.png; no invented stands or stitched Bài 4b gear). Bài 4 notes stay strictly on the 2D sheets.",
+    title: "Khớp nối trục bích Ø140",
+    summary: "Khớp nối bích thép C45 · lỗ Ø40k6 · 6 bu-lông M10 · ME2090 Bài 3",
     license: "CC-BY-4.0",
     verificationTier: "built",
     sourceFormat: "pdf",

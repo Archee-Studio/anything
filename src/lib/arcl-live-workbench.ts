@@ -104,8 +104,8 @@ function buildPresets(profile: MachineProfile, kind: ArclWorkbenchKind): ArclPre
     return [
       {
         id: "7kw",
-        labelVi: "7 kW (Baseline)",
-        labelEn: "7 kW (Baseline)",
+        labelVi: "7 kW",
+        labelEn: "7 kW",
         tone: "normal",
         autoScale: true,
         values: {
@@ -148,8 +148,8 @@ function buildPresets(profile: MachineProfile, kind: ArclWorkbenchKind): ArclPre
       },
       {
         id: "15kw",
-        labelVi: "15 kW (Heavy Duty)",
-        labelEn: "15 kW (Heavy Duty)",
+        labelVi: "15 kW",
+        labelEn: "15 kW",
         tone: "heavy",
         autoScale: true,
         values: {
@@ -170,8 +170,8 @@ function buildPresets(profile: MachineProfile, kind: ArclWorkbenchKind): ArclPre
       },
       {
         id: "22kw",
-        labelVi: "22 kW (Overload · FAIL)",
-        labelEn: "22 kW (Overload · FAIL)",
+        labelVi: "22 kW (Overload)",
+        labelEn: "22 kW (Overload)",
         tone: "overload",
         autoScale: false,
         values: {
@@ -197,8 +197,8 @@ function buildPresets(profile: MachineProfile, kind: ArclWorkbenchKind): ArclPre
     return [
       {
         id: "d40",
-        labelVi: "Ø40 · 250 N·m (Bài 3)",
-        labelEn: "Ø40 · 250 N·m (Ex 3)",
+        labelVi: "Ø40 · 250 N·m",
+        labelEn: "Ø40 · 250 N·m",
         tone: "normal",
         autoScale: true,
         values: {
@@ -231,8 +231,8 @@ function buildPresets(profile: MachineProfile, kind: ArclWorkbenchKind): ArclPre
       },
       {
         id: "d60",
-        labelVi: "Ø60 · 950 N·m (Overload)",
-        labelEn: "Ø60 · 950 N·m (Overload)",
+        labelVi: "Ø60 · 950 N·m",
+        labelEn: "Ø60 · 950 N·m",
         tone: "overload",
         autoScale: false,
         values: {
@@ -253,8 +253,8 @@ function buildPresets(profile: MachineProfile, kind: ArclWorkbenchKind): ArclPre
     return [
       {
         id: "50kg",
-        labelVi: "50 kg (Baseline)",
-        labelEn: "50 kg (Baseline)",
+        labelVi: "50 kg",
+        labelEn: "50 kg",
         tone: "normal",
         autoScale: true,
         values: {
@@ -285,8 +285,8 @@ function buildPresets(profile: MachineProfile, kind: ArclWorkbenchKind): ArclPre
       },
       {
         id: "180kg",
-        labelVi: "180 kg (Overload)",
-        labelEn: "180 kg (Overload)",
+        labelVi: "180 kg",
+        labelEn: "180 kg",
         tone: "overload",
         autoScale: false,
         values: {
@@ -489,12 +489,8 @@ function computeGearboxSvg(
   const stressColor = isFail ? "var(--danger)" : sigmaH > 505 ? "var(--warn)" : "var(--success)";
   const accent = isFail ? "var(--danger)" : "var(--primary)";
   const statusTag = isFail
-    ? lang === "vi"
-      ? "⚠ QUÁ TẢI ISO 6336"
-      : "⚠ ISO 6336 OVERLOAD"
-    : lang === "vi"
-      ? "✓ ĐẠT BỀN"
-      : "✓ WITHIN LIMIT";
+    ? "OVERLOAD"
+    : "PASS";
 
   return `
     <svg class="awb-svg" viewBox="0 0 390 276" role="img" aria-label="Gearbox parametric cross-section">
@@ -611,7 +607,7 @@ function computeCouplingSvg(
       </defs>
       <rect width="390" height="250" fill="url(#awb-grid-c)" />
       <text x="14" y="20" class="awb-svg-title">${escapeHtml(lang === "vi" ? "MẶT BÍCH KHỚP NỐI TRỤC ĐĨA" : "FLANGED COUPLING END VIEW")}</text>
-      <text x="376" y="20" text-anchor="end" class="awb-svg-badge" fill="${stressColor}">${isFail ? "⚠ BOLT SHEAR FAIL" : "✓ BOLTS OK"} · ${tauBolt.toFixed(0)} MPa</text>
+      <text x="376" y="20" text-anchor="end" class="awb-svg-badge" fill="${stressColor}">${isFail ? "OVERLOAD" : "PASS"} · ${tauBolt.toFixed(0)} MPa</text>
 
       <!-- Outer flange -->
       <circle cx="${cx}" cy="${cy}" r="${rFlange.toFixed(1)}" fill="var(--surface)" fill-opacity="0.82" stroke="${isFail ? "var(--danger)" : "var(--fg)"}" stroke-width="1.6" />
@@ -666,7 +662,7 @@ function computeWinchSvg(
       </defs>
       <rect width="390" height="250" fill="url(#awb-grid-w)" />
       <text x="14" y="20" class="awb-svg-title">${escapeHtml(lang === "vi" ? "TRỐNG TỜI & CÁP TẢI THAM SỐ" : "PARAMETRIC WINCH DRUM & CABLE")}</text>
-      <text x="376" y="20" text-anchor="end" class="awb-svg-badge" fill="${statusColor}">${isFail ? "⚠ ROPE SF FAIL" : "✓ SF OK"} · S=${safetyFactor.toFixed(1)}</text>
+      <text x="376" y="20" text-anchor="end" class="awb-svg-badge" fill="${statusColor}">${isFail ? "FAIL" : "PASS"} · S=${safetyFactor.toFixed(1)}</text>
 
       <!-- Drum flanges & body -->
       <rect x="${(cx - wDrum / 2 - 8).toFixed(1)}" y="${(cy - rDrum - 9).toFixed(1)}" width="8" height="${(rDrum * 2 + 18).toFixed(1)}" rx="2" fill="var(--surface-elev)" stroke="var(--fg)" stroke-width="1.2" />
@@ -832,14 +828,14 @@ function evaluateState(
           labelVi: "Ứng suất tiếp xúc σH",
           labelEn: "Contact stress σH",
           value: `${Math.round(sigmaH)} MPa`,
-          sub: hFail ? "Limit 560 MPa · ⚠ FAIL" : "Limit 560 MPa (42CrMo4)",
+          sub: hFail ? "Limit 560 MPa · FAIL" : "Limit 560 MPa (42CrMo4)",
           status: hFail ? "fail" : sigmaH > 505 ? "warn" : "pass",
         },
         {
           labelVi: "Ứng suất uốn σF",
           labelEn: "Bending stress σF",
           value: `${Math.round(sigmaF)} MPa`,
-          sub: fFail ? "Limit 215 MPa · ⚠ FAIL" : "Limit 215 MPa",
+          sub: fFail ? "Limit 215 MPa · FAIL" : "Limit 215 MPa",
           status: fFail ? "fail" : sigmaF > 190 ? "warn" : "pass",
         },
         {
@@ -920,7 +916,7 @@ function evaluateState(
         { labelVi: "Mô-men xoắn T", labelEn: "Torque T", value: `${Math.round(torque)} N·m`, sub: `${boltCount}× M${Math.round(boltD)}`, status: "neutral" },
         { labelVi: "Đường kính trục Ød", labelEn: "Shaft bore Ød", value: `Ø${Math.round(dShaft)} mm`, sub: `ØD = ${Math.round(dFlange)} mm`, status: "neutral" },
         { labelVi: "Vòng chia ØD0", labelEn: "Bolt circle ØD0", value: `Ø${Math.round(d0)} mm`, sub: "PCD flange", status: "neutral" },
-        { labelVi: "Cắt bu-lông τ_b", labelEn: "Bolt shear τ_b", value: `${tauBolt.toFixed(1)} MPa`, sub: tauBolt > 95 ? "Limit 95 MPa · ⚠ FAIL" : "Limit 95 MPa", status: tauBolt > 95 ? "fail" : tauBolt > 78 ? "warn" : "pass" },
+        { labelVi: "Cắt bu-lông τ_b", labelEn: "Bolt shear τ_b", value: `${tauBolt.toFixed(1)} MPa`, sub: tauBolt > 95 ? "Limit 95 MPa · FAIL" : "Limit 95 MPa", status: tauBolt > 95 ? "fail" : tauBolt > 78 ? "warn" : "pass" },
         { labelVi: "Xoắn trục τ_s", labelEn: "Shaft torsion τ_s", value: `${tauShaft.toFixed(1)} MPa`, sub: "Limit 80 MPa (C45)", status: tauShaft > 80 ? "fail" : tauShaft > 65 ? "warn" : "pass" },
         { labelVi: "Khối lượng / Giá", labelEn: "Mass / Est. cost", value: `${massKg.toFixed(1)} kg`, sub: `~${costM.toFixed(2)}M VND`, status: "neutral" },
       ],
@@ -979,7 +975,7 @@ function evaluateState(
         { labelVi: "Lực căng cáp F", labelEn: "Cable tension F", value: `${forceN.toFixed(0)} N`, sub: `m = ${Math.round(loadKg)} kg`, status: "neutral" },
         { labelVi: "Mô-men trống T_d", labelEn: "Drum torque T_d", value: `${drumTorque.toFixed(1)} N·m`, sub: `Motor ${motorTorque.toFixed(1)} N·m`, status: "neutral" },
         { labelVi: "Đường kính cáp", labelEn: "Rope diameter", value: `Ø${ropeD.toFixed(1)} mm`, sub: `ØD = ${Math.round(drumD)} mm`, status: "neutral" },
-        { labelVi: "Hệ số an toàn SF", labelEn: "Safety factor SF", value: `${sf.toFixed(2)}×`, sub: isFail ? "Min 3.5× · ⚠ FAIL" : "Min 3.5× (TCVN)", status: isFail ? "fail" : isWarn ? "warn" : "pass" },
+        { labelVi: "Hệ số an toàn SF", labelEn: "Safety factor SF", value: `${sf.toFixed(2)}×`, sub: isFail ? "Min 3.5× · FAIL" : "Min 3.5× (TCVN)", status: isFail ? "fail" : isWarn ? "warn" : "pass" },
         { labelVi: "Chiều dài trống L", labelEn: "Drum length L", value: `${Math.round(drumLen)} mm`, sub: `u = ${ratio.toFixed(1)}`, status: "neutral" },
         { labelVi: "Khối lượng / Giá", labelEn: "Mass / Est. cost", value: `${massKg.toFixed(1)} kg`, sub: `~${costM.toFixed(2)}M VND`, status: "neutral" },
       ],
@@ -1035,7 +1031,7 @@ function evaluateState(
       { labelVi: "Hệ số tải", labelEn: "Load factor", value: `${loadFactor.toFixed(2)}×`, sub: "vs baseline 1.0×", status: "neutral" },
       { labelVi: "Bao hình (L×W×H)", labelEn: "Envelope (L×W×H)", value: `${Math.round(lengthMm)}×${Math.round(widthMm)}`, sub: `H = ${Math.round(heightMm)} mm`, status: "neutral" },
       { labelVi: "Chế độ hình học", labelEn: "Geometry mode", value: is2dOnly ? "2D_ONLY" : "3D_PARAM", sub: is2dOnly ? "No guessed 3D" : "Full envelope", status: is2dOnly ? "warn" : "pass" },
-      { labelVi: "Chỉ số ứng suất", labelEn: "Stress index", value: `${(stressRatio * 100).toFixed(0)}%`, sub: isFail ? "Limit 175% · ⚠ FAIL" : "Limit 175%", status: isFail ? "fail" : isWarn ? "warn" : "pass" },
+      { labelVi: "Chỉ số ứng suất", labelEn: "Stress index", value: `${(stressRatio * 100).toFixed(0)}%`, sub: isFail ? "Limit 175% · FAIL" : "Limit 175%", status: isFail ? "fail" : isWarn ? "warn" : "pass" },
       { labelVi: "Khối lượng ước tính", labelEn: "Est. mass", value: `${estMass.toFixed(1)} kg`, sub: `Base ${baseMass.toFixed(1)} kg`, status: "neutral" },
       { labelVi: "Chi phí ước tính", labelEn: "Est. cost", value: `~${costM.toFixed(1)}M`, sub: "VND (tham khảo)", status: "neutral" },
     ],
@@ -1220,7 +1216,7 @@ function injectStyles(): void {
     .awb-pane-head {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 8px;
       font: 500 11.5px/1.2 var(--sans);
       color: var(--muted);
@@ -1448,15 +1444,14 @@ export function renderArclWorkbenchHtml(profile: MachineProfile, lang: "vi" | "e
 
   const footerNote =
     lang === "vi"
-      ? "Bộ giải tham số tất định phía trình duyệt · Nhân B-Rep/STEP đầy đủ chạy qua Arc / Archee Studio."
-      : "Client-side deterministic parametric solver · Full B-Rep/STEP kernel runs via Arc / Archee Studio.";
+      ? "Bộ giải tham số cục bộ · B-Rep đầy đủ trong Studio"
+      : "Client parametric solver · Full B-Rep in Studio";
 
   return `
     <section class="awb-root" data-awb-root="${escapeHtml(profile.slug)}" data-awb-lang="${lang}">
       <div class="awb-header">
         <div class="awb-title-group">
           <span class="awb-file-pill">${escapeHtml(profile.slug)}.arcl</span>
-          <span class="awb-sub">${escapeHtml(lang === "vi" ? "Sửa văn bản → cập nhật bản vẽ, ứng suất & khối lượng tức thì" : "Edit text → live geometry, stress & mass propagation")}</span>
         </div>
         <div class="awb-actions">
           <button type="button" class="awb-btn" data-awb-action="reset">${lang === "vi" ? "Đặt lại" : "Reset"}</button>
@@ -1473,7 +1468,6 @@ export function renderArclWorkbenchHtml(profile: MachineProfile, lang: "vi" | "e
       <div class="awb-grid">
         <div class="awb-left">
           <div class="awb-pane-head">
-            <span>${escapeHtml(lang === "vi" ? "Mã nguồn .arcl (sửa trực tiếp)" : "Editable .arcl source")}</span>
             <label class="awb-toggle">
               <input type="checkbox" data-awb-autoscale checked />
               <span>${lang === "vi" ? "Auto-scale geometry" : "Auto-scale geometry"}</span>
@@ -1574,7 +1568,7 @@ export function bindArclWorkbench(
     const prev = copyBtn.textContent;
     if (navigator.clipboard?.writeText) {
       void navigator.clipboard.writeText(text).then(() => {
-        copyBtn.textContent = lang === "vi" ? "Đã chép ✓" : "Copied ✓";
+        copyBtn.textContent = lang === "vi" ? "Đã chép" : "Copied";
         window.setTimeout(() => {
           copyBtn.textContent = prev;
         }, 1200);

@@ -786,8 +786,8 @@ export function renderUnifiedSourcesMiniStripHtml(slug: string, lang: "vi" | "en
   const items = getUnifiedSources(slug);
   const uniqueKinds = KIND_ORDER.filter((k) => items.some((it) => it.kind === k));
   const prefix = lang === "vi" ? "Nguồn:" : "Sources:";
-  const cta = lang === "vi" ? "+ Gom link" : "+ Unify URL";
-  const emptyText = lang === "vi" ? "Chưa gắn link ngoài" : "No linked silos yet";
+  const cta = "+ Link";
+  const emptyText = lang === "vi" ? "Chưa có link" : "None";
 
   const kindsHtml = uniqueKinds.length
     ? uniqueKinds
@@ -1244,20 +1244,20 @@ export function openUniversalIntakeDrawer(opts: {
     isVi ? "Gom link kỹ thuật vào một nơi" : "Universal Engineering Intake",
   );
 
-  const title = isVi ? "Gom nguồn kỹ thuật" : "Unify Engineering Sources";
+  const title = isVi ? "Gom nguồn link" : "Import link";
   const subtitle = opts.machineTitle
     ? `${opts.machineTitle}`
     : slug
       ? slug
       : isVi
-        ? "Bản nháp cộng đồng (lưu cục bộ trên trình duyệt)"
-        : "Community drafts (saved locally in this browser)";
+        ? "Lưu cục bộ trên trình duyệt"
+        : "Saved locally in browser";
   const placeholder = isVi
-    ? "Dán link GitHub, GrabCAD, Onshape, YouTube, ArXiv, MATLAB, SKF, Drive…"
-    : "Paste any GitHub, GrabCAD, Onshape, YouTube, ArXiv, MATLAB, SKF, or Drive URL…";
+    ? "Dán URL từ GitHub, GrabCAD, YouTube, ArXiv, MATLAB hoặc SKF"
+    : "Paste URL from GitHub, GrabCAD, YouTube, ArXiv, MATLAB, or SKF";
   const labelPlaceholder = isVi
-    ? "Tên hiển thị tùy chọn (bỏ trống để tự nhận diện)"
-    : "Optional custom label (leave blank to auto-name)";
+    ? "Nhãn tùy chọn"
+    : "Optional label";
 
   overlay.innerHTML = `
     <div class="ai-drawer">
@@ -1289,11 +1289,9 @@ export function openUniversalIntakeDrawer(opts: {
           hidden
         />
         <div class="ai-preview-row">
-          <div data-ai-preview class="ai-hint">
-            ${isVi ? "Tự nhận diện nền tảng & phân luồng tab" : "Auto-detects platform & routes to target tab"}
-          </div>
+          <div data-ai-preview class="ai-hint"></div>
           <button type="submit" class="ai-add-btn" data-ai-add disabled>
-            ${isVi ? "+ Thêm vào Hub" : "+ Add to Hub"}
+            ${isVi ? "+ Thêm" : "+ Add"}
           </button>
         </div>
       </form>
@@ -1303,7 +1301,7 @@ export function openUniversalIntakeDrawer(opts: {
       <div class="ai-footer">
         <span class="ai-count" data-ai-count>0</span>
         <button type="button" class="ai-copy-btn" data-ai-copy>
-          ${isVi ? "Sao chép JSON Hub" : "Copy Unified Hub JSON"}
+          ${isVi ? "Sao chép JSON" : "Copy JSON"}
         </button>
       </div>
     </div>
@@ -1326,8 +1324,8 @@ export function openUniversalIntakeDrawer(opts: {
     if (items.length === 0) {
       listEl.innerHTML = `<div class="ai-empty">${
         isVi
-          ? "Chưa có nguồn nào. Dán một liên kết kỹ thuật ở trên để gom về đúng tab."
-          : "No unified sources yet. Paste an engineering URL above to route it cleanly."
+          ? "Chưa có nguồn nào."
+          : "No links yet."
       }</div>`;
       return;
     }
@@ -1384,9 +1382,7 @@ export function openUniversalIntakeDrawer(opts: {
     const val = inputEl.value.trim();
     if (!val) {
       previewEl.className = "ai-hint";
-      previewEl.textContent = isVi
-        ? "Tự nhận diện nền tảng & phân luồng tab"
-        : "Auto-detects platform & routes to target tab";
+      previewEl.textContent = "";
       addBtn.disabled = true;
       labelEl.hidden = true;
       return;
@@ -1467,7 +1463,7 @@ export function openUniversalIntakeDrawer(opts: {
           ta.remove();
         }
         const prev = copyBtn.textContent;
-        copyBtn.textContent = isVi ? "Đã sao chép ✓" : "Copied ✓";
+        copyBtn.textContent = isVi ? "Đã sao chép" : "Copied";
         window.setTimeout(() => {
           copyBtn.textContent = prev;
         }, 1600);

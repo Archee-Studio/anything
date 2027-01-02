@@ -373,22 +373,48 @@ function studyLabel(id: CaeStudyId, lang: UiLang): string {
   return lang === "en" ? en[id] : vi[id];
 }
 
+const EN_MACHINE_TITLES: Readonly<Record<string, string>> = {
+  "hop-giam-toc-2-cap": "2-Stage Coaxial Helical Gearbox",
+  "me2090-tuan44-coupling": "Ø140 Flanged Rigid Coupling (ME2090 Week 44)",
+  "tang-toi-keo-de3": "Cable Winch Drum (ME2089)",
+  "steam-engine-p0003": "Vertical Reversing Steam Engine (P0003)",
+  "beam-engine-pump-p0004": "Beam Steam Engine & Centrifugal Pump (P0004)",
+  "twin-steam-engine-p0001": "Twin Vertical Steam Engine (P0001)",
+  "factory-twin-steam-p0002": "Horizontal Factory Twin Steam Engine (P0002)",
+  "stirling-engine-p0005": "Vertical Glass-Dome Stirling Engine (P0005)",
+  "radial-air-engine-p0007": "6-Cylinder Radial Air Engine (P0007)",
+  "toggle-clamp-p0008": "Manual Toggle Clamp 0–75 mm (P0008)",
+  "de2-hk241-gearbox": "Single-Stage Gearbox (ME2089 HK241)",
+  "me2089-no01-bearing": "Shaft–Bearing 206–Gear Assembly (ME2089 HK242)",
+  "hk251-worm-shaft": "Worm Shaft–Bearing 208/7208 Assembly (HK251)",
+};
+
+function displayMachineTitle(profile: MachineProfile, lang: UiLang): string {
+  if (lang !== "en") return profile.title;
+  const mapped = EN_MACHINE_TITLES[profile.slug];
+  if (mapped) return mapped;
+  for (let i = 0; i < profile.title.length; i++) {
+    if (profile.title.charCodeAt(i) > 127) return profile.slug.replace(/-/g, " ");
+  }
+  return profile.title;
+}
+
 function studySub(id: CaeStudyId, lang: UiLang): string {
   const vi: Record<CaeStudyId, string> = {
-    mbd: "Adams / Motion",
+    mbd: "Động học / Động lực",
     fea: "Ứng suất kết cấu",
     modal: "δ & Tần số riêng",
     thermal: "Trường °C & Dầu văng",
     fatigue: "Tuổi thọ bánh răng",
-    control: "Simulink / PID",
+    control: "PID vòng kín",
   };
   const en: Record<CaeStudyId, string> = {
-    mbd: "Adams / Motion",
+    mbd: "Kinematics / Dynamics",
     fea: "Structural Stress",
     modal: "δ & Eigenmodes",
     thermal: "°C Field & Splash",
     fatigue: "ISO 6336 Life",
-    control: "Simulink / PID",
+    control: "Closed-Loop PID",
   };
   return lang === "en" ? en[id] : vi[id];
 }
@@ -462,7 +488,7 @@ export function renderCaeWorkbenchHtml(profile: MachineProfile): string {
         <span class="cae-badge-solver">ARCHEE CAE</span>
         <div class="cae-title-wrap">
           <h3>${h(lang === "en" ? "Multi-Physics Simulation Workbench" : "Phòng thí nghiệm mô phỏng đa vật lý CAE")}</h3>
-          <p>${h(lang === "en" ? `${profile.title} · Ansys / NX / Adams-grade real-time solvers` : `${profile.title} · Bộ giải thời gian thực chuẩn Ansys / NX / Adams`)}</p>
+          <p>${h(lang === "en" ? `${displayMachineTitle(profile, lang)} · Parametric multi-physics solver` : `${profile.title} · Bộ giải đa vật lý tham số`)}</p>
         </div>
       </div>
       <div class="cae-top-actions">
@@ -487,7 +513,7 @@ export function renderCaeWorkbenchHtml(profile: MachineProfile): string {
             <span class="cae-canvas-title" data-cae-title>1 · ${h(studyLabel("mbd", lang))} — 4A132S4Y3 → Coupling → Gearbox z₁–z₄ → Chain → Conveyor</span>
             <div class="cae-canvas-head-right">
               <button type="button" class="cae-mini-btn" data-cae-shock aria-pressed="false" title="Toggle transient shock load">
-                ⚡ ${h(lang === "en" ? "Shock Load +65%" : "Va đập tải +65%")}
+                ${h(lang === "en" ? "Shock Load +65%" : "Va đập tải +65%")}
               </button>
               <button type="button" class="cae-mini-btn" data-cae-ramp aria-pressed="false" title="Replay startup ramp">
                 ↗ ${h(lang === "en" ? "Startup Ramp" : "Khởi động có tải")}
@@ -644,7 +670,7 @@ export function renderCaeWorkbenchHtml(profile: MachineProfile): string {
           <dl>
             <div><dt>${h(lang === "en" ? "Gear Ratio" : "Tỷ số truyền")}</dt><dd>u = ${U_GB.toFixed(2)} (×${U_CHAIN.toFixed(1)})</dd></div>
             <div><dt>${h(lang === "en" ? "Teeth z₁–z₄" : "Số răng z₁–z₄")}</dt><dd>${Z1}/${Z2} · ${Z3}/${Z4}</dd></div>
-            <div><dt>${h(lang === "en" ? "Residual" : "Sai số hội tụ")}</dt><dd data-cae-meta-res>1.00e-6 ✓</dd></div>
+            <div><dt>${h(lang === "en" ? "Residual" : "Sai số hội tụ")}</dt><dd data-cae-meta-res>1.00e-6 OK</dd></div>
             <div><dt>${h(lang === "en" ? "Status" : "Trạng thái")}</dt><dd data-cae-meta-time>${h(lang === "en" ? "Ready" : "Sẵn sàng")}</dd></div>
           </dl>
         </div>
@@ -1340,8 +1366,8 @@ export function mountCaeWorkbench(root: HTMLElement, profile: MachineProfile): (
       ctx!.textAlign = "left";
       ctx!.fillText(
         state.shockLoad
-          ? "⚡ TRANSIENT SHOCK LOAD ACTIVE"
-          : `↗ STARTUP RAMP ${(ramp * 100).toFixed(0)}%`,
+          ? "TRANSIENT SHOCK LOAD ACTIVE"
+          : `STARTUP RAMP ${(ramp * 100).toFixed(0)}%`,
         24,
         31,
       );
@@ -1855,7 +1881,7 @@ export function mountCaeWorkbench(root: HTMLElement, profile: MachineProfile): (
       ctx!.fillStyle = "#fdba74";
       ctx!.font = "700 10px ui-monospace, SFMono-Regular, monospace";
       ctx!.textAlign = "left";
-      ctx!.fillText(`⚡ T_dist @ ${ctrl.tDisturb.toFixed(2)} s`, dx + 6, padT + 14);
+      ctx!.fillText(`T_dist @ ${ctrl.tDisturb.toFixed(2)} s`, dx + 6, padT + 14);
     }
 
     // Secondary curve: Control torque/current u(t)
@@ -2137,8 +2163,8 @@ export function mountCaeWorkbench(root: HTMLElement, profile: MachineProfile): (
         if (solveTimer) clearInterval(solveTimer);
         solveTimer = null;
         state.solving = false;
-        state.lastSolvedAt = lang === "en" ? "Converged ✓" : "Đã hội tụ ✓";
-        if (metaResEl) metaResEl.textContent = "1.00e-6 ✓";
+        state.lastSolvedAt = lang === "en" ? "Converged" : "Đã hội tụ";
+        if (metaResEl) metaResEl.textContent = "1.00e-6 OK";
         setTimeout(() => {
           if (solverOverlayEl) solverOverlayEl.hidden = true;
         }, 280);
@@ -2284,6 +2310,7 @@ export function mountCaeWorkbench(root: HTMLElement, profile: MachineProfile): (
   histV.fill(initM.beltSpeedMs);
 
   syncUi();
+  if (hoverPos) hoverPos = null;
   rafId = window.requestAnimationFrame(tick);
 
   return (): void => {
