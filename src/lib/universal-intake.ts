@@ -274,6 +274,8 @@ export function classifyEngineeringSource(
     host === "grabcad.com" ||
     host === "cad.onshape.com" ||
     host === "printables.com" ||
+    host === "makerworld.com" ||
+    host === "thangs.com" ||
     host === "thingiverse.com" ||
     host === "inventorwizard.nl" ||
     host === "traceparts.com" ||
@@ -311,6 +313,28 @@ export function classifyEngineeringSource(
         url: fullUrl,
         label: `Printables · ${titleFromSlug(modelSeg)}`,
         provider: "Printables",
+        identifier: modelSeg,
+        targetTab: "3d",
+      };
+    }
+    if (host === "makerworld.com") {
+      const modelSeg = parts.find((p) => /^\d+/.test(p)) || parts[parts.length - 1] || "model";
+      return {
+        kind: "cad",
+        url: fullUrl,
+        label: `MakerWorld · ${titleFromSlug(modelSeg)}`,
+        provider: "MakerWorld",
+        identifier: modelSeg,
+        targetTab: "3d",
+      };
+    }
+    if (host === "thangs.com") {
+      const modelSeg = parts[parts.length - 1] || "model";
+      return {
+        kind: "cad",
+        url: fullUrl,
+        label: `Thangs · ${titleFromSlug(modelSeg)}`,
+        provider: "Thangs",
         identifier: modelSeg,
         targetTab: "3d",
       };
@@ -624,6 +648,34 @@ const SEEDED_PROVENANCE_META: Readonly<
       provider: "HCMUT LMS",
       identifier: "ME2090-Tuan44",
       targetTab: "2d",
+    },
+  ],
+  "planetary-gearbox-3dp": [
+    {
+      kind: "cad",
+      url: "https://www.printables.com/",
+      label: "Printables / MakerWorld · Open FDM Planetary Gearbox 4:1",
+      provider: "Printables",
+      identifier: "FDM-Planetary-4to1",
+      targetTab: "3d",
+    },
+  ],
+  "voron-extruder-3dp": [
+    {
+      kind: "github",
+      url: "https://github.com/VoronDesign",
+      label: "VoronDesign · Clockwork Dual-Gear Extruder Spec",
+      provider: "GitHub",
+      identifier: "VoronDesign",
+      targetTab: "3d",
+    },
+    {
+      kind: "cad",
+      url: "https://www.printables.com/",
+      label: "Printables · Dual-Gear 5:1 Extruder (ASA / PETG-CF)",
+      provider: "Printables",
+      identifier: "Voron-Clockwork-5to1",
+      targetTab: "3d",
     },
   ],
 };

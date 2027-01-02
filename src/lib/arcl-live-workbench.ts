@@ -1,7 +1,13 @@
 import type { MachineProfile } from "../data/machines";
 import { escapeHtml } from "./html";
 
-export type ArclWorkbenchKind = "gearbox" | "coupling" | "winch" | "generic";
+export type ArclWorkbenchKind =
+  | "gearbox"
+  | "coupling"
+  | "winch"
+  | "planetary3dp"
+  | "extruder3dp"
+  | "generic";
 
 export interface ArclPreset {
   id: string;
@@ -86,6 +92,8 @@ function resolveKind(slug: string): ArclWorkbenchKind {
   if (slug === "hop-giam-toc-2-cap") return "gearbox";
   if (slug === "me2090-tuan44-coupling") return "coupling";
   if (slug === "tang-toi-keo-de3") return "winch";
+  if (slug === "planetary-gearbox-3dp") return "planetary3dp";
+  if (slug === "voron-extruder-3dp") return "extruder3dp";
   return "generic";
 }
 
@@ -302,6 +310,126 @@ function buildPresets(profile: MachineProfile, kind: ArclWorkbenchKind): ArclPre
     ];
   }
 
+  if (kind === "planetary3dp") {
+    return [
+      {
+        id: "m20",
+        labelVi: "m=2.0 · 4:1 (Standard)",
+        labelEn: "m=2.0 · 4:1 (Standard)",
+        tone: "normal",
+        autoScale: true,
+        values: {
+          module_mm: 2.0,
+          z_sun: 12,
+          z_planet: 12,
+          z_ring: 36,
+          clearance_mm: 0.25,
+          layer_mm: 0.2,
+          infill_pct: 35,
+          material: "PETG-CF",
+        },
+      },
+      {
+        id: "m15",
+        labelVi: "m=1.5 · Compact",
+        labelEn: "m=1.5 · Compact",
+        tone: "normal",
+        autoScale: true,
+        values: {
+          module_mm: 1.5,
+          z_sun: 12,
+          z_planet: 12,
+          z_ring: 36,
+          clearance_mm: 0.24,
+          layer_mm: 0.16,
+          infill_pct: 35,
+          material: "PETG-CF",
+        },
+      },
+      {
+        id: "m25",
+        labelVi: "m=2.5 · High-Torque",
+        labelEn: "m=2.5 · High-Torque",
+        tone: "heavy",
+        autoScale: true,
+        values: {
+          module_mm: 2.5,
+          z_sun: 12,
+          z_planet: 12,
+          z_ring: 36,
+          clearance_mm: 0.28,
+          layer_mm: 0.2,
+          infill_pct: 50,
+          material: "PETG-CF",
+        },
+      },
+      {
+        id: "fused",
+        labelVi: "0.10 mm gap (Fused · FAIL)",
+        labelEn: "0.10 mm gap (Fused · FAIL)",
+        tone: "overload",
+        autoScale: false,
+        values: {
+          module_mm: 2.0,
+          z_sun: 12,
+          z_planet: 12,
+          z_ring: 36,
+          clearance_mm: 0.1,
+          layer_mm: 0.2,
+          infill_pct: 35,
+          material: "PETG-CF",
+        },
+      },
+    ];
+  }
+
+  if (kind === "extruder3dp") {
+    return [
+      {
+        id: "pla12",
+        labelVi: "1.75 mm PLA · 12 mm³/s",
+        labelEn: "1.75 mm PLA · 12 mm³/s",
+        tone: "normal",
+        autoScale: true,
+        values: {
+          filament_mm: 1.75,
+          nozzle_mm: 0.4,
+          gear_ratio: 5.0,
+          flow_mm3_s: 12,
+          material: "PLA",
+        },
+      },
+      {
+        id: "petgcf18",
+        labelVi: "1.75 mm PETG-CF · 18 mm³/s",
+        labelEn: "1.75 mm PETG-CF · 18 mm³/s",
+        tone: "heavy",
+        autoScale: true,
+        values: {
+          filament_mm: 1.75,
+          nozzle_mm: 0.4,
+          gear_ratio: 5.0,
+          flow_mm3_s: 18,
+          material: "PETG-CF",
+        },
+      },
+      {
+        id: "skip36",
+        labelVi: "High-Flow · 36 mm³/s (Skip · FAIL)",
+        labelEn: "High-Flow · 36 mm³/s (Skip · FAIL)",
+        tone: "overload",
+        autoScale: false,
+        values: {
+          filament_mm: 1.75,
+          nozzle_mm: 0.4,
+          gear_ratio: 5.0,
+          flow_mm3_s: 36,
+          material: "ASA",
+        },
+      },
+    ];
+  }
+
   const [envL, envW, envH] = parseEnvelope(profile.envelope);
   const baseMass = Math.max(0.5, profile.massKg);
   const is2dOnly = SINGLE_VIEW_2D_ONLY_SLUGS.has(profile.slug);
@@ -395,6 +523,25 @@ function formatArclText(
     lines.push(`  ratio_u       = ${num(values.ratio_u, 12.0).toFixed(1)}`);
     lines.push(`  eta           = ${num(values.eta, 0.88).toFixed(2)}`);
     lines.push(`  material      = "${String(values.material ?? "C45")}"`);
+    lines.push(`  geometry_mode = "FULL_3D_PARAMETRIC"`);
+  } else if (kind === "planetary3dp") {
+    lines.push(`  module_mm     = ${num(values.module_mm, 2.0).toFixed(2)}`);
+    lines.push(`  z_sun         = ${Math.round(num(values.z_sun, 12))}`);
+    lines.push(`  z_planet      = ${Math.round(num(values.z_planet, 12))}`);
+    lines.push(`  z_ring        = ${Math.round(num(values.z_ring, 36))}`);
+    lines.push(`  clearance_mm  = ${num(values.clearance_mm, 0.25).toFixed(2)}`);
+    lines.push(`  layer_mm      = ${num(values.layer_mm, 0.2).toFixed(2)}`);
+    lines.push(`  infill_pct    = ${Math.round(num(values.infill_pct, 35))}`);
+    lines.push(`  material      = "${String(values.material ?? "PETG-CF")}"`);
+    lines.push(`  process       = "FDM_PRINT_IN_PLACE"`);
+    lines.push(`  geometry_mode = "FULL_3D_PARAMETRIC"`);
+  } else if (kind === "extruder3dp") {
+    lines.push(`  filament_mm   = ${num(values.filament_mm, 1.75).toFixed(2)}`);
+    lines.push(`  nozzle_mm     = ${num(values.nozzle_mm, 0.4).toFixed(2)}`);
+    lines.push(`  gear_ratio    = ${num(values.gear_ratio, 5.0).toFixed(1)}`);
+    lines.push(`  flow_mm3_s    = ${num(values.flow_mm3_s, 12).toFixed(1)}`);
+    lines.push(`  material      = "${String(values.material ?? "ASA")}"`);
+    lines.push(`  process       = "FDM_DIRECT_DRIVE"`);
     lines.push(`  geometry_mode = "FULL_3D_PARAMETRIC"`);
   } else {
     const [envL, envW, envH] = parseEnvelope(profile.envelope);
@@ -678,6 +825,156 @@ function computeWinchSvg(
       <text x="${cx}" y="234" text-anchor="middle" class="awb-svg-dim-strong" fill="var(--fg)">
         ØD = ${Math.round(drumD)} mm · L = ${Math.round(drumLen)} mm · cáp Ø${ropeD.toFixed(1)} mm
       </text>
+    </svg>
+  `;
+}
+
+function computePlanetary3dpSvg(
+  dSun: number,
+  dPlanet: number,
+  dRing: number,
+  outerOd: number,
+  clearanceMm: number,
+  ratio: number,
+  isFail: boolean,
+  lang: "vi" | "en",
+): string {
+  const cx = 195;
+  const cy = 122;
+  const pxPerMm = clamp(82 / Math.max(40, outerOd / 2), 0.9, 2.35);
+  const rOuter = clamp((outerOd / 2) * pxPerMm, 58, 86);
+  const rRing = clamp((dRing / 2) * pxPerMm, 44, rOuter - 8);
+  const rSun = clamp((dSun / 2) * pxPerMm, 12, rRing * 0.42);
+  const rPlanet = clamp((dPlanet / 2) * pxPerMm, 12, (rRing - rSun) / 2);
+  const rOrbit = rSun + rPlanet;
+  const gapPx = clamp(clearanceMm * 14, 1.2, 5.5);
+
+  const accent = isFail ? "var(--danger)" : "var(--primary)";
+  const statusColor = isFail ? "var(--danger)" : clearanceMm < 0.22 ? "var(--warn)" : "var(--success)";
+
+  const planets: string[] = [];
+  for (let i = 0; i < 3; i += 1) {
+    const angle = (Math.PI * 2 * i) / 3 - Math.PI / 2;
+    const px = cx + Math.cos(angle) * rOrbit;
+    const py = cy + Math.sin(angle) * rOrbit;
+    planets.push(
+      `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${Math.max(8, rPlanet - gapPx * 0.5).toFixed(1)}" fill="var(--tint)" stroke="${isFail ? "var(--danger)" : "var(--fg)"}" stroke-width="1.35" stroke-dasharray="${isFail ? "3 2" : "none"}" />
+      <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${Math.max(3, rPlanet * 0.28).toFixed(1)}" fill="var(--surface-elev)" stroke="var(--muted)" stroke-width="1" />`,
+    );
+  }
+
+  return `
+    <svg class="awb-svg" viewBox="0 0 390 258" role="img" aria-label="3D printed planetary gearbox cross-section">
+      <defs>
+        <pattern id="awb-grid-p3" width="18" height="18" patternUnits="userSpaceOnUse">
+          <path d="M 18 0 L 0 0 0 18" fill="none" stroke="var(--hair)" stroke-width="0.7" />
+        </pattern>
+      </defs>
+      <rect width="390" height="258" fill="url(#awb-grid-p3)" />
+      <text x="14" y="20" class="awb-svg-title">${escapeHtml(lang === "vi" ? "HỘP GIẢM TỐC HÀNH TINH IN 3D (FDM)" : "FDM PLANETARY GEARBOX SECTION")}</text>
+      <text x="376" y="20" text-anchor="end" class="awb-svg-badge" fill="${statusColor}">${isFail ? "FAIL · FUSED" : "PASS"} · u=${ratio.toFixed(1)}:1</text>
+
+      <!-- Outer ring housing -->
+      <circle cx="${cx}" cy="${cy}" r="${rOuter.toFixed(1)}" fill="var(--surface)" fill-opacity="0.88" stroke="${isFail ? "var(--danger)" : "var(--fg)"}" stroke-width="1.6" />
+      <!-- Internal ring pitch circle -->
+      <circle cx="${cx}" cy="${cy}" r="${rRing.toFixed(1)}" fill="none" stroke="${accent}" stroke-width="1.35" stroke-dasharray="5 3" />
+      <!-- Planet carrier orbit -->
+      <circle cx="${cx}" cy="${cy}" r="${rOrbit.toFixed(1)}" fill="none" stroke="var(--muted)" stroke-width="0.8" stroke-dasharray="6 4" />
+      <!-- 3 Planets -->
+      ${planets.join("\n      ")}
+      <!-- Sun gear -->
+      <circle cx="${cx}" cy="${cy}" r="${Math.max(8, rSun - gapPx * 0.45).toFixed(1)}" fill="${accent}" fill-opacity="0.22" stroke="${accent}" stroke-width="1.5" />
+      <circle cx="${cx}" cy="${cy}" r="${Math.max(3.5, rSun * 0.34).toFixed(1)}" fill="var(--surface-elev)" stroke="var(--fg)" stroke-width="1" />
+
+      <!-- Side callouts (well clear of outer ring) -->
+      <text x="14" y="108" class="awb-svg-dim" fill="var(--muted)">Ød_s = ${dSun.toFixed(0)} mm</text>
+      <text x="14" y="124" class="awb-svg-dim" fill="var(--muted)">Ød_p = ${dPlanet.toFixed(0)} mm</text>
+      <text x="14" y="140" class="awb-svg-dim" fill="${accent}">Ød_r = ${dRing.toFixed(0)} mm</text>
+
+      <text x="376" y="114" text-anchor="end" class="awb-svg-dim" fill="${statusColor}">gap = ${clearanceMm.toFixed(2)} mm</text>
+      <text x="376" y="130" text-anchor="end" class="awb-svg-dim" fill="var(--muted)">min 0.18 mm</text>
+
+      <!-- Bottom dimension summary -->
+      <text x="${cx}" y="230" text-anchor="middle" class="awb-svg-dim-strong" fill="${accent}">
+        OD = ${outerOd.toFixed(0)} mm · Ød_r = ${dRing.toFixed(0)} mm · Ød_s = ${dSun.toFixed(0)} mm · gap ${clearanceMm.toFixed(2)} mm
+      </text>
+      <rect x="26" y="241" width="338" height="6" rx="3" fill="var(--surface-elev)" />
+      <rect x="26" y="241" width="${clamp((clearanceMm / 0.4) * 338, 12, 338).toFixed(1)}" height="6" rx="3" fill="${statusColor}" />
+      <line x1="${(26 + (0.18 / 0.4) * 338).toFixed(1)}" y1="237" x2="${(26 + (0.18 / 0.4) * 338).toFixed(1)}" y2="250" stroke="var(--danger)" stroke-width="1.3" />
+    </svg>
+  `;
+}
+
+function computeExtruder3dpSvg(
+  filamentMm: number,
+  nozzleMm: number,
+  gearRatio: number,
+  flowMm3s: number,
+  meltLimit: number,
+  pushForceN: number,
+  isFail: boolean,
+  lang: "vi" | "en",
+): string {
+  const accent = isFail ? "var(--danger)" : "var(--primary)";
+  const statusColor = isFail ? "var(--danger)" : flowMm3s > meltLimit * 0.85 ? "var(--warn)" : "var(--success)";
+  const filW = clamp(filamentMm * 2.8, 3.6, 8.5);
+  const cx = 195;
+  const gLeftX = cx - 22 - filW * 0.5;
+  const gRightX = cx + 22 + filW * 0.5;
+  const gY = 82;
+
+  const fins = [132, 144, 156, 168, 180]
+    .map(
+      (y) =>
+        `<rect x="${cx - 26}" y="${y}" width="52" height="5" rx="1.5" fill="var(--surface-elev)" stroke="var(--fg)" stroke-width="1" />`,
+    )
+    .join("\n      ");
+
+  return `
+    <svg class="awb-svg" viewBox="0 0 390 258" role="img" aria-label="Dual-gear 3D printer extruder schematic">
+      <defs>
+        <pattern id="awb-grid-e3" width="18" height="18" patternUnits="userSpaceOnUse">
+          <path d="M 18 0 L 0 0 0 18" fill="none" stroke="var(--hair)" stroke-width="0.7" />
+        </pattern>
+      </defs>
+      <rect width="390" height="258" fill="url(#awb-grid-e3)" />
+      <text x="14" y="20" class="awb-svg-title">${escapeHtml(lang === "vi" ? "CỤM ĐÙN SỢI BÁNH RĂNG KÉP (DIRECT-DRIVE)" : "DUAL-GEAR DIRECT-DRIVE EXTRUDER")}</text>
+      <text x="376" y="20" text-anchor="end" class="awb-svg-badge" fill="${statusColor}">${isFail ? "OVERLOAD · SKIP" : "PASS"} · ${flowMm3s.toFixed(0)} mm³/s</text>
+
+      <!-- Filament strand -->
+      <rect x="${(cx - filW / 2).toFixed(1)}" y="34" width="${filW.toFixed(1)}" height="164" fill="${accent}" fill-opacity="0.78" />
+
+      <!-- Dual hobbed drive gears -->
+      <circle cx="${gLeftX.toFixed(1)}" cy="${gY}" r="21" fill="var(--tint)" stroke="${isFail ? "var(--danger)" : "var(--fg)"}" stroke-width="1.5" />
+      <circle cx="${gLeftX.toFixed(1)}" cy="${gY}" r="7" fill="var(--surface-elev)" stroke="var(--muted)" stroke-width="1.1" />
+      <circle cx="${gRightX.toFixed(1)}" cy="${gY}" r="21" fill="var(--tint)" stroke="${isFail ? "var(--danger)" : "var(--fg)"}" stroke-width="1.5" />
+      <circle cx="${gRightX.toFixed(1)}" cy="${gY}" r="7" fill="var(--surface-elev)" stroke="var(--muted)" stroke-width="1.1" />
+
+      <!-- Guide collar -->
+      <rect x="${cx - 18}" y="114" width="36" height="12" rx="2" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.1" />
+
+      <!-- Aluminum finned heatsink -->
+      <rect x="${cx - 8}" y="126" width="16" height="62" fill="var(--surface)" stroke="var(--muted)" stroke-width="1" />
+      ${fins}
+
+      <!-- Heater block + brass conical nozzle -->
+      <rect x="${cx - 18}" y="191" width="36" height="18" rx="2" fill="var(--surface-elev)" stroke="var(--fg)" stroke-width="1.2" />
+      <polygon points="${cx - 10},209 ${cx + 10},209 ${cx + 2.6},224 ${cx - 2.6},224" fill="${isFail ? "var(--danger)" : "#c99a3a"}" stroke="var(--fg)" stroke-width="1.1" />
+
+      <!-- Left / right telemetry callouts (zero overlap) -->
+      <text x="14" y="76" class="awb-svg-dim" fill="var(--muted)">Ratio ${gearRatio.toFixed(1)}:1</text>
+      <text x="14" y="92" class="awb-svg-dim-strong" fill="var(--fg)">F = ${pushForceN.toFixed(0)} N</text>
+      <text x="14" y="158" class="awb-svg-dim" fill="var(--muted)">Heatsink</text>
+      <text x="14" y="204" class="awb-svg-dim" fill="var(--muted)">Nozzle Ø${nozzleMm.toFixed(2)}</text>
+
+      <text x="376" y="76" text-anchor="end" class="awb-svg-dim" fill="var(--muted)">Filament Ø${filamentMm.toFixed(2)}</text>
+      <text x="376" y="92" text-anchor="end" class="awb-svg-dim-strong" fill="${statusColor}">${flowMm3s.toFixed(1)} / ${meltLimit.toFixed(0)} mm³/s</text>
+      <text x="376" y="204" text-anchor="end" class="awb-svg-dim" fill="${statusColor}">${isFail ? "HOTEND LIMIT" : "FLOW OK"}</text>
+
+      <!-- Volumetric flow bar -->
+      <rect x="26" y="241" width="338" height="6" rx="3" fill="var(--surface-elev)" />
+      <rect x="26" y="241" width="${clamp((flowMm3s / 40) * 338, 10, 338).toFixed(1)}" height="6" rx="3" fill="${statusColor}" />
+      <line x1="${(26 + (meltLimit / 40) * 338).toFixed(1)}" y1="237" x2="${(26 + (meltLimit / 40) * 338).toFixed(1)}" y2="250" stroke="var(--danger)" stroke-width="1.3" />
     </svg>
   `;
 }
@@ -980,6 +1277,122 @@ function evaluateState(
         { labelVi: "Khối lượng / Giá", labelEn: "Mass / Est. cost", value: `${massKg.toFixed(1)} kg`, sub: `~${costM.toFixed(2)}M VND`, status: "neutral" },
       ],
       svgMarkup: computeWinchSvg(loadKg, drumD, drumLen, ropeD, sf, isFail, lang),
+      diffLines: buildDiffLines(baseText, rawText),
+    };
+  }
+
+  if (kind === "planetary3dp") {
+    const m = clamp(num(values.module_mm, 2.0), 1.0, 4.0);
+    const zSun = Math.max(8, Math.round(num(values.z_sun, 12)));
+    const zPlanet = Math.max(8, Math.round(num(values.z_planet, 12)));
+    const zRing = Math.max(24, Math.round(num(values.z_ring, 36)));
+    const clearanceMm = clamp(num(values.clearance_mm, 0.25), 0.04, 0.8);
+    const layerMm = clamp(num(values.layer_mm, 0.2), 0.08, 0.32);
+    const infillPct = clamp(Math.round(num(values.infill_pct, 35)), 10, 100);
+    const material = String(values.material ?? "PETG-CF");
+
+    const ratio = 1 + zRing / zSun;
+    const dSun = m * zSun;
+    const dPlanet = m * zPlanet;
+    const dRing = m * zRing;
+    const outerOd = dRing + 2 * (m * 2.5 + 4);
+    const meshOk = zSun + 2 * zPlanet === zRing;
+
+    // Calibrated at m=2.0, zRing=36, infill=35%, layer=0.20 => ~48 g, ~102 min
+    const volScale = Math.pow(outerOd / 90, 2.15) * (0.68 + 0.32 * (infillPct / 35));
+    const massG = 48 * volScale;
+    const printMin = 102 * volScale * Math.pow(0.2 / layerMm, 0.72);
+    const hrs = Math.floor(printMin / 60);
+    const mins = Math.round(printMin % 60);
+
+    // Simplified FDM tooth safety factor anchored at m=2.0, PETG-CF
+    const matFactor = material.toUpperCase().includes("CF") ? 1.15 : material.toUpperCase().includes("PA") ? 1.25 : 0.92;
+    const toothSafety = 2.4 * (m / 2.0) * matFactor * (0.75 + 0.25 * (infillPct / 35));
+
+    const gapFail = clearanceMm < 0.18;
+    const isFail = gapFail || !meshOk || toothSafety < 1.2;
+    const isWarn = !isFail && (clearanceMm < 0.22 || toothSafety < 1.6);
+    const status = isFail ? "fail" : isWarn ? "warn" : "pass";
+
+    return {
+      kind,
+      is2dOnly: false,
+      values,
+      autoScale,
+      status,
+      statusLabelVi: gapFail ? "KẸT / DÍNH RĂNG (FAIL)" : !meshOk ? "LỖI Z_s+2Z_p≠Z_r" : isFail ? "RĂNG YẾU (FAIL)" : isWarn ? "CẬN GIỚI HẠN" : "PRINT-IN-PLACE PASS",
+      statusLabelEn: gapFail ? "FUSED GAP · FAIL" : !meshOk ? "MESH MISMATCH" : isFail ? "TOOTH FAIL" : isWarn ? "NEAR LIMIT" : "PRINT-IN-PLACE PASS",
+      deltaPillsVi: [
+        `u=${ratio.toFixed(1)}:1`,
+        `gap ${clearanceMm.toFixed(2)} mm`,
+        isFail ? "FAIL" : "PASS",
+      ],
+      deltaPillsEn: [
+        `u=${ratio.toFixed(1)}:1`,
+        `gap ${clearanceMm.toFixed(2)} mm`,
+        isFail ? "FAIL" : "PASS",
+      ],
+      metrics: [
+        { labelVi: "Tỷ số truyền u", labelEn: "Gear ratio u", value: `${ratio.toFixed(2)}:1`, sub: `1 + ${zRing}/${zSun}`, status: meshOk ? "neutral" : "fail" },
+        { labelVi: "Đường kính ngoài OD", labelEn: "Outer OD", value: `${outerOd.toFixed(0)} mm`, sub: `Ød_r=${dRing.toFixed(0)} · Ød_s=${dSun.toFixed(0)}`, status: "neutral" },
+        { labelVi: "Khe hở in (XY gap)", labelEn: "Print clearance", value: `${clearanceMm.toFixed(2)} mm`, sub: gapFail ? "Min 0.18 mm · FAIL" : "Min 0.18 mm (0.4 nozzle)", status: gapFail ? "fail" : clearanceMm < 0.22 ? "warn" : "pass" },
+        { labelVi: "Khối lượng sợi", labelEn: "Filament mass", value: `${Math.round(massG)} g`, sub: `${material} · ${infillPct}%`, status: "neutral" },
+        { labelVi: "Thời gian in", labelEn: "Print time", value: `${hrs}h${String(mins).padStart(2, "0")}m`, sub: `${Math.round(printMin)} min · ${layerMm.toFixed(2)} mm`, status: "neutral" },
+        { labelVi: "An toàn răng (SF)", labelEn: "Tooth safety (SF)", value: `${toothSafety.toFixed(2)}×`, sub: toothSafety < 1.2 ? "Min 1.20× · FAIL" : "Min 1.20× FDM", status: toothSafety < 1.2 ? "fail" : toothSafety < 1.6 ? "warn" : "pass" },
+      ],
+      svgMarkup: computePlanetary3dpSvg(dSun, dPlanet, dRing, outerOd, clearanceMm, ratio, isFail, lang),
+      diffLines: buildDiffLines(baseText, rawText),
+    };
+  }
+
+  if (kind === "extruder3dp") {
+    const filamentMm = clamp(num(values.filament_mm, 1.75), 1.5, 3.0);
+    const nozzleMm = clamp(num(values.nozzle_mm, 0.4), 0.2, 1.2);
+    const gearRatio = clamp(num(values.gear_ratio, 5.0), 1.0, 10.0);
+    const flowMm3s = clamp(num(values.flow_mm3_s, 12), 1.0, 60.0);
+    const material = String(values.material ?? "ASA");
+
+    const matMeltBase = material.toUpperCase().includes("PLA") ? 24 : material.toUpperCase().includes("PETG") ? 21 : 22;
+    const meltLimit = matMeltBase * Math.pow(nozzleMm / 0.4, 0.75);
+    const filArea = (Math.PI * filamentMm * filamentMm) / 4;
+    const filSpeedMmS = flowMm3s / filArea;
+    const lineW = nozzleMm * 1.1;
+    const printSpeedMmS = flowMm3s / (lineW * 0.2);
+    const pushForceN = 48 * (gearRatio / 5.0);
+    const eSteps = 690 * (gearRatio / 5.0);
+    const utilization = flowMm3s / Math.max(1, meltLimit);
+
+    const isFail = flowMm3s > meltLimit;
+    const isWarn = !isFail && utilization > 0.85;
+    const status = isFail ? "fail" : isWarn ? "warn" : "pass";
+
+    return {
+      kind,
+      is2dOnly: false,
+      values,
+      autoScale,
+      status,
+      statusLabelVi: isFail ? "VƯỢT GIỚI HẠN NÓNG CHẢY" : isWarn ? "CẬN GIỚI HẠN FLOW" : "FLOW ĐẠT",
+      statusLabelEn: isFail ? "HOTEND SKIP · FAIL" : isWarn ? "NEAR MELT LIMIT" : "FLOW PASS",
+      deltaPillsVi: [
+        `${flowMm3s.toFixed(1)} mm³/s`,
+        `F=${pushForceN.toFixed(0)} N`,
+        isFail ? "OVERLOAD" : "PASS",
+      ],
+      deltaPillsEn: [
+        `${flowMm3s.toFixed(1)} mm³/s`,
+        `F=${pushForceN.toFixed(0)} N`,
+        isFail ? "OVERLOAD" : "PASS",
+      ],
+      metrics: [
+        { labelVi: "Lưu lượng thể tích", labelEn: "Volumetric flow", value: `${flowMm3s.toFixed(1)} mm³/s`, sub: isFail ? `Max ${meltLimit.toFixed(0)} · FAIL` : `Max ${meltLimit.toFixed(0)} (${material})`, status: isFail ? "fail" : isWarn ? "warn" : "pass" },
+        { labelVi: "Lực đẩy sợi", labelEn: "Push force", value: `${pushForceN.toFixed(0)} N`, sub: `Ratio ${gearRatio.toFixed(1)}:1`, status: "neutral" },
+        { labelVi: "Tốc độ cấp sợi", labelEn: "Filament feed", value: `${filSpeedMmS.toFixed(1)} mm/s`, sub: `Ø${filamentMm.toFixed(2)} mm`, status: "neutral" },
+        { labelVi: "Tốc độ in ước tính", labelEn: "Est. print speed", value: `${Math.round(printSpeedMmS)} mm/s`, sub: `0.20 × ${lineW.toFixed(2)} mm`, status: "neutral" },
+        { labelVi: "E-steps", labelEn: "E-steps", value: `${Math.round(eSteps)}`, sub: "steps/mm (1/16)", status: "neutral" },
+        { labelVi: "Tải hotend", labelEn: "Hotend load", value: `${Math.round(utilization * 100)}%`, sub: isFail ? "OVERLOAD / SKIP" : `Nozzle Ø${nozzleMm.toFixed(2)} mm`, status: isFail ? "fail" : isWarn ? "warn" : "pass" },
+      ],
+      svgMarkup: computeExtruder3dpSvg(filamentMm, nozzleMm, gearRatio, flowMm3s, meltLimit, pushForceN, isFail, lang),
       diffLines: buildDiffLines(baseText, rawText),
     };
   }

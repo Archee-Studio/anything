@@ -552,7 +552,12 @@ export function filterExploreEntries(
     if (state.realOnly && !isRealAssetEntry(entry)) return false;
     for (const key of FILTER_KEYS) {
       const active = state[key] ?? "all";
-      if (active !== "all" && !valuesFor(entry, key).includes(active)) return false;
+      if (active === "all") continue;
+      if (key === "tag" && active === "3d-printing") {
+        if (!entry.tags.includes("3d-printing") && !entry.tags.includes("fdm")) return false;
+        continue;
+      }
+      if (!valuesFor(entry, key).includes(active)) return false;
     }
     const text = [
       entry.owner,
@@ -1699,12 +1704,19 @@ export function renderExploreView(
     <option value="iec"${activeStandard === "iec" ? " selected" : ""}>IEC</option>
   </select>`;
 
+  const print3dCount = entries.filter(
+    (e) => e.tags.includes("3d-printing") || e.tags.includes("fdm"),
+  ).length;
+  const print3dOn = state.tag === "3d-printing";
+  const print3dChipHtml = `<button type="button" class="explore-graph-btn${print3dOn ? " on" : ""}" aria-pressed="${print3dOn}" data-filter="tag" data-value="${print3dOn ? "all" : "3d-printing"}" title="${en ? "Filter FDM / 3D-printable designs" : "Lọc thiết kế in 3D / FDM"}">${en ? "3D Printing" : "In 3D"} (${print3dCount})</button>`;
+
   main.innerHTML = `
     ${renderFlagshipHeroHtml(heroSlides, heroSlideIndex, heroStageIndex, heroTailoredLabel, en)}
 
     <section class="explore-filter-row" aria-label="${en ? "Filters and view controls" : "Bộ lọc và hiển thị"}">
       ${renderPillarBarHtml(entries, state, en)}
       <div class="explore-filter-controls">
+        ${print3dChipHtml}
         ${stdSelectHtml}
         <div class="seg-toggle" role="group" aria-label="${en ? "Thumbnail preview" : "Xem trước ảnh"}">${seg("preview", "3d", "3D", state.previewMode)}${seg("preview", "2d", "2D", state.previewMode)}</div>
         <button type="button" class="explore-graph-btn" data-explore-kg-entity="mat:c45" title="${en ? "Open Knowledge Graph" : "Mở Đồ thị tri thức"}">${en ? "Graph" : "Đồ thị"}</button>

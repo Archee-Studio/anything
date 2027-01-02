@@ -45,7 +45,9 @@ export interface RealMachineMedia {
     | "gom05-vert-stirling"
     | "gom07-radial-pneumatic"
     | "gom08-toggle-clamp"
-    | "lms-tuan44-coupling";
+    | "lms-tuan44-coupling"
+    | "3dp-planetary"
+    | "3dp-extruder";
   winch2d?: { assemblyPng: string; assemblyPdf: string; assemblyDwg: string };
   drawingSheets?: readonly RealDrawingSheet[];
   fullPdf?: { url: string; filename: string; pages: number; label: string; labelEn: string };
@@ -1225,6 +1227,59 @@ export const REAL_MACHINE_MEDIA: Readonly<Record<string, RealMachineMedia>> = {
     enSummary: "C45 flat-faced coupling · Ø40k6 bore · 6× M10 bolts · ME2090 Bài 3",
     origin: "HCMUT · Thầy Nguyễn Vũ Thịnh (ME2090)",
     searchAliases: ["tuan44", "tuần 44", "thầy thịnh", "thịnh", "nguyễn vũ thịnh", "khớp nối đĩa", "flanged coupling", "Ø140", "bánh răng nón", "trục vít", "bài 3", "bài 4", "LMS", "ME2090", "đề thi", "HCMUT", "Bách Khoa", "フランジ継手", "Scheibenkupplung"],
+  },
+  "planetary-gearbox-3dp": {
+    proceduralWebgl: "3dp-planetary",
+    assetBadge: "WebGL2 3D PBR · Print-in-Place FDM · NEMA 17",
+    enTitle: "Print-in-Place Planetary Gearbox (4:1)",
+    enSummary: "PETG-CF / PLA+ · Zs=12 Zp=12 Zr=36 · m=2.0 · 0.25 mm gap · NEMA 17",
+    origin: "Open FDM Spec · Printables / MakerWorld",
+    searchAliases: [
+      "3d printing",
+      "in 3d",
+      "fdm",
+      "petg",
+      "petg-cf",
+      "pla",
+      "pla+",
+      "bambu",
+      "prusa",
+      "planetary",
+      "gearbox",
+      "hộp giảm tốc hành tinh",
+      "print-in-place",
+      "nema 17",
+      "nema17",
+      "3Dプリント",
+      "3D-Druck",
+    ],
+  },
+  "voron-extruder-3dp": {
+    proceduralWebgl: "3dp-extruder",
+    assetBadge: "WebGL2 3D PBR · Voron Clockwork · ASA 255 °C",
+    enTitle: "Dual-Gear 3D Printer Extruder (5:1)",
+    enSummary: "ASA / PETG-CF · NEMA 14 · 1.75 mm dual-gear · 0.4 mm brass nozzle",
+    origin: "VoronDesign · Printables / GitHub",
+    searchAliases: [
+      "3d printing",
+      "in 3d",
+      "fdm",
+      "extruder",
+      "cụm đùn sợi",
+      "voron",
+      "clockwork",
+      "bmg",
+      "asa",
+      "petg",
+      "petg-cf",
+      "bambu",
+      "nema 14",
+      "nema14",
+      "1.75 mm",
+      "direct drive",
+      "3Dプリント",
+      "3D-Druck",
+    ],
   },
 };
 

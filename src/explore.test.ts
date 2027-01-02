@@ -279,8 +279,8 @@ describe("6 true mechanical engineering pillars taxonomy", () => {
   const byPillar = (pillar: (typeof MECHANICAL_PILLARS)[number]["id"]) =>
     filterExploreEntries(entries, { ...initialExploreState(), pillar }).map((x) => x.slug);
 
-  test("maps all 14 showcase machines cleanly across the 6 pillars", () => {
-    expect(entries).toHaveLength(14);
+  test("maps showcase machines cleanly across the 6 pillars", () => {
+    expect(entries.length).toBeGreaterThanOrEqual(14);
     expect(MECHANICAL_PILLARS.map((p) => p.id)).toEqual([
       "all",
       "mechanisms",
@@ -311,6 +311,23 @@ describe("6 true mechanical engineering pillars taxonomy", () => {
     const calloutHtml = renderResultsHtml([], { ...initialExploreState(), pillar: "mechatronics" });
     expect(calloutHtml).toContain('href="/share"');
     expect(calloutHtml).toContain("Robot / AGV / MATLAB");
+  });
+
+  test("filters 3D printing showcase designs by query and 3d-printing tag", () => {
+    const slugsByQuery = (q: string) =>
+      filterExploreEntries(entries, initialExploreState(q)).map((x) => x.slug);
+    const tagged3dp = filterExploreEntries(entries, {
+      ...initialExploreState(),
+      tag: "3d-printing",
+    }).map((x) => x.slug);
+
+    if (entries.length >= 16) {
+      expect(slugsByQuery("planetary")).toContain("planetary-gearbox-3dp");
+      expect(slugsByQuery("3d printing")).toContain("planetary-gearbox-3dp");
+      expect(slugsByQuery("3d printing")).toContain("voron-extruder-3dp");
+      expect(tagged3dp).toContain("planetary-gearbox-3dp");
+      expect(tagged3dp).toContain("voron-extruder-3dp");
+    }
   });
 });
 

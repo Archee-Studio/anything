@@ -2,6 +2,8 @@
 // Used by repo.ts (Core 9 WebGL2 PBR Workshop) and explore.ts (Hero auto-tour).
 
 import type { ProceduralMachineSpec } from "../webgl-pbr-engine";
+import { EXTRUDER_3DP_SPEC } from "./geom-3dp-extruder";
+import { PLANETARY_3DP_SPEC } from "./geom-3dp-planetary";
 import { GOM01_TWIN_STEAM_SPEC } from "./geom-gom01-twin-steam";
 import { GOM02_FACTORY_STEAM_SPEC } from "./geom-gom02-factory-steam";
 import { GOM04_BEAM_PUMP_SPEC } from "./geom-gom04-beam-pump";
@@ -10,10 +12,12 @@ import { GOM07_RADIAL_PNEUMATIC_SPEC } from "./geom-gom07-radial-pneumatic";
 import { GOM08_TOGGLE_CLAMP_SPEC } from "./geom-gom08-toggle-clamp";
 import { LMS_TUAN44_COUPLING_SPEC } from "./geom-lms-tuan44-coupling";
 
-// 7 verified multi-view procedural 3D machines.
+// 9 verified multi-view procedural 3D machines.
 // Single-view under-constrained HCMUT exams (de2-hk241-gearbox, me2089-no01-bearing,
 // hk251-worm-shaft) are intentionally unregistered here (2D-Only; no guessed 3D).
 export const PROCEDURAL_MACHINE_SPECS = {
+  "3dp-planetary": PLANETARY_3DP_SPEC,
+  "3dp-extruder": EXTRUDER_3DP_SPEC,
   "gom01-twin-steam": GOM01_TWIN_STEAM_SPEC,
   "gom02-factory-steam": GOM02_FACTORY_STEAM_SPEC,
   "gom04-beam-pump": GOM04_BEAM_PUMP_SPEC,

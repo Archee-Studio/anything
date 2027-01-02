@@ -1903,6 +1903,202 @@ const MACHINE_PHYSICS: Record<string, MachinePhysicsSpec> = {
       ),
     },
   },
+
+  "planetary-gearbox-3dp": {
+    pillars: ["mechanisms", "solid-materials", "manufacturing-lms"],
+    defaultLens: "solid",
+    mediaVi: "In FDM không support · PETG-CF / PLA+ · 0.25 mm gap",
+    mediaEn: "Support-free FDM · PETG-CF / PLA+ · 0.25 mm gap",
+    matNoteVi:
+      "Vỏ vòng ngoài và cần dẫn động dùng PETG-CF (Tg 80 °C) cứng vững; bánh mặt trời PLA+ và 3 bánh hành tinh PETG giảm ma sát trượt khô.",
+    matNoteEn:
+      "Ring housing and carrier use stiff PETG-CF (Tg 80 °C); PLA+ sun gear and 3× PETG planets cut dry-sliding wear.",
+    materials: [
+      {
+        grade: "PETG-CF",
+        partsVi: "Vỏ vòng răng ngoài Zr=36 & cần dẫn động",
+        partsEn: "Outer ring housing Zr=36 & carrier spider",
+        treatmentVi: "FDM 0.20 mm · 4 walls · 35% gyroid",
+        treatmentEn: "FDM 0.20 mm · 4 walls · 35% gyroid",
+        spec: "Tg 80 °C · 48 g",
+      },
+      {
+        grade: "PLA+ / PETG",
+        partsVi: "Bánh mặt trời Zs=12 (PLA+) & 3× hành tinh Zp=12 (PETG)",
+        partsEn: "Sun gear Zs=12 (PLA+) & 3× planet gears Zp=12 (PETG)",
+        treatmentVi: "In liền khối · khe hở XY 0.25 mm",
+        treatmentEn: "Print-in-place · 0.25 mm XY gap",
+        spec: "u = 4.0 · 0% support",
+      },
+    ],
+    lenses: {
+      solid: {
+        active: true,
+        pillVi: "u = 4.0 · 0.25 mm gap",
+        pillEn: "u = 4.0 · 0.25 mm gap",
+        headlineVi: "Kiểm bền răng Lewis PETG-CF & khe hở 0.25 mm",
+        headlineEn: "PETG-CF Tooth Bending & 0.25 mm Gap",
+        summaryVi:
+          "Tại T_out = 1.6 N·m, ứng suất uốn chân răng đạt 11.8 / 32 MPa (S = 2.71) với khe hở hướng kính 0.25 mm quay mượt.",
+        summaryEn:
+          "At T_out = 1.6 N·m, root bending stress reaches 11.8 / 32 MPa (S = 2.71) with 0.25 mm radial print-in-place clearance.",
+        solverVi: "Lewis Tooth Stress + FDM Tolerance",
+        solverEn: "Lewis Tooth Stress + FDM Tolerance",
+        metrics: [
+          { labelVi: "Tỉ số truyền", labelEn: "Gear Ratio", value: "u = 4.0 · 0.25 mm gap", tone: "ok" },
+          { labelVi: "Lớp in", labelEn: "Print Spec", value: "PETG-CF · 0.20 mm layer", tone: "info" },
+          { labelVi: "Nhiệt / khối lượng", labelEn: "Thermal / Mass", value: "Tg 80 °C · 48 g", tone: "info" },
+          { labelVi: "An toàn răng", labelEn: "Safety S", value: "2.71", tone: "ok" },
+        ],
+        vizKind: "stress-bars",
+        vizData: {
+          bars: [
+            { label: "σ_F PETG-CF", value: 11.8, limit: 32, unit: "MPa" },
+            { label: "c_xy gap", value: 0.25, limit: 0.35, unit: "mm" },
+          ],
+        },
+      },
+      fluid: OPTIONAL_FLUID_DEFAULT,
+      thermal: {
+        active: true,
+        pillVi: "Tg 80 °C · 48 g",
+        pillEn: "Tg 80 °C · 48 g",
+        headlineVi: "Giới hạn nhiệt nhựa PETG-CF / PLA+ (48 g)",
+        headlineEn: "PETG-CF / PLA+ Thermal Ceiling (48 g)",
+        summaryVi:
+          "Vỏ PETG-CF chịu nhiệt tới Tg 80 °C; khuyến nghị chạy dưới 55–60 °C khi gắn bánh mặt trời PLA+.",
+        summaryEn:
+          "PETG-CF shell handles Tg 80 °C; keep continuous duty below 55–60 °C to protect the PLA+ sun gear.",
+        solverVi: "Polymer HDT Envelope",
+        solverEn: "Polymer HDT Envelope",
+        metrics: [
+          { labelVi: "Ngưỡng Tg", labelEn: "Ring Tg", value: "Tg 80 °C · 48 g", tone: "ok" },
+          { labelVi: "Lớp in", labelEn: "Layer", value: "PETG-CF · 0.20 mm layer", tone: "info" },
+        ],
+        vizKind: "thermal-gradient",
+        vizData: {
+          thermalHotK: "55 °C",
+          thermalColdK: "25 °C",
+          thermalEta: "Tg 80 °C",
+        },
+      },
+      ai: makeOptionalAi(
+        "+ Kiểm va chạm ranh giới 3D",
+        "+ Check 3D Solid Boundary",
+        "Tùy chọn: Phân tích hao mòn răng FDM",
+        "Optional: FDM Tooth Wear Analysis",
+      ),
+    },
+  },
+
+  "voron-extruder-3dp": {
+    pillars: ["mechanisms", "thermo-fluids", "manufacturing-lms"],
+    defaultLens: "solid",
+    mediaVi: "Sợi nhựa 1.75 mm · buồng kín ASA 255 °C",
+    mediaEn: "1.75 mm filament · enclosed ASA 255 °C",
+    matNoteVi:
+      "Thân vỏ ASA chịu nhiệt buồng in 60 °C kết hợp cặp bánh răng kép thép tôi kéo sợi 1.75 mm và đầu phun đồng thau 0.4 mm.",
+    matNoteEn:
+      "ASA housing withstands 60 °C enclosed chambers with hardened dual drive gears gripping 1.75 mm filament through a 0.4 mm brass nozzle.",
+    materials: [
+      {
+        grade: "ASA (255 °C)",
+        partsVi: "Thân chính & tay đòn ép sợi",
+        partsEn: "Main body & tensioner arm",
+        treatmentVi: "FDM 0.20 mm · 4 walls · 40% infill",
+        treatmentEn: "FDM 0.20 mm · 4 walls · 40% infill",
+        spec: "ASA 255 °C · 38 g",
+      },
+      {
+        grade: "Hardened Steel / Brass",
+        partsVi: "Bánh răng kép kéo sợi, pinion 10T, insert M3 & nozzle 0.4 mm",
+        partsEn: "Dual hobbed gears, 10T pinion, M3 inserts & 0.4 mm nozzle",
+        treatmentVi: "Tôi cứng bề mặt / tiện CNC",
+        treatmentEn: "Hardened / CNC turned",
+        spec: "5:1 · 48 N grip",
+      },
+    ],
+    lenses: {
+      solid: {
+        active: true,
+        pillVi: "5:1 · 48 N grip",
+        pillEn: "5:1 · 48 N grip",
+        headlineVi: "Lực đẩy sợi 48 N & truyền động 5:1 NEMA 14",
+        headlineEn: "48 N Filament Push & 5:1 NEMA 14 Drive",
+        summaryVi:
+          "Tỉ số giảm tốc 5:1 (10T/50T) đạt 690 steps/mm và lực đẩy 48 N, dư biên so với ngưỡng 25 N khi in tốc độ cao.",
+        summaryEn:
+          "5:1 gear reduction (10T/50T) yields 690 steps/mm and 48 N grip force, clearing the 25 N high-flow threshold.",
+        solverVi: "Dual-Gear Traction & Stepper Torque",
+        solverEn: "Dual-Gear Traction & Stepper Torque",
+        metrics: [
+          { labelVi: "Tỉ số / lực kéo", labelEn: "Drive / Grip", value: "5:1 · 48 N grip", tone: "ok" },
+          { labelVi: "Lưu lượng", labelEn: "Vol. Flow", value: "18 mm³/s · 0.4 mm nozzle", tone: "info" },
+          { labelVi: "Nhựa / khối lượng", labelEn: "Housing", value: "ASA 255 °C · 38 g", tone: "info" },
+          { labelVi: "E-steps", labelEn: "E-steps", value: "690 steps/mm", tone: "ok" },
+        ],
+        vizKind: "stress-bars",
+        vizData: {
+          bars: [
+            { label: "F grip", value: 48, limit: 60, unit: "N" },
+            { label: "Q flow", value: 18, limit: 24, unit: "mm³/s" },
+          ],
+        },
+      },
+      fluid: {
+        active: true,
+        pillVi: "18 mm³/s · 0.4 mm nozzle",
+        pillEn: "18 mm³/s · 0.4 mm nozzle",
+        headlineVi: "Lưu lượng nhựa nóng chảy 18 mm³/s qua đầu phun 0.4 mm",
+        headlineEn: "18 mm³/s Polymer Melt Flow (0.4 mm Nozzle)",
+        summaryVi:
+          "Dòng nhựa ASA nóng chảy ở 255 °C qua họng heatbreak titan và đầu phun đồng 0.4 mm đạt lưu lượng ổn định 18 mm³/s.",
+        summaryEn:
+          "Molten ASA at 255 °C flows through the titanium heatbreak and 0.4 mm brass nozzle at up to 18 mm³/s.",
+        solverVi: "1D Capillary Nozzle Flow",
+        solverEn: "1D Capillary Nozzle Flow",
+        metrics: [
+          { labelVi: "Lưu lượng tối đa", labelEn: "Max Flow", value: "18 mm³/s · 0.4 mm nozzle", tone: "ok" },
+          { labelVi: "Đường kính sợi", labelEn: "Filament", value: "1.75 mm", tone: "info" },
+        ],
+        vizKind: "fluid-profile",
+        vizData: {
+          fluidLabel: "0.4 mm Brass Nozzle Melt Flow",
+          fluidSub: "18 mm³/s · ASA 255 °C",
+          fluidMode: "ehl",
+        },
+      },
+      thermal: {
+        active: true,
+        pillVi: "ASA 255 °C · 38 g",
+        pillEn: "ASA 255 °C · 38 g",
+        headlineVi: "Cách nhiệt họng heatbreak & tản nhiệt 5 cánh nhôm",
+        headlineEn: "Heatbreak Isolation & 5-Fin Aluminum Heatsink",
+        summaryVi:
+          "Vùng nóng 255 °C được tách biệt khỏi thân ASA 38 g qua họng titan và cụm tản nhiệt nhôm 5 cánh.",
+        summaryEn:
+          "The 255 °C melt zone is thermally decoupled from the 38 g ASA body via a titanium heatbreak and 5-fin heatsink.",
+        solverVi: "Thermal Break Gradient",
+        solverEn: "Thermal Break Gradient",
+        metrics: [
+          { labelVi: "Nhiệt đầu phun", labelEn: "Nozzle Temp", value: "ASA 255 °C · 38 g", tone: "warn" },
+          { labelVi: "Buồng in", labelEn: "Chamber", value: "45–60 °C", tone: "info" },
+        ],
+        vizKind: "thermal-gradient",
+        vizData: {
+          thermalHotK: "255 °C",
+          thermalColdK: "45 °C",
+          thermalEta: "ΔT 210 K",
+        },
+      },
+      ai: makeOptionalAi(
+        "+ Hiệu chuẩn áp suất ép đùn",
+        "+ Tune Pressure Advance",
+        "Tùy chọn: Gợi ý E-steps & Pressure Advance",
+        "Optional: E-steps & Pressure Advance Tune",
+      ),
+    },
+  },
 };
 
 function getSpec(slug: string): MachinePhysicsSpec | undefined {
@@ -2190,6 +2386,18 @@ const AI_ENVELOPE_BY_SLUG: Record<string, AiEnvelopeConfig> = {
     teethZ: 6,
     orderLabelVi: "Hài bu-lông khớp đĩa (6× M10)",
     orderLabelEn: "Flange Coupling Bolt Order (6× M10)",
+  },
+  "planetary-gearbox-3dp": {
+    ratedRpm: 300,
+    teethZ: 12,
+    orderLabelVi: "Ăn khớp bánh hành tinh (Zs=12)",
+    orderLabelEn: "Planetary Mesh Order (Zs=12)",
+  },
+  "voron-extruder-3dp": {
+    ratedRpm: 240,
+    teethZ: 50,
+    orderLabelVi: "Ăn khớp 10T/50T (5:1)",
+    orderLabelEn: "10T/50T Reduction Mesh (5:1)",
   },
 };
 
