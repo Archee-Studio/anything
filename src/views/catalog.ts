@@ -33,6 +33,15 @@ export interface CatalogWorkbenchContext {
   setPhaseTimer: (t: ReturnType<typeof setTimeout> | null) => void;
 }
 
+const CATEGORY_LABELS: Record<CatalogCategoryFilter, string> = {
+  all: "Tất cả",
+  gears: "Bánh răng",
+  bearings: "Ổ lăn",
+  brackets: "Giá đỡ",
+  fasteners: "Chi tiết ghép",
+  assemblies: "Cụm lắp",
+};
+
 export function renderCatalogCardsHtml(
   parts: readonly CatalogPart[],
   selectedSlug: string,
@@ -40,7 +49,7 @@ export function renderCatalogCardsHtml(
   category: CatalogCategoryFilter,
 ): string {
   if (parts.length === 0) {
-    return `<p class="meta-pill">No parts match "${escapeHtml(searchQuery)}" in ${category}.</p>`;
+    return `<p class="meta-pill">Không tìm thấy chi tiết nào khớp "${escapeHtml(searchQuery)}" trong mục ${CATEGORY_LABELS[category]}.</p>`;
   }
   return parts
     .map((part) => {
@@ -55,7 +64,7 @@ export function renderCatalogCardsHtml(
           <div class="part-head">
             <h2 class="part-title">${escapeHtml(part.title)}</h2>
           </div>
-          <div class="part-std">${escapeHtml(part.standard)} · ${escapeHtml(part.material)} · rev ${part.revision}</div>
+          <div class="part-std">${escapeHtml(part.standard)} · ${escapeHtml(part.material)} · phiên bản ${part.revision}</div>
           <p class="part-summary">${escapeHtml(part.summary)}</p>
           <div class="badge-row">${portsHtml}${sealBadge}</div>
         </article>
@@ -68,10 +77,10 @@ export function renderCatalogView(main: HTMLElement, ctx: CatalogWorkbenchContex
   const catalogParts = ctx.parts ?? CATALOG_PARTS;
   const counts = categoryCounts(catalogParts);
   const filtered = filterCatalog(catalogParts, ctx.searchQuery, ctx.category);
-  const sourceBadge = ctx.sourceLabel === "live" ? "Live Commons API" : "Instant browser drafting";
+  const sourceBadge = ctx.sourceLabel === "live" ? "API trực tiếp" : "Dựng nhanh trên trình duyệt";
   const chipsHtml = PART_CATEGORIES.map(
     (cat) =>
-      `<button type="button" class="chip${ctx.category === cat ? " on" : ""}" data-cat="${cat}">${cat} (${counts[cat]})</button>`,
+      `<button type="button" class="chip${ctx.category === cat ? " on" : ""}" data-cat="${cat}">${CATEGORY_LABELS[cat]} (${counts[cat]})</button>`,
   ).join("");
 
   const cardsHtml = renderCatalogCardsHtml(
@@ -84,12 +93,12 @@ export function renderCatalogView(main: HTMLElement, ctx: CatalogWorkbenchContex
   main.innerHTML = `
     <section class="hero-strip">
       <div>
-        <h1>ISO/DIN Mechanical Part Registry</h1>
-        <p>Port-typed ISO/DIN components with instant local parametric remix and Ed25519 drawing seals.</p>
+        <h1>Kho chi tiết cơ khí ISO/DIN</h1>
+        <p>Thư viện chi tiết ISO/DIN có cổng lắp ghép rõ ràng, tùy biến tham số tức thì và xác minh bản vẽ Ed25519.</p>
       </div>
       <div class="action-row">
-        <a class="btn" href="/" data-nav="home">← Cổng Sinh Viên</a>
-        <span class="meta-pill">${filtered.length} / ${catalogParts.length} parts · ${sourceBadge}</span>
+        <a class="btn" href="/" data-nav="home">← Khám phá</a>
+        <span class="meta-pill">${filtered.length} / ${catalogParts.length} chi tiết · ${sourceBadge}</span>
       </div>
     </section>
 
@@ -98,22 +107,22 @@ export function renderCatalogView(main: HTMLElement, ctx: CatalogWorkbenchContex
         type="search"
         class="search-input"
         data-role="search"
-        placeholder="Search slug, ISO/DIN standard, material, or port signature…"
+        placeholder="Tìm theo slug, tiêu chuẩn ISO/DIN, vật liệu hoặc cổng lắp ghép…"
         value="${escapeHtml(ctx.searchQuery)}"
-        aria-label="Search mechanical parts"
+        aria-label="Tìm kiếm chi tiết cơ khí"
       />
       <div class="chip-row">${chipsHtml}</div>
     </div>
 
     <div class="split-grid">
       <div class="catalog-list" data-role="catalog-list">${cardsHtml}</div>
-      <aside class="workbench" aria-label="Live Parametric Remix Workbench">
+      <aside class="workbench" aria-label="Bàn tùy biến tham số trực tiếp">
         <div class="wb-header">
           <div>
             <h2 class="wb-title">${escapeHtml(ctx.selectedPart.title)}</h2>
             <div class="wb-sub">${escapeHtml(ctx.selectedPart.standard)} · ${escapeHtml(ctx.selectedPart.material)}</div>
           </div>
-          <span class="meta-pill" data-role="tweak-status">Instant browser drafting</span>
+          <span class="meta-pill" data-role="tweak-status">Dựng nhanh trên trình duyệt</span>
         </div>
 
         <div class="canvas-frame" data-role="canvas-frame" data-tweak-phase="${ctx.tweakState.phase}">
@@ -122,50 +131,50 @@ export function renderCatalogView(main: HTMLElement, ctx: CatalogWorkbenchContex
             data-role="remix-canvas"
             width="${CANVAS_WIDTH}"
             height="${CANVAS_HEIGHT}"
-            aria-label="Parametric 2D drafting preview"
+            aria-label="Bản vẽ xem trước tham số 2D"
           ></canvas>
         </div>
 
         <div class="slider-grid">
           <label class="slider-field">
-            <span class="slider-label"><span>Module</span><strong data-val="module">${ctx.params.module.toFixed(2)} mm</strong></span>
+            <span class="slider-label"><span>Mô-đun (m)</span><strong data-val="module">${ctx.params.module.toFixed(2)} mm</strong></span>
             <input type="range" data-param="module" min="${PARAM_LIMITS.module.min}" max="${PARAM_LIMITS.module.max}" step="${PARAM_LIMITS.module.step}" value="${ctx.params.module}" />
           </label>
           <label class="slider-field">
-            <span class="slider-label"><span>Teeth</span><strong data-val="teeth">${ctx.params.teeth}</strong></span>
+            <span class="slider-label"><span>Số răng (z)</span><strong data-val="teeth">${ctx.params.teeth}</strong></span>
             <input type="range" data-param="teeth" min="${PARAM_LIMITS.teeth.min}" max="${PARAM_LIMITS.teeth.max}" step="${PARAM_LIMITS.teeth.step}" value="${ctx.params.teeth}" />
           </label>
           <label class="slider-field">
-            <span class="slider-label"><span>Bore diameter</span><strong data-val="boreMm">${ctx.params.boreMm.toFixed(1)} mm</strong></span>
+            <span class="slider-label"><span>Đường kính lỗ</span><strong data-val="boreMm">${ctx.params.boreMm.toFixed(1)} mm</strong></span>
             <input type="range" data-param="boreMm" min="${PARAM_LIMITS.boreMm.min}" max="${PARAM_LIMITS.boreMm.max}" step="${PARAM_LIMITS.boreMm.step}" value="${ctx.params.boreMm}" />
           </label>
           <label class="slider-field">
-            <span class="slider-label"><span>Face width</span><strong data-val="thicknessMm">${ctx.params.thicknessMm.toFixed(1)} mm</strong></span>
+            <span class="slider-label"><span>Chiều rộng vành</span><strong data-val="thicknessMm">${ctx.params.thicknessMm.toFixed(1)} mm</strong></span>
             <input type="range" data-param="thicknessMm" min="${PARAM_LIMITS.thicknessMm.min}" max="${PARAM_LIMITS.thicknessMm.max}" step="${PARAM_LIMITS.thicknessMm.step}" value="${ctx.params.thicknessMm}" />
           </label>
         </div>
 
         <div class="metrics-grid">
-          <div class="metric-box"><div class="metric-k">PCD</div><div class="metric-v" data-metric="pcd">--</div></div>
-          <div class="metric-box"><div class="metric-k">OD</div><div class="metric-v" data-metric="od">--</div></div>
-          <div class="metric-box"><div class="metric-k">Wall</div><div class="metric-v" data-metric="wall">--</div></div>
-          <div class="metric-box"><div class="metric-k">Mass</div><div class="metric-v" data-metric="mass">--</div></div>
+          <div class="metric-box"><div class="metric-k">PCD (Vòng chia)</div><div class="metric-v" data-metric="pcd">--</div></div>
+          <div class="metric-box"><div class="metric-k">OD (Đỉnh răng)</div><div class="metric-v" data-metric="od">--</div></div>
+          <div class="metric-box"><div class="metric-k">Chiều dày thành</div><div class="metric-v" data-metric="wall">--</div></div>
+          <div class="metric-box"><div class="metric-k">Khối lượng</div><div class="metric-v" data-metric="mass">--</div></div>
         </div>
 
         <ul class="checks-list" data-role="checks"></ul>
 
         <details class="tech-details">
-          <summary>Technical details</summary>
-          <div class="wb-sub">Slug: ${escapeHtml(ctx.selectedPart.slug)} · Renderer: <span data-role="engine-mode">2D CAD canvas</span></div>
+          <summary>Chi tiết kỹ thuật</summary>
+          <div class="wb-sub">Slug: ${escapeHtml(ctx.selectedPart.slug)} · Bộ dựng: <span data-role="engine-mode">Canvas CAD 2D</span></div>
         </details>
 
         <div class="action-row">
           <button type="button" class="btn" data-export="dxf">DXF</button>
           <button type="button" class="btn" data-export="step">STEP</button>
           <button type="button" class="btn" data-export="bom">BOM CSV</button>
-          <button type="button" class="btn" data-export="pack">Download Pack</button>
-          <button type="button" class="btn" data-action="copy-config-link">Copy Shareable Link</button>
-          <a class="btn btn-primary" data-role="studio-link" href="${escapeHtml(buildStudioDeepLink(ctx.selectedPart, ctx.params))}" target="_blank" rel="noopener noreferrer">Open in Archee Studio</a>
+          <button type="button" class="btn" data-export="pack">Tải trọn bộ</button>
+          <button type="button" class="btn" data-action="copy-config-link">Sao chép liên kết</button>
+          <a class="btn btn-primary" data-role="studio-link" href="${escapeHtml(buildStudioDeepLink(ctx.selectedPart, ctx.params))}" target="_blank" rel="noopener noreferrer">Mở trong Archee Studio</a>
         </div>
         <div class="wb-sub" data-role="copy-link-status" style="margin-top:8px"></div>
       </aside>
@@ -178,15 +187,15 @@ export function renderCatalogView(main: HTMLElement, ctx: CatalogWorkbenchContex
     const statusEl = main.querySelector('[data-role="tweak-status"]');
     if (!statusEl) return;
     if (ctx.tweakState.phase === "previewing") {
-      statusEl.textContent = "Previewing dimension…";
+      statusEl.textContent = "Đang xem trước kích thước…";
     } else if (ctx.tweakState.phase === "committing") {
-      statusEl.textContent = "Verifying geometry…";
+      statusEl.textContent = "Đang kiểm tra hình học…";
     } else if (ctx.tweakState.phase === "seal_impact") {
-      statusEl.textContent = "Geometry checked";
+      statusEl.textContent = "Hình học hợp lệ";
     } else if (ctx.tweakState.phase === "rolling_back") {
       statusEl.textContent = ctx.tweakState.reason;
     } else {
-      statusEl.textContent = "Instant browser drafting";
+      statusEl.textContent = "Dựng nhanh trên trình duyệt";
     }
   };
 
@@ -243,8 +252,8 @@ export function renderCatalogView(main: HTMLElement, ctx: CatalogWorkbenchContex
     if (modeEl) {
       modeEl.textContent =
         ctx.viewport.mode === "offscreen-worker"
-          ? "Hardware worker 2D canvas"
-          : "Local 2D canvas fallback";
+          ? "Worker canvas 2D tăng tốc"
+          : "Canvas 2D cục bộ";
     }
   }
 
@@ -277,15 +286,15 @@ export function renderCatalogView(main: HTMLElement, ctx: CatalogWorkbenchContex
     ) {
       void navigator.clipboard.writeText(url).then(
         () => {
-          copyLinkBtn.textContent = "Copied Link ✓";
-          if (statusEl) statusEl.textContent = `Copied: ${url}`;
+          copyLinkBtn.textContent = "Đã sao chép ✓";
+          if (statusEl) statusEl.textContent = `Đã sao chép: ${url}`;
         },
         () => {
-          if (statusEl) statusEl.textContent = `Share URL: ${url}`;
+          if (statusEl) statusEl.textContent = `Liên kết chia sẻ: ${url}`;
         },
       );
     } else if (statusEl) {
-      statusEl.textContent = `Share URL: ${url}`;
+      statusEl.textContent = `Liên kết chia sẻ: ${url}`;
     }
   });
 
@@ -356,7 +365,7 @@ export function renderCatalogView(main: HTMLElement, ctx: CatalogWorkbenchContex
           } else {
             const firstErr =
               metrics.checks.find((c) => c.severity === "error")?.message ??
-              "Geometry violates design limits";
+              "Hình học vượt giới hạn thiết kế";
             ctx.tweakState = cadParamTweakReducer(ctx.tweakState, {
               type: "commit_failed",
               tweakId: activeTweakId,

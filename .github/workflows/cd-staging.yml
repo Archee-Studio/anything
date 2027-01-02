@@ -1,0 +1,41 @@
+name: CD Staging
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/web-ui-v3-refined
+      - staging
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: staging
+      url: https://archee-anything-staging.nhan-luong.workers.dev
+    concurrency:
+      group: anything-staging
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+        env:
+          VITE_API_BASE: ${{ vars.STAGING_API_BASE || 'https://archee-anything-staging-api.nhan-luong.workers.dev' }}
+      - name: Deploy staging to Cloudflare Workers
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing STAGING_CLOUDFLARE_API_TOKEN secret" >&2; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing STAGING_CLOUDFLARE_ACCOUNT_ID var" >&2; exit 1; }
+          bunx --bun wrangler@4.165.0 deploy --config wrangler.staging.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.STAGING_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.STAGING_CLOUDFLARE_ACCOUNT_ID }}

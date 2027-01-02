@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { buildArclInputFromPart, generateArclSource, renderArclCodeHtml } from "./lib/arcl";
 import { resolveBuildFlow } from "./lib/buildflow";
 import { CATALOG_PARTS } from "./lib/catalog";
+import { getRealMachineMedia } from "./lib/real-media";
 import { computeParametricMetrics } from "./lib/parametric";
 import { machineTypeOf } from "./lib/taxonomy";
 import { renderPartThumbSvg } from "./lib/preview3d";
@@ -12,9 +13,12 @@ import { buildCreatorDirectory, findCreatorByHandle } from "./lib/users";
 import {
   buildExploreEntries,
   buildLiveExploreEntries,
+  buildMergedExploreEntries,
   filterExploreEntries,
   initialExploreState,
+  renderResultsHtml,
 } from "./views/explore";
+import { MECHANICAL_PILLARS, getMachinePillars } from "./lib/physics-lenses";
 import { filterCreators } from "./views/users";
 
 describe("Explore hub, multi-user profiles, and .arcl preview", () => {
@@ -233,3 +237,80 @@ describe("Explore hub, multi-user profiles, and .arcl preview", () => {
     expect(rawOnly.artifacts.every((a) => !a.available)).toBe(true);
   });
 });
+
+describe("multilingual search and real-media priority", () => {
+  const entries = () => buildMergedExploreEntries([]);
+  const search = (q: string) => filterExploreEntries(entries(), initialExploreState(q)).map((x) => x.slug);
+
+  test.each(["\u6e1b\u901f\u6a5f", "Getriebe", "gearbox", "h\u1ed9p gi\u1ea3m t\u1ed1c"])("query %p matches hop-giam-toc-2-cap", (q) => {
+    expect(search(q)).toContain("hop-giam-toc-2-cap");
+  });
+
+  test("real-media machines sort ahead of non-media showcase entries under popular", () => {
+    const entriesWithNonMedia = buildMergedExploreEntries([
+      {
+        owner: "guest",
+        slug: "plain-draft-bracket",
+        title: "Plain Draft Bracket",
+        summary: "No media attached",
+        tags: [],
+        installs: 0,
+        updated_at: "2026-01-01T00:00:00Z",
+        license: "MIT",
+        visibility: "public",
+        verification_tier: "drawing",
+        source_format: "dxf",
+        stars: 999,
+        ports: [],
+        envelope_mm: null,
+      },
+    ]);
+    const slugs = filterExploreEntries(entriesWithNonMedia, initialExploreState()).map((x) => x.slug);
+    const media = ["steam-engine-p0003", "stirling-engine-p0006", "tang-toi-keo-de3", "hop-giam-toc-2-cap"];
+    const lastMedia = Math.max(...media.map((s) => slugs.indexOf(s)));
+    for (const s of media) expect(slugs.indexOf(s)).toBeGreaterThanOrEqual(0);
+    const firstOther = slugs.findIndex((s) => !media.includes(s) && !getRealMachineMedia(s)?.assetBadge);
+    expect(firstOther).toBeGreaterThan(lastMedia);
+  });
+});
+
+describe("6 true mechanical engineering pillars taxonomy", () => {
+  const entries = buildMergedExploreEntries([]);
+  const byPillar = (pillar: (typeof MECHANICAL_PILLARS)[number]["id"]) =>
+    filterExploreEntries(entries, { ...initialExploreState(), pillar }).map((x) => x.slug);
+
+  test("maps all 14 showcase machines cleanly across the 6 pillars", () => {
+    expect(entries).toHaveLength(14);
+    expect(MECHANICAL_PILLARS.map((p) => p.id)).toEqual([
+      "all",
+      "mechanisms",
+      "thermo-fluids",
+      "solid-materials",
+      "manufacturing-lms",
+      "mechatronics",
+      "physical-ai",
+    ]);
+
+    for (const entry of entries) {
+      expect(getMachinePillars(entry.slug).length).toBeGreaterThanOrEqual(1);
+    }
+
+    const thermoFluids = byPillar("thermo-fluids");
+    expect(thermoFluids).toContain("beam-engine-pump-p0004");
+    expect(thermoFluids).toContain("radial-pneumatic-p0007");
+
+    const physicalAi = byPillar("physical-ai");
+    expect(physicalAi).toContain("hop-giam-toc-2-cap");
+
+    const manufacturingLms = byPillar("manufacturing-lms");
+    expect(manufacturingLms).toContain("hk251-worm-shaft");
+    expect(manufacturingLms).toContain("de2-hk241-gearbox");
+
+    const mechatronics = byPillar("mechatronics");
+    expect(mechatronics).toEqual([]);
+    const calloutHtml = renderResultsHtml([], { ...initialExploreState(), pillar: "mechatronics" });
+    expect(calloutHtml).toContain('href="/share"');
+    expect(calloutHtml).toContain("Robot / AGV / MATLAB");
+  });
+});
+

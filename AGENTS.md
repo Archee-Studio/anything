@@ -1,22 +1,24 @@
 # Archee Anything
 
-Plain DOM open mechanical registry: `main` mounts `app`, which routes `/` and `/explore` (and the old `/browse`) to the project gallery, `/users` to the creator directory, `/@owner` to user profiles, `/@owner/slug` (`/{2d,code,bom,revisions}`) to the project detail view, `/share` to the `.arcl` draft previewer, `/sync` to GitHub `.arcl` repository sync, `/parts` to the parametric workbench, and `/s/*` to Seal verification.
+Next.js App Router (static export to `./dist`) + React 19 open mechanical registry powered by Bun: `src/app/*` defines static prerendered routes and mounts `AnythingAppShell` -> `src/lib/anything-app.ts`, which routes `/` and `/explore` (and the old `/browse`) to the project gallery, `/users` to the creator directory, `/@owner` to user profiles, `/@owner/slug` (`/{2d,code,bom,revisions}`) to the project detail view, `/share` to the `.arcl` draft previewer, `/sync` to GitHub `.arcl` repository sync, `/feedback` to feedback & roadmap, `/parts` to the parametric workbench, and `/s/*` to Seal verification.
 
 ## Map of `src`
 
-| Module  | Job                                           |
-| ------- | --------------------------------------------- |
-| `main`  | mounts the app and starts visit counting      |
-| `app`   | mounts the site and switches views by address |
-| `lib`   | part maths, 3D/2D previews, `.arcl`, exports  |
-| `views` | one screen per address                        |
-| `data`  | fallback catalog and seal records             |
-| `types` | catalog part and parameter shapes             |
+| Module       | Job                                                              |
+| ------------ | ---------------------------------------------------------------- |
+| `app`        | Next.js App Router layout, metadata, JSON-LD, and static routes  |
+| `components` | React client wrapper (`AnythingAppShell`) mounting the v3 engine |
+| `lib`        | app router/shell, env, part maths, 3D/2D/WebGL, `.arcl`, exports |
+| `views`      | v3 screen modules and shared stylesheets                         |
+| `data`       | catalog, showcase machines, and seal records                     |
+| `types`      | catalog part and parameter shapes                                |
 
 ## Map of `src/lib`
 
 | Module              | Job                                                  |
 | ------------------- | ---------------------------------------------------- |
+| `env`               | `NEXT_PUBLIC_*` / `VITE_*` runtime env resolution    |
+| `anything-app`      | mounts the v3 site and switches views by address     |
 | `routes`            | address and query string to view                     |
 | `catalog`           | filters and finds parts                              |
 | `taxonomy`          | machine types and part kinds read from a design      |
